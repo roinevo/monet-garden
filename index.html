@@ -383,7 +383,7 @@ const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,
   ${NOISE_GLSL}
   vec3 lightIt(vec3 alb, vec3 n){ float d=max(dot(n,sunDir),0.); float wrap=max(dot(n,sunDir)*.5+.5,0.); vec3 amb=mix(ambBot,ambTop,n.y*.5+.5);
     return alb*(amb*.78+sunCol*(d*.85+wrap*.12)); }
-  vec3 hazeIt(vec3 c){ float f=1.-exp(-max(vDist-fogNear,0.)/fogFar); f=min(1.,f+mist*smoothstep(4.,60.,vDist)*.8*(1.-smoothstep(8.,40.,vP.y))); return mix(c,fogCol,f); }
+  vec3 hazeIt(vec3 c){ float f=1.-exp(-max(vDist-fogNear,0.)/fogFar); f=min(1.,f+mist*smoothstep(10.,140.,vDist)*.55*(1.-smoothstep(8.,40.,vP.y))); return mix(c,fogCol,f); }
   vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(skyHor,skyTop,smoothstep(0.,.55,y)); float s=max(dot(d,sunDir),0.); c+=sunGlow*(pow(s,8.)*.45+pow(s,90.)*.9)*(.4+.6*smoothstep(-.1,.3,sunDir.y)); return c; }
   void nearCutIt(){ if(vDist<nearCut){ vec2 q=mod(floor(gl_FragCoord.xy),4.); float th=fract((q.x*4.+q.y)*.4375+q.y*.0625); if(vDist<nearCut*.55||th>(vDist-nearCut*.55)/(nearCut*.45)) discard; } }
 `;
@@ -414,7 +414,7 @@ const STD_FS = `uniform vec3 uCol; varying vec3 vC; varying float vF;
     return mix(c,s,isG);
   }
   void main(){ nearCutIt(); vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 c=vC*uCol;
-    if(vF>.5){ c=seasonal(c); float bl=step(.86,vn(vP.xz*1.7+vP.y*.9))*season.x; c=mix(c,vec3(.97,.82,.86),bl); }  // spring blossom on the trees
+    if(vF>.5){ float hole=vn(vP.xz*2.3+vP.y*1.7)*.6+vn(vP.xy*5.1)*.4; if(hole<season.w*.78+season.z*.18) discard; c=seasonal(c); float bl=step(.86,vn(vP.xz*1.7+vP.y*.9))*season.x; c=mix(c,vec3(.97,.82,.86),bl); }  // spring blossom on the trees
     c=mix(c,vec3(.95,.95,1.),snow*smoothstep(.45,.8,n.y)*.9);
     c=lightIt(c,n);
     gl_FragColor=vec4(hazeIt(c),vF>.5?.55:.85); }`;
@@ -438,7 +438,7 @@ const VCD = mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
 function partsGeo(parts) {
   let n = 0; const gs = parts.map(p => { const g = p.g.index ? p.g.toNonIndexed() : p.g.clone(); if (p.m) g.applyMatrix4(p.m); n += g.attributes.position.count; return { g, c: new THREE.Color(p.c), f: p.f ? 1 : 0, t: p.tag || 0 }; });
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fol = new Float32Array(n), tag = new Float32Array(n); let o = 0;
-  for (const { g, c, f, t } of gs) { const cnt = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); for (let i = 0; i < cnt; i++) { col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b; fol[o + i] = f; tag[o + i] = t; } o += cnt; g.dispose(); }
+  for (const { g, c, f, t } of gs) { const cnt = g.attributes.position.count, vc = g.attributes.color; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); for (let i = 0; i < cnt; i++) { col[(o + i) * 3] = c.r * (vc ? vc.getX(i) : 1); col[(o + i) * 3 + 1] = c.g * (vc ? vc.getY(i) : 1); col[(o + i) * 3 + 2] = c.b * (vc ? vc.getZ(i) : 1); fol[o + i] = f; tag[o + i] = t; } o += cnt; g.dispose(); }
   const m = new THREE.BufferGeometry(); m.setAttribute("position", new THREE.BufferAttribute(pos, 3)); m.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); m.setAttribute("color", new THREE.BufferAttribute(col, 3)); m.setAttribute("aF", new THREE.BufferAttribute(fol, 1));
   if (gs.some(q => q.t)) m.setAttribute("aTag", new THREE.BufferAttribute(tag, 1));
   return m;
@@ -563,8 +563,14 @@ const ROAD_SEGS = []; for (const R of ROADS) for (let i = 0; i < R.length - 1; i
 
 /* ---------- instanced props, split into chunks so whole chunks outside the view are skipped ---------- */
 const CHUNKS = [];
+function inWedge(x, z) {
+  for (const s of STATIONS) { const v = s.view, dx = x - v.cam[0], dz = z - v.cam[2], d = Math.hypot(dx, dz); const lx = v.look[0] - v.cam[0], lz = v.look[2] - v.cam[2], ld = Math.hypot(lx, lz) || 1;
+    if (d > Math.min(70, ld * .8) || d < .5) continue; const hf = Math.atan(Math.tan(v.fov * Math.PI / 360) * 1.7) + .12; const a = Math.acos(clamp((dx * lx + dz * lz) / (d * ld), -1, 1)); if (a < hf) return true; }
+  return false;
+}
 function instances(geo, list, material, colorFn, chunk) {
   const CH = chunk || 260, cells = {};
+  if (geo.userData.clear) list = list.filter(o => !inWedge(o[0], o[2]));
   for (const o of list) { const k = Math.floor(o[0] / CH) + "," + Math.floor(o[2] / CH); (cells[k] = cells[k] || []).push(o); }
   geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
   const m = new THREE.Matrix4(), c = new THREE.Color(); const out = [];
@@ -588,16 +594,17 @@ function addMesh(geo, x, z, ry, sc, y, material) { const m = new THREE.Mesh(geo,
 
 /* ---------- kits ---------- */
 const GREEN = [0x4f8a4a, 0x6a9a4e, 0x3f7a55, 0x7aa65a];
+const clearGeo = g => { g.userData.clear = true; return g; };
 const KIT = {
-  tree: () => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 7; k++) p.push({ g: G_.ico(rand(2.2, 3.2), 1), c: GREEN[k % 4], f: 1, m: M4(rand(-2.2, 2.2), rand(6, 9.5), rand(-2.2, 2.2), rand(0, 3), rand(0, 3), 0, 1.1, .85, 1.1) }); return partsGeo(p); },
-  poplar: () => { const p = [{ g: G_.cyl(.25, .4, 4, 5), c: 0x6a5a58, m: M4(0, 2, 0) }]; for (let k = 0; k < 5; k++) p.push({ g: G_.ico(1.8 - k * .18, 1), c: GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.3, .3), 5 + k * 3.2, rand(-.3, .3), rand(0, 3), 0, 0, 1, 1.9, 1) }); return partsGeo(p); },
+  tree: () => clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 7; k++) p.push({ g: G_.ico(rand(2.2, 3.2), 1), c: GREEN[k % 4], f: 1, m: M4(rand(-2.2, 2.2), rand(6, 9.5), rand(-2.2, 2.2), rand(0, 3), rand(0, 3), 0, 1.1, .85, 1.1) }); return partsGeo(p); })()),
+  poplar: () => clearGeo((() => { const p = [{ g: G_.cyl(.25, .4, 4, 5), c: 0x6a5a58, m: M4(0, 2, 0) }]; for (let k = 0; k < 5; k++) p.push({ g: G_.ico(1.8 - k * .18, 1), c: GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.3, .3), 5 + k * 3.2, rand(-.3, .3), rand(0, 3), 0, 0, 1, 1.9, 1) }); return partsGeo(p); })()),
   willow: () => {
     const p = [{ g: G_.cyl(.5, .8, 5, 6), c: 0x6a5f55, m: M4(0, 2.5, 0, 0, 0, .12) }, { g: G_.ico(3.4, 1), c: 0x7aa65a, f: 1, m: M4(.4, 7, 0, 0, 0, 0, 1.2, .7, 1.2) }];
     for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28, r = rand(2.6, 4.2); p.push({ g: G_.cone(.9, 6.5, 5), c: k % 2 ? 0x8fb35e : 0x6f9a4e, f: 1, m: M4(Math.cos(a) * r, 4.4, Math.sin(a) * r, Math.PI + Math.sin(a) * .25, 0, -Math.cos(a) * .25) }); }
     return partsGeo(p);
   },
-  shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return partsGeo(p); },
-  stack: () => partsGeo([{ g: G_.cyl(3.6, 3.9, 3.4, 14), c: 0xc4945a, m: M4(0, 1.7, 0) }, { g: G_.sph(4.4, 14, 8), c: 0xd0a062, m: M4(0, 3.2, 0, 0, 0, 0, 1, .82, 1) }, { g: G_.cone(1.2, 1.6, 10), c: 0xb88850, m: M4(0, 7, 0) }]),
+  shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return clearGeo(partsGeo(p)); },
+  stack: () => partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: new THREE.SphereGeometry(4.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), c: 0xd0a062, m: M4(0, 3.4, 0, 0, 0, 0, 1, .9, 1) }, { g: G_.cone(.9, 1.4, 10), c: 0xb88850, m: M4(0, 7.3, 0) }]),
   house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, m: M4(-2, 3, 3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
   rock: () => partsGeo([{ g: new THREE.DodecahedronGeometry(3, 0), c: 0x7a6a72, m: M4(0, 1, 0, 0, 0, 0, 1.3, 1.6, 1) }, { g: new THREE.DodecahedronGeometry(2, 0), c: 0x6a5a66, m: M4(2.2, .6, 1, .4, .3, 0) }])
 };
@@ -613,7 +620,7 @@ function buildWorld() {
       float n=fbm(q+3.)*.7+fbm(q*2.3)*.3; float cl=smoothstep(.52,.72,n)*smoothstep(.0,.08,y)*(1.-smoothstep(.45,.8,y));
       vec3 cc=mix(skyHor*1.05,vec3(1.),.55)+sunGlow*.25; cc=mix(cc*vec3(.86,.84,.95),cc,smoothstep(.5,.8,n));
       c=mix(c,cc,cl*.85);
-      c=mix(c,fogCol,mist*.75*(1.-smoothstep(.0,.35,y)));
+      c=mix(c,fogCol,mist*.5*(1.-smoothstep(.0,.35,y)));
       gl_FragColor=vec4(c,.05); }`, `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vDist=0.; gl_Position=projectionMatrix*viewMatrix*w; }`, null, { side: THREE.BackSide, depthWrite: false }));
   SKY.renderOrder = -1; SKY.frustumCulled = false; scene.add(SKY);
   /* terrain */
@@ -636,7 +643,7 @@ function buildWorld() {
       c=mix(c,mix(vec3(.95,.85,.4),vec3(.85,.6,.8),step(.5,h21(fcell+3.))),fl*(season.x+season.y)*.8);
       // the wheat field (stacks) and the poppy field
       float wf=rect(p,vec4(-340.,-150.,-100.,35.),12.)*(1.-smoothstep(5.,9.,abs(h-2.2)));
-      vec3 wheat=mix(vec3(.86,.72,.42),vec3(.92,.8,.52),n2); wheat=mix(wheat,vec3(.78,.6,.38),step(.7,fract(p.x*.35+n*3.))*.35);
+      vec3 wheat=mix(vec3(.86,.72,.42),vec3(.92,.8,.52),n2); wheat=mix(wheat,vec3(.8,.64,.42),step(.75,fract(p.x*.5+p.y*.1+n*3.))*.15);
       vec3 wc=wheat*season.y+vec3(.55,.66,.34)*season.x+mix(vec3(.74,.6,.4),vec3(.66,.5,.36),n2)*season.z+vec3(.7,.62,.55)*season.w;
       c=mix(c,wc,wf);
       float pf=rect(p,vec4(-330.,95.,-95.,255.),14.);
@@ -651,7 +658,7 @@ function buildWorld() {
       c=mix(c,vec3(.7,.66,.66),rect(p,vec4(5.,-455.,75.,-395.),4.));
       // beaches: shingle and sand; chalk cliff faces with ochre and lilac streaks
       float beach=smoothstep(3.5,1.5,h)*step(${(coastZ(0) - 130).toFixed(1)},p.y);
-      c=mix(c,mix(vec3(.9,.86,.78),vec3(.78,.76,.8),n3*.6+n2*.4),beach);
+      c=mix(c,mix(mix(vec3(.64,.6,.56),vec3(.56,.54,.62),n3),vec3(.72,.64,.5),step(.65,n2)*.6),beach);
       float chalk=smoothstep(.35,.6,slope)*step(4.,h);
       vec3 ch=mix(vec3(.95,.92,.84),vec3(.88,.8,.66),vn(vec2(p.x*.3,h*.8)))*mix(1.,.82,step(.7,vn(vec2(p.x*.6+p.y*.6,h*.25))));
       c=mix(c,ch,chalk*step(${(coastZ(0) - 160).toFixed(1)},p.y));
@@ -728,11 +735,12 @@ function buildGiverny() {
   const flGeo = partsGeo([{ g: G_.cone(.38, .4, 7), c: 0xffffff, m: M4(0, .1, 0, Math.PI, 0, 0) }, { g: G_.sph(.14, 5, 4), c: 0xf6d36b, m: M4(0, .25, 0) }]);
   instances(flGeo, flowers, null, (o, c) => c.set(LILY_COLS[(Math.abs(o[0] * 13 + o[2]) | 0) % 4]));
   // the pond's rim: weeping willows, bamboo, irises, agapanthus
-  const willows = [[-12, -30], [36, -26], [52, 18], [-48, 14], [20, 32], [-8, 30], [-52, -8], [-46, -20], [-56, 6], [-40, 22], [-50, 30], [-60, -16]].map(([x, z]) => [x, landH(x, z) - .2, z, rand(0, 6), rand(1, 1.3)]);
+  const willows = [[-12, -30], [46, -30], [52, 18], [-48, 14], [20, 32], [-8, 30], [-52, -8], [-46, -20], [-56, 6], [-40, 22], [-50, 30], [-60, -16]].map(([x, z]) => [x, landH(x, z) - .2, z, rand(0, 6), rand(1, 1.3)]);
   instances(KIT.willow(), willows);
   const iris = [], aga = [];
   for (let k = 0; k < 400 && (iris.length < 70 || aga.length < 30); k++) { const a = rand(0, 6.28), e = POND[k % 2 ? 0 : 0]; const x = e.x + Math.cos(a) * (e.rx + rand(1.5, 3.5)) + rand(-8, 8), z = e.z + Math.sin(a) * (e.rz + rand(1.5, 3.5)); const pd = pondD(x, z); if (pd < .8 || pd > 4 || Math.abs(z + 38) < 4) continue; (k % 3 ? iris : aga).push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.2)]); }
   const irisGeo = (() => { const p = []; for (let k = 0; k < 9; k++) p.push({ g: G_.cone(.12, rand(1.2, 1.9), 3), c: 0x5f9a62, f: 1, m: M4(rand(-.5, .5), .8, rand(-.5, .5), rand(-.2, .2), 0, rand(-.25, .25)) }); for (let k = 0; k < 5; k++) { const x = rand(-.5, .5), z = rand(-.5, .5), y = rand(1.5, 1.9); p.push({ g: G_.cyl(.02, .02, y, 3), c: 0x5f9a62, m: M4(x, y / 2, z) }, { g: G_.cone(.13, .3, 4), c: k % 2 ? 0x7a62b8 : 0x9a86d6, m: M4(x, y + .05, z, Math.PI, 0, 0) }, { g: G_.cone(.09, .22, 4), c: 0xb8a8e6, m: M4(x, y + .18, z) }); } return partsGeo(p); })();
+  for (let k = 0; k < 46; k++) { const x = 36 + rand(-7, 7), z = -19 + rand(-5, 4); if (pondD(x, z) < .3) continue; iris.push([x, landH(x, z), z, rand(0, 6), rand(.9, 1.4)]); }
   instances(irisGeo, iris);
   const agaGeo = (() => { const p = []; for (let k = 0; k < 8; k++) p.push({ g: G_.cone(.1, 1.1, 3), c: 0x5f9a62, f: 1, m: M4(rand(-.6, .6), .5, rand(-.6, .6), rand(-.4, .4), 0, rand(-.4, .4)) }); for (let k = 0; k < 4; k++) { const x = rand(-.6, .6), z = rand(-.6, .6); p.push({ g: G_.cyl(.03, .03, 1.6, 3), c: 0x6a9a4e, m: M4(x, .8, z) }, { g: G_.ico(.32, 0), c: 0x6f7fd0, m: M4(x, 1.7, z) }); } return partsGeo(p); })();
   instances(agaGeo, aga);
@@ -755,7 +763,7 @@ function buildGiverny() {
     for (let k = 0; k < 22; k++) blooms.push([x + rand(-3.6, 3.6), 1.75 + rand(0, .7), z + rand(-1.6, 1.6), rand(0, 6), rand(.7, 1.2), 0, k % 3 ? fc : fc2]);
   }
   instances(partsGeo([{ g: G_.box(8, .5, 3.6), c: 0x6a7a4a, m: M4(0, 0, 0) }, { g: G_.ico(.9, 0), c: 0x5f9a5a, f: 1, m: M4(-2.5, .5, 0, 0, 0, 0, 1.6, .6, 1.4) }, { g: G_.ico(.9, 0), c: 0x6f9a4e, f: 1, m: M4(2.4, .5, .2, 0, 0, 0, 1.6, .6, 1.4) }]), beds);
-  const flowerMat = paintMat(`uniform vec3 uCol; varying vec3 vC; varying float vF; void main(){ nearCutIt(); vec3 n=normalize(vN); vec3 c=vC;
+  const flowerMat = paintMat(`uniform vec3 uCol; varying vec3 vC; varying float vF; void main(){ nearCutIt(); if(h21(floor(vP.xz*2.)+floor(vP.y*3.))<season.w*.92) discard; vec3 n=normalize(vN); vec3 c=vC;
       c=mix(c,vec3(.55,.45,.42),season.w*.85); c=mix(c,c*vec3(.95,.75,.6),season.z*.4);
       c=mix(c,vec3(.95,.95,1.),snow*.8); gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`, STD_VS, { uCol: { value: new THREE.Color(1, 1, 1) } });
   instances(G_.ico(.42, 0), blooms, flowerMat, (o, c) => c.set(o[6]).multiplyScalar(rand(.9, 1.1)));
@@ -871,33 +879,47 @@ function buildGare() {
   const eng = partsGeo([{ g: G_.cyl(1.1, 1.1, 5, 10), c: 0x4a4a6a, m: M4(0, 2.4, .6, Math.PI / 2, 0, 0) }, { g: G_.box(2.4, 2.8, 2.2), c: 0x3a3a5a, m: M4(0, 2.6, -2.6) }, { g: G_.cyl(.35, .45, 1.6, 8), c: 0x3a3a5a, m: M4(0, 4.1, 2.4) }, { g: G_.box(2.6, .6, 7), c: 0x5a3a3a, m: M4(0, .9, 0) }, ...[-2.2, 0, 2.2].map(z => ({ g: G_.cyl(.7, .7, 2.5, 10), c: 0x6a4a4a, m: M4(0, .8, z, 0, 0, Math.PI / 2) })), { g: G_.box(.8, .6, .3), c: 0xe9c54c, m: M4(0, 2.4, 3.15) }]);
   const car = partsGeo([{ g: G_.box(2.6, 2.6, 7.2), c: 0x6a7a5a, m: M4(0, 2.2, 0) }, { g: G_.box(2.8, .3, 7.4), c: 0x5a5a6a, m: M4(0, 3.6, 0) }, ...[-2, 0, 2].map(z => ({ g: G_.box(2.7, .9, 1.2), c: 0xe8dcc0, m: M4(0, 2.6, z) }))]);
   TRAIN.cars = [addMesh(eng, 0, 0), addMesh(car, 0, 0), addMesh(car, 0, 0), addMesh(car, 0, 0)];
-  let L = 0; TRAIN.seg = TRAIN.pts.slice(1).map((b, i) => { const a = TRAIN.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L += l; return l; }); TRAIN.len = L; TRAIN.u = 6;
+  let L = 0; TRAIN.seg = TRAIN.pts.slice(1).map((b, i) => { const a = TRAIN.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L += l; return l; }); TRAIN.len = L; TRAIN.u = 30;
 }
 function trainAt(d) { d = clamp(d, 0, TRAIN.len - .01); let i = 0; while (d > TRAIN.seg[i]) { d -= TRAIN.seg[i]; i++; } const a = TRAIN.pts[i], b = TRAIN.pts[i + 1], t = d / TRAIN.seg[i]; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.atan2(b[0] - a[0], b[1] - a[1])]; }
 
 /* ---------- the coast: Etretat's arch and needle, the beach boats, the customs house, Belle-Ile's rocks ---------- */
 const COAST = {};
+const _pg0 = partsGeo;
+function chalkGeo(w, h, d, seed) { // a ragged chalk mass: noisy faces, flint bands, a grass cap; one merged part
+  const g = new THREE.BoxGeometry(w, h, d, 8, 10, 8).toNonIndexed(); g.translate(0, h / 2, 0);
+  const pa = g.attributes.position, col = new Float32Array(pa.count * 3), cA = new THREE.Color(0xf0e8d6), cB = new THREE.Color(0xd8cdbf), cO = new THREE.Color(0xd9c49a), cG = new THREE.Color(0x7a9a5a);
+  for (let i = 0; i < pa.count; i++) { let x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const t = y / h;
+    const nz = Math.sin(y * .45 + seed) * .9 + Math.sin(x * .7 + z * .5 + seed * 2) * .7 + Math.sin(y * 1.7 + x * .3) * .35; const sh = 1 - t * .12;
+    x = x * sh + Math.sign(x) * nz * .5; z = z * sh + Math.sign(z) * nz * .5; if (t > .98) y += Math.sin(x * .4 + z * .3 + seed) * .8;
+    pa.setXYZ(i, x, y, z); const band = (Math.sin(y * 1.3 + seed) > .75) ? cB : (Math.sin(y * .37 + x * .05) > .6 ? cO : cA); const c = t > .97 ? cG : band;
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  g.computeVertexNormals(); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setAttribute("aF", new THREE.BufferAttribute(new Float32Array(pa.count), 1));
+  return g;
+}
+function chalk(w, h, d, seed) { return [{ g: chalkGeo(w, h, d, seed), c: 0xffffff, m: new THREE.Matrix4() }]; }
 function buildCoast() {
   const CH = 0xece4d2, CH2 = 0xd8cdb8, MOSS = 0x7a9a5a;
   // the Porte d'Aval: a chalk arch walking into the sea, and the Aiguille beside it
   { const x = -235, z = coastZ(-235) + 18; const p = [];
-    p.push({ g: G_.box(20, 34, 26), c: CH, m: M4(-14, 13, -6) }, { g: G_.box(16, 4, 26), c: MOSS, f: 1, m: M4(-14, 31, -6) });
+    chalk(22, 31, 28, 1).forEach(q => { q.m.premultiply(M4(-14, -2, -6)); p.push(q); });
     p.push({ g: new THREE.TorusGeometry(11, 4.2, 6, 14, Math.PI), c: CH2, m: M4(4, 13, 2, 0, Math.PI / 2 - .3, 0, 1, 1.35, 1) });
-    p.push({ g: G_.box(10, 8, 9), c: CH, m: M4(7, 27, 3) });
+    chalk(11, 8, 10, 2).forEach(q => { q.m.premultiply(M4(7, 23, 3)); p.push(q); });
     p.push({ g: G_.cone(4.2, 40, 6), c: CH2, m: M4(28, 16, 18) }, { g: G_.cyl(4.2, 5, 4, 6), c: 0x8a8a7a, m: M4(28, -2, 18) });
     COAST.arch = addMesh(partsGeo(p), x, z, .25, 1, -4); COAST.archX = x; COAST.archZ = z; }
   // the Falaise d'Amont's little arch and chapel
-  { const x = 102, z = coastZ(102) + 6; const p = [{ g: G_.box(16, 26, 18), c: CH, m: M4(0, 9, 0) }, { g: new THREE.TorusGeometry(6, 2.6, 6, 12, Math.PI), c: CH2, m: M4(-12, 6, 6, 0, Math.PI / 2, 0, 1, 1.3, 1) }, { g: G_.box(14, 2, 16), c: MOSS, f: 1, m: M4(0, 23, 0) }];
+  { const x = 102, z = coastZ(102) + 6; const p = [{ g: new THREE.TorusGeometry(6, 2.6, 6, 12, Math.PI), c: CH2, m: M4(-12, 6, 6, 0, Math.PI / 2, 0, 1, 1.3, 1) }]; chalk(17, 25, 19, 3).forEach(q => { q.m.premultiply(M4(0, -3, 0)); p.push(q); });
     addMesh(partsGeo(p), x, z, -.2, 1, -4); const cx = 70, cz = coastZ(70) - 40; addMesh(partsGeo([{ g: G_.box(5, 4, 8), c: 0xe8e0d0, m: M4(0, 2, 0) }, { g: prism(6, 3, 9), c: 0x8a7a8a, m: M4(0, 4, 0) }, { g: G_.box(2, 6, 2), c: 0xe8e0d0, m: M4(0, 4, 3.4) }]), cx, cz, .3); }
   // the customs officers' cottage on the cliff top
   { const x = 112, z = coastZ(112) - 42; COAST.douane = [x, z]; addMesh(partsGeo([{ g: G_.box(7, 3.6, 5.6), c: 0xd8b8a8, m: M4(0, 1.8, 0) }, { g: prism(7.6, 3.4, 6.2), c: 0xc89a8a, m: M4(0, 3.6, 0, 0, 0, 0) }, { g: G_.box(.9, 2.4, .9), c: 0xc8a898, m: M4(2.4, 6.2, 0) }, { g: G_.box(1, 1.8, .15), c: 0x6a7a9a, m: M4(0, .9, 2.85) }]), x, z, .2); }
   // Etretat's beach: fishing boats drawn up on the shingle, sheds made from old hulls, capstans
   const boats = partsGeo([{ g: G_.box(2.4, 1.2, 7), c: 0x5a6a8a, m: M4(0, .6, 0) }, { g: G_.box(2.5, .3, 7.1), c: 0xe9c54c, m: M4(0, 1.1, 0) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
   const bl = []; for (let k = 0; k < 9; k++) { const x = rand(-120, 30), z = coastZ(x) - rand(8, 22); bl.push([x, landH(x, z), z, rand(-.4, .4) + Math.PI, rand(.9, 1.1)]); }
-  instances(boats, bl, VCD);
+  boats.userData.clear = true; instances(boats, bl, VCD);
   const huts = []; for (let k = 0; k < 6; k++) { const x = -110 + k * 16 + rand(-3, 3), z = coastZ(x) - 34 - rand(0, 6); huts.push([x, landH(x, z), z, rand(-.3, .3), rand(.9, 1.1)]); }
-  instances(partsGeo([{ g: G_.box(4, 2.4, 8), c: 0x5a5466, m: M4(0, 1.2, 0) }, { g: prism(5, 3.4, 8.6), c: 0x6a6a5a, m: M4(0, 2.4, 0, 0, 0, 0) }, { g: G_.box(1.2, 1.8, .2), c: 0x8a7a5a, m: M4(0, .9, 4.05) }]), huts);
+  instances(clearGeo(partsGeo([{ g: G_.box(4, 2.4, 8), c: 0x7a7088, m: M4(0, 1.2, 0) }, { g: prism(5, 3.4, 8.6), c: 0x8a8670, m: M4(0, 2.4, 0, 0, 0, 0) }, { g: G_.box(1.2, 1.8, .2), c: 0x8a7a5a, m: M4(0, .9, 4.05) }])), huts);
   // boats out at sea, and the harbour mouth to the east with its masts
+  const sa = []; for (let k = 0; k < 6; k++) { const x = rand(250, 320), z = coastZ(x) - rand(6, 16); sa.push([x, landH(x, z), z, rand(-.5, .5) + Math.PI / 2, rand(.9, 1.1)]); } instances(boats, sa, VCD);
   for (let k = 0; k < 6; k++) { const x = rand(-200, 300), z = coastZ(x) + rand(40, 160); const m = addMesh(boats, x, z, rand(0, 6), rand(.9, 1.3), 0, VCD); SEABOATS.push({ m, x, z, ph: rand(0, 6) }); }
   // Belle-Ile: dark rocks rising from a green sea at the western end
   const rk = []; for (let k = 0; k < 22; k++) { const x = rand(-540, -400), z = coastZ(x) + rand(-6, 70); rk.push([x, -2, z, rand(0, 6), rand(1.4, 3.6), rand(1.6, 4.6)]); }
@@ -945,10 +967,10 @@ const rp = (u, sd, off) => riverPoint(u, sd, off);
 function defineStations() {
   // --- the water garden ---
   station("aic87088", "הגשר היפני", -6, -22, { cam: [4, 2.6, 1], look: [-30, 3.6, 0], fov: 44 }, LT.bloom);
-  station("aic16568", "בריכת החבצלות", 50, -8, { cam: [44, 6, 2], look: [24, -2, 6], fov: 52 }, LT.day);
-  station("aic97933", "פינת הבריכה בערב", 22, 32, { cam: [20, 3.4, 27], look: [8, -2.5, 4], fov: 50 }, LT.evening);
+  station("aic16568", "בריכת החבצלות", 50, -8, { cam: [44, 5, 2], look: [30, -6, 4], fov: 54 }, LT.day);
+  station("aic97933", "פינת הבריכה בערב", 22, 32, { cam: [20, 2.6, 26], look: [8, -4, 8], fov: 52 }, LT.evening);
   station("cma136510", "חבצלות ואגפנתוס", -44, 16, { cam: [-20, 2.2, 10], look: [40, -1, 4], fov: 40 }, LT.summerDay);
-  station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [33, 2.4, -26], look: [36, .4, -17], fov: 56 }, LT.bloom);
+  station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [34, 1.8, -28], look: [37, .6, -18], fov: 56 }, LT.bloom);
   station("cma130391", "ערוגות הקלו נורמן", 14, -66, { cam: [12, 3, -68], look: [17, 1.6, -78], fov: 50 }, LT.spring);
   station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [-6, 3, -105], look: [-6, 3.4, -122], fov: 52 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
   // --- the river ---
@@ -966,15 +988,15 @@ function defineStations() {
   station("aic111318", "ערמת החיטה: בוקר של שלג", -222, -56, SV(-222, -56, -205, -72, 46), { h: [7, 11], s: [3], txt: "בבוקר של חורף" });
   station("aic4783", "שדה הפרגים", -205, 126, { cam: [-212, 2.4, 118], look: [-215, 6, 262], fov: 46 }, LT.bloom);
   // --- Paris ---
-  station("aic16571", "תחנת סן־לזאר", 40, -380, { cam: [38, 3, -376], look: [40, 6, -436], fov: 56 }, null);
+  station("aic16571", "תחנת סן־לזאר", 40, -388, { cam: [37, 3.2, -398], look: [40, 7, -450], fov: 58 }, null);
   // --- the coast ---
   const cz = coastZ;
   station("aic20535", "החוף של אטרטה", -40, cz(-40) - 20, { cam: [-60, 4, cz(-60) - 10], look: [100, 9, cz(100) + 4], fov: 46 }, LT.day);
   station("aic59927", "הסירות על החוף", -70, cz(-70) - 36, { cam: [-58, 3.6, cz(-58) - 40], look: [-40, 1, cz(-40) + 30], fov: 54 }, LT.day);
   station("aic81540", "יציאת הסירות", -100, cz(-100) - 52, { cam: [-112, 12, cz(-112) - 56], look: [-40, 0, cz(-40) + 40], fov: 50 }, LT.day);
-  station("aic14620", "טיול על הצוק", -330, cz(-330) - 34, { cam: [-345, 34, cz(-345) - 44], look: [-290, 22, cz(-290) + 90], fov: 52 }, LT.day);
+  station("aic14620", "טיול על הצוק", -330, cz(-330) - 50, { cam: [-352, 7, cz(-352) - 30], look: [-318, 22, cz(-318) + 160], fov: 50 }, LT.day);
   station("cma125234", "שפל ליד הצוקים", 160, cz(160) - 12, { cam: [170, 3, cz(170) - 4], look: [60, 8, cz(60) + 16], fov: 44 }, LT.day);
-  station("aic16542", "בית המכס על הצוק", 96, cz(96) - 64, { cam: [96, 26, cz(96) - 70], look: [118, 22, cz(118) - 30], fov: 52 }, LT.day);
+  station("aic16542", "בית המכס על הצוק", 80, cz(80) - 70, { cam: [88, 4, cz(88) - 74], look: [114, 21, cz(114) - 34], fov: 46 }, LT.day);
   station("aic20545", "הסלעים של בל־איל", -440, cz(-440) - 30, { cam: [-440, 36, cz(-440) - 36], look: [-460, 0, cz(-460) + 40], fov: 52 }, null);
   station("aic14598", "החוף בסנט־אדרס", 240, cz(240) - 24, { cam: [230, 4, cz(230) - 14], look: [330, 2, cz(330) + 20], fov: 50 }, LT.day);
 }
@@ -1012,7 +1034,7 @@ function updateLight(dt) {
   const mist = (1 - sstep(6.8, 9.2, h)) * (1 - win * .5);
   LIGHT.mist.value = mist;
   LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4);
-  LIGHT.fogNear.value = lerp(60, 8, mist); LIGHT.fogFar.value = lerp(900, 140, mist);
+  LIGHT.fogNear.value = lerp(60, 14, mist); LIGHT.fogFar.value = lerp(900, 300, mist);
   post.uniforms.shadowC.value.setRGB(.36, .3, .52).lerp(_c1.setRGB(.42, .3, .5), gold);
   post.uniforms.warm.value.setRGB(1, .97, .9).lerp(_c1.setRGB(1.06, .9, .8), gold * day);
 }
@@ -1193,7 +1215,9 @@ function populate() {
   // boaters at Argenteuil and by the boat studio; a fisherman at Etretat; the stationmaster
   for (let k = 0; k < 3; k++) { const [x, z] = riverPoint(.55 + k * .08, 1, 5); addPerson("boater", x, z, { ry: rand(0, 6) }); }
   { const [x, z] = riverPoint(.35, 1, 4); addPerson("boater", x, z, { ry: 1.2, name: "חבר מהבית־הסירה" }); }
-  addPerson("fisher", -20, coastZ(-20) - 14, { ry: Math.PI * .1 }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
+  addPerson("fisher", -20, coastZ(-20) - 14, { ry: Math.PI * .1 });
+  addPerson("parasol", -340, coastZ(-340) - 16, { ry: 2.6 }); addPerson("lady", -336, coastZ(-336) - 19, { ry: 2.4, col: 0xe8c8d0 });
+  for (let k = 0; k < 4; k++) addPerson(["lady", "gent", "child", "parasol"][k], 262 + k * 9, coastZ(262 + k * 9) - 20, { ry: rand(0, 6) }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
   addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
   for (const st of STALLS) addPerson("seller", st.x, st.z - 2.2, { ry: Math.PI, name: ["מוכרת הפירות", "מוכר הגבינות", "מוכרת הפרחים", "מוכר הכובעים", "מוכרת השמשיות", "מוכר כני הציור"][st.k] });
   // Camille on the riverbank at Bennecourt; Jean playing at Argenteuil
@@ -1800,7 +1824,7 @@ function updateWorld(dt, t) {
   for (const b of SEABOATS) { b.m.position.set(b.x + Math.sin(t * .05 + b.ph) * 30, Math.sin(t * 1.1 + b.ph) * .3, b.z); b.m.rotation.z = Math.sin(t * 1.3 + b.ph) * .08; }
   // the train: waits under the glass, steams out to the coast and back
   if (TRAIN.wait > 0) { TRAIN.wait -= dt; if (TRAIN.wait <= 0) { TRAIN.dir *= -1; if (Math.hypot(P.pos.x - GARE.x, P.pos.z - GARE.z) < 160) sfx.whistle(); } }
-  else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 6) { TRAIN.u = clamp(TRAIN.u, 6, TRAIN.len - 4); TRAIN.wait = 14; } }
+  else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 30) { TRAIN.u = clamp(TRAIN.u, 30, TRAIN.len - 4); TRAIN.wait = 14; } }
   TRAIN.cars.forEach((c, i) => { const [x, z, a] = trainAt(TRAIN.u - i * 8); c.position.set(x, landH(x, z) + .25, z); c.rotation.y = a; });
   { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 2.5 : 9; if (Math.random() < dt * steam && camera.position.distanceTo(TRAIN.cars[0].position) < 400) puffs.spawn(x + Math.sin(a) * 2.4, landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-.6, .6), vy: rand(2, 3.4), vz: rand(-.6, .6), life: rand(2.5, 4), s0: 2, s1: 7, r: .94, gg: .93, b: .97, a: .85 }); }
   // the market: are we close?
@@ -1882,6 +1906,17 @@ if (mM) setTimeout(() => {
   getPaintTex(s.key);
   setTimeout(() => { startMoment(s); const n = Math.round(+mM[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[mom] ${s.key} t=${MOMENT.t.toFixed(1)} pMix=${post.uniforms.pMix.value.toFixed(2)}`); }, 1500);
 }, 400);
+// #sheet: every station's view in one contact sheet (one headless run)
+if (/^#sheet/.test(HASH)) setTimeout(() => {
+  enterWorld(); state = "viewtest"; post.uniforms.pMix.value = 0; $("hud").hidden = true; walker.visible = false; updateLight(10);
+  const cols = 6, tw = 320, th = 200, n = STATIONS.length, sh = document.createElement("canvas"); sh.width = cols * tw; sh.height = Math.ceil(n / cols) * th; const g = sh.getContext("2d");
+  g.font = "bold 15px Arial"; g.fillStyle = "#fff";
+  const lit = !/plain/.test(HASH);
+  STATIONS.forEach((s, i) => { STATIONS.forEach(q => q.marker.visible = q !== s);
+    if (lit && s.light) { CLOCK.hour = s.light.h[1] - s.light.h[0] > 6 ? 11 : (s.light.h[0] + s.light.h[1]) / 2; CLOCK.season = s.light.s.includes(1) ? 1 : s.light.s[0]; } else { CLOCK.hour = 11; CLOCK.season = 1; } CLOCK.sw.set(0, 0, 0, 0); CLOCK.sw.setComponent(CLOCK.season, 1); updateLight(10); const v = stationView(s); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); cullChunks(); renderPainted();
+    const x = (i % cols) * tw, y = Math.floor(i / cols) * th; g.drawImage(canvas, x, y, tw, th); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(x, y, 120, 20); g.fillStyle = "#fff"; g.fillText(i + " " + s.key, x + 4, y + 15); });
+  const im = new Image(); im.src = sh.toDataURL(); im.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:99;object-fit:contain;background:#000"; document.body.appendChild(im);
+}, 1200);
 })();
 </script>
 </body>
