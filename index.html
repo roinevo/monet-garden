@@ -515,7 +515,7 @@ function pondD(x, z) { let d = 1e9; for (const e of POND) { const q = Math.hypot
 const cliffMask = x => Math.max(sstep(-140, -175, x), Math.exp(-(((x - 78) / 42) ** 2)));
 const cliffTop = x => x < 0 ? 30 + 4 * Math.sin(x * .02) : 22;
 function rawH(x, z) {
-  let h = 1.6 + 2.4 * Math.sin(x * .011 + .7) * Math.sin(z * .009 + .3) + 1.1 * Math.sin(x * .03 + z * .02);
+  let h = 2.6 + 1.5 * Math.sin(x * .011 + .7) * Math.sin(z * .009 + .3) + .6 * Math.sin(x * .03 + z * .02);
   h += sstep(-330, -540, z) * (14 + 6 * Math.sin(x * .012));                       // the northern rise (Rouen, Paris)
   h += 16 * Math.exp(-(((x - 345) / 70) ** 2 + ((z + 190) / 80) ** 2));               // Vetheuil's hill across the river
   h += 10 * Math.exp(-(((x + 470) / 90) ** 2 + ((z + 120) / 160) ** 2));              // a wooded rise west of the stacks
@@ -1291,8 +1291,9 @@ function makeWalker() {
   const body = new THREE.Mesh(G_.cyl(.34, .46, 1.25, 8), m(0x3a5ea8)); body.position.y = 1.75; g.add(body);
   const head = new THREE.Mesh(G_.sph(.26, 8, 6), m(0xeec7a8)); head.position.y = 2.62; g.add(head);
   const beard = new THREE.Mesh(G_.cone(.24, .5, 7), m(0xf2f0ea)); beard.position.set(0, 2.38, .12); beard.rotation.x = Math.PI + .2; g.add(beard);
-  const brim = new THREE.Mesh(G_.cyl(.6, .6, .05, 14), m(0xe0c27a)); brim.position.y = 2.84; g.add(brim);
+  const brim = new THREE.Mesh(G_.cyl(.62, .62, .05, 14), m(0xe0c27a)); brim.position.y = 2.84; g.add(brim);
   const crown = new THREE.Mesh(G_.cyl(.25, .27, .25, 10), m(0xe0c27a)); crown.position.y = 2.98; g.add(crown); g.userData.hat = [brim, crown];
+  const felt = new THREE.Mesh(G_.cyl(.3, .32, .32, 10), m(0x4a4a6a)); felt.position.y = 2.9; g.add(felt); const fb = new THREE.Mesh(G_.cyl(.42, .42, .04, 12), m(0x4a4a6a)); fb.position.y = 2.78; g.add(fb); g.userData.felt = [felt, fb];
   const legs = [], arms = [];
   for (const s of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(s * .17, 1.1, 0); const l = new THREE.Mesh(G_.cyl(.14, .12, 1.1, 6), m(0x4a4a6a)); l.position.y = -.55; lg.add(l); g.add(lg); legs.push(lg);
     const ag = new THREE.Group(); ag.position.set(s * .44, 2.3, 0); const a = new THREE.Mesh(G_.cyl(.09, .08, .85, 5), m(0x3a5ea8)); a.position.y = -.42; ag.add(a); g.add(ag); arms.push(ag); }
@@ -1638,15 +1639,15 @@ function updateMoments(dt) {
 
 /* ---------- the market: buy with colour drops ---------- */
 const SHOP = { near: false, x: TOWN.x, z: TOWN.z + 22 };
-const ITEMS = [{ id: "hat", name: "כובע קש", icon: "👒", cost: 6, txt: "כמו של מונה בשדה" }, { id: "parasol", name: "שמשייה ירוקה", icon: "⛱️", cost: 10, txt: "כמו של קמיל על הגבעה" }, { id: "easel", name: "כן ציור", icon: "🖼️", cost: 16, txt: "מאפשר לצייר את מה שרואים: K או 📷" }];
+const ITEMS = [{ id: "hat", name: "כובע קש רחב", icon: "👒", cost: 6, txt: "הכובע שמונה חבש כשצייר בשמש" }, { id: "parasol", name: "שמשייה ירוקה", icon: "⛱️", cost: 10, txt: "כמו של קמיל על הגבעה" }, { id: "easel", name: "כן ציור", icon: "🖼️", cost: 16, txt: "מאפשר לצייר את מה שרואים: K או 📷" }];
 function openShop() {
   state = "shop"; const c = $("albumScr"); $("albumSub").textContent = `השוק של רואן · יש לכם ${purse()} טיפות צבע 🎨`; c.querySelector("h1").textContent = "השוק";
   const a = $("album"); a.innerHTML = "";
-  for (const it of ITEMS) { const f = document.createElement("figure"); const own = has(it.id); f.innerHTML = `<div style="font-size:54px;text-align:center">${it.icon}</div><figcaption><b>${it.name}</b><small>${it.txt}</small><br>${own ? "✔ שלכם" : `<button class="btn" style="padding:4px 14px;font-size:15px;margin-top:4px" ${purse() < it.cost ? "disabled style='opacity:.5'" : ""}>לקנות · 🎨 ${it.cost}</button>`}</figcaption>`; const b = f.querySelector("button"); if (b) b.onclick = () => buy(it); a.appendChild(f); }
-  c.hidden = false; $("albumBack").textContent = "חזרה לשוק";
+  for (const it of ITEMS) { const f = document.createElement("figure"); const own = has(it.id); f.innerHTML = `<div style="font-size:54px;text-align:center">${it.icon}</div><figcaption><b>${it.name}</b><small>${it.txt}</small><br>${own ? "✔ כבר שלכם" : `<button class="btn" style="padding:4px 14px;font-size:15px;margin-top:4px;${purse() < it.cost ? "opacity:.45;cursor:default" : ""}" ${purse() < it.cost ? "disabled" : ""}>לקנות · 🎨 ${it.cost}</button>`}</figcaption>`; const b = f.querySelector("button"); if (b) b.onclick = () => buy(it); a.appendChild(f); }
+  c.hidden = false; $("albumBack").textContent = "חזרה לטיול";
 }
 function buy(it) { if (purse() < it.cost || has(it.id)) return; SAVE.spent = (SAVE.spent || 0) + it.cost; SAVE.items.push(it.id); writeSave(SAVE); applyItems(); sfx.finale(); renderHUD(); openShop(); toast(`${it.icon} ${it.name}!`, 2); }
-function applyItems() { walker.userData.hat.forEach(h => h.visible = true); walker.userData.para.visible = has("parasol"); walker.userData.easel.visible = has("easel"); }
+function applyItems() { walker.userData.hat.forEach(h => h.visible = has("hat")); walker.userData.felt.forEach(h => h.visible = !has("hat")); walker.userData.para.visible = has("parasol"); walker.userData.easel.visible = has("easel"); }
 /* ---------- the easel: paint a snapshot of the view (the painterly canvas itself) ---------- */
 function snapshot() {
   if (!has("easel")) { if (state === "play") toast("צריך כן ציור (בשוק של רואן) כדי לצייר", 2); return; }
@@ -1917,6 +1918,9 @@ if (/^#sheet/.test(HASH)) setTimeout(() => {
     const x = (i % cols) * tw, y = Math.floor(i / cols) * th; g.drawImage(canvas, x, y, tw, th); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(x, y, 120, 20); g.fillStyle = "#fff"; g.fillText(i + " " + s.key, x + 4, y + 15); });
   const im = new Image(); im.src = sh.toDataURL(); im.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:99;object-fit:contain;background:#000"; document.body.appendChild(im);
 }, 1200);
+// #ui=map|album|time|shop: open a panel after entering
+const mU = HASH.match(/ui=(\w+)/);
+if (mU) setTimeout(() => { if (state === "menu") { enterWorld(); introT = 7.6; step(.05); state = "play"; } setTimeout(() => { state = "play"; ({ map: toggleMap, album: () => { state = "album"; showAlbum(); }, time: openTime, shop: openShop })[mU[1]](); }, 300); }, 900);
 })();
 </script>
 </body>
