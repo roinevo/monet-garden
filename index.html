@@ -1,0 +1,1888 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הגן של מונה</title>
+<meta name="description" content="עולם פתוח בתוך ציוריו של קלוד מונה: גן החבצלות בז'יברני, ערמות החציר, הצוקים של אטרטה. ללכת, לחתור, לרכוב ולחפש את האור.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2393b8d8'/%3E%3Cellipse cx='12' cy='18' rx='7' ry='3' fill='%235d9a6a'/%3E%3Ccircle cx='20' cy='13' r='3' fill='%23e98fa6'/%3E%3C/svg%3E">
+<style>
+:root{--canvas:#f5efe2;--canvas2:#ebe2cf;--ink:#2d3a5c;--cobalt:#3561a4;--viridian:#3c8b77;--rose:#d9849b;--yellow:#e9c54c;--lilac:#9a86c2;--muted:#7a7466}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd9de;color:var(--ink);font-family:"Assistant","Rubik","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;cursor:pointer}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto;background:radial-gradient(ellipse at center,rgba(255,250,235,.05),rgba(60,70,100,.45));z-index:20}
+.scr[hidden]{display:none}
+.card{position:relative;max-width:860px;width:100%;max-height:100%;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:24px 24px;background:var(--canvas);
+ background-image:repeating-linear-gradient(0deg,rgba(120,100,70,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,100,70,.035) 0 1px,transparent 1px 3px),radial-gradient(circle at 15% 10%,rgba(255,236,200,.7),transparent 55%),radial-gradient(circle at 90% 95%,rgba(160,180,220,.35),transparent 55%);
+ border-radius:6px;box-shadow:0 14px 44px rgba(40,50,80,.4),inset 0 0 0 10px rgba(255,255,255,.35),inset 0 0 0 11px rgba(180,160,120,.4)}
+h1{margin:0 0 4px;font-size:clamp(30px,5.4vw,48px);font-weight:700;letter-spacing:.3px;color:var(--ink);font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif}
+h1 .sig{display:inline-block;font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-weight:400;color:#c4566e;font-size:.55em;margin-inline-start:12px;transform:rotate(-6deg)}
+.sub{color:#5a5648;margin:0 0 14px;font-size:17px;line-height:1.55}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{background:var(--cobalt);color:#fbf6ea;border:0;padding:10px 20px;font-size:17px;border-radius:22px 18px 24px 16px;box-shadow:0 3px 0 #22447a}
+.btn.rose{background:#c9637f;box-shadow:0 3px 0 #8e3a52}
+.btn.ghost{background:rgba(255,255,255,.4);color:var(--cobalt);box-shadow:inset 0 0 0 1.5px var(--cobalt)}
+.help{color:var(--muted);font-size:14.5px;line-height:1.6;margin-top:12px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.album figure{margin:0;background:#fffaf0;padding:6px;border-radius:3px;box-shadow:0 2px 6px rgba(60,50,30,.18)}
+.album img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.album figure.no img{filter:grayscale(.7) blur(4px) brightness(1.2) opacity(.45);cursor:default}
+.album figcaption{font-size:13px;line-height:1.3;margin-top:5px;min-height:2.6em}
+.album figcaption small{display:block;color:var(--muted);font-size:11.5px}
+.album figure.no figcaption{color:#9a9380}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud[hidden]{display:none}
+.stats{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:5px;font-size:16.5px}
+.stats div{background:rgba(250,245,232,.86);padding:3px 12px;width:max-content;border-radius:14px 10px 16px 9px;box-shadow:0 1px 4px rgba(40,50,80,.2)}
+.drop{display:inline-block;width:15px;height:9px;border-radius:60% 40% 55% 45%;background:linear-gradient(90deg,#3561a4,#9a86c2 45%,#d9849b);transform:rotate(-18deg);margin-inline-end:4px;vertical-align:1px}
+#sDrops.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.25);background:#fff4c6}100%{transform:scale(1)}}
+#clock{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(250,245,232,.86);padding:4px 12px 4px 8px;border-radius:18px;font-size:16px;pointer-events:auto;cursor:pointer;box-shadow:0 1px 4px rgba(40,50,80,.2)}
+#clock svg{width:30px;height:30px}
+#compass{position:absolute;top:56px;left:50%;width:40px;height:40px;margin-left:-20px}
+#compass svg{width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}
+#cdist{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:13px;color:#2b2b2b;background:rgba(250,245,232,.75);padding:0 8px;border-radius:8px;white-space:nowrap}
+#toast{position:absolute;top:17%;left:50%;transform:translateX(-50%);font-size:clamp(17px,3vw,24px);color:var(--ink);background:rgba(252,248,236,.95);border-radius:20px 14px 22px 12px;box-shadow:0 3px 12px rgba(40,50,80,.25);padding:7px 20px;text-align:center;transition:opacity .4s;opacity:0;white-space:pre-line;width:max-content;max-width:86vw;line-height:1.45;pointer-events:none}
+.tbtns{position:absolute;top:12px;left:12px;display:flex;gap:6px;pointer-events:auto}
+.tbtns button{width:40px;height:40px;background:rgba(250,245,232,.88);border:0;border-radius:50%;font-size:18px;padding:0;box-shadow:0 1px 4px rgba(40,50,80,.25)}
+.modeTxt{position:absolute;bottom:14px;left:14px;background:rgba(250,245,232,.86);padding:3px 12px;font-size:16px;border-radius:12px}
+.boost{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:150px;height:7px;background:rgba(250,245,232,.7);border-radius:4px;overflow:hidden}
+.boost i{display:block;height:100%;background:linear-gradient(90deg,#3561a4,#9a86c2,#d9849b);width:100%}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:11}
+#touch[hidden]{display:none}
+#touch button{position:absolute;border-radius:50%;background:rgba(250,245,232,.85);border:0;box-shadow:0 2px 6px rgba(40,50,80,.3);pointer-events:auto;padding:0}
+#tBoost{bottom:60px;left:24px;width:80px;height:80px;font-size:28px;background:rgba(53,97,164,.6)!important;color:#fff}
+#tRide{bottom:150px;left:34px;width:60px;height:60px;font-size:26px}
+#tBalloon{bottom:104px;left:110px;width:60px;height:60px;font-size:26px}
+#stickBase{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(53,97,164,.45);background:rgba(250,245,232,.22)}
+#stickKnob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(53,97,164,.55)}
+#bubble,#bubble2{position:fixed;transform:translate(-50%,-100%);background:#fffaf0;padding:6px 13px 8px;font-size:16px;line-height:1.4;width:max-content;max-width:min(290px,72vw);text-align:center;z-index:12;pointer-events:none;box-shadow:0 3px 10px rgba(40,50,80,.25);border-radius:16px 12px 18px 10px}
+#bubble b,#bubble2 b{display:block;font-size:12px;color:#c4566e;font-weight:600}
+#bubble::after,#bubble2::after{content:'';position:absolute;top:100%;left:var(--tx,50%);margin-left:-7px;border:7px solid transparent;border-top:9px solid #fffaf0}
+#bubble[hidden],#bubble2[hidden]{display:none}
+#cap{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);background:rgba(252,248,236,.94);padding:8px 20px;font-size:18px;text-align:center;opacity:0;transition:opacity .8s;z-index:12;pointer-events:none;border-radius:4px;box-shadow:0 3px 12px rgba(40,50,80,.25);max-width:88vw}
+#cap small{color:var(--muted);font-size:13px}
+#cap.on{opacity:1}
+#mapScr .card{max-width:min(94vw,80vh);padding:14px 18px}
+#mapCv{position:static;width:100%;height:auto;aspect-ratio:1;display:block;border-radius:4px;cursor:crosshair}
+#timeScr .card{max-width:520px}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.seasons button{padding:10px 4px;border:0;border-radius:12px;background:#fffaf0;box-shadow:0 1px 4px rgba(40,50,80,.2);font-size:16px}
+.seasons button.on{background:#3561a4;color:#fff}
+input[type=range]{width:100%;accent-color:#c9637f}
+#actBtn{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);z-index:13;background:#c9637f;color:#fff;border:0;border-radius:22px;padding:10px 22px;font-size:18px;box-shadow:0 3px 0 #8e3a52;pointer-events:auto}
+#actBtn[hidden]{display:none}
+#guide{position:fixed;bottom:12px;right:12px;z-index:12;background:rgba(252,248,236,.94);border-radius:16px;padding:7px 14px;font-size:15.5px;max-width:min(380px,60vw);box-shadow:0 2px 8px rgba(40,50,80,.25);pointer-events:none;line-height:1.4}
+#guide[hidden]{display:none}
+#guide small{display:block;color:var(--muted);font-size:12px}
+.credits{font-size:14px;line-height:1.55}
+.credits li{margin-bottom:4px}
+.credits a{color:var(--cobalt)}
+#viewer{position:fixed;inset:0;background:rgba(30,35,50,.92);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;color:#f5efe2;text-align:center}
+#viewer[hidden]{display:none}
+#viewer img{max-width:96vw;max-height:80vh;box-shadow:0 0 0 8px #f5efe2,0 10px 40px #000}
+#viewer p{margin:14px 0 0;font-size:17px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .5s}
+@media (max-height:520px){
+  #toast{top:8%;font-size:15px;padding:3px 12px}
+  #guide{font-size:13px;max-width:min(420px,52vw)}
+  #bubble,#bubble2{font-size:13px;max-width:min(220px,40vw)}
+  .stats{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="hud" hidden>
+  <div class="stats"><div id="sPaint"></div><div id="sDrops"></div><div id="sLight"></div></div>
+  <div id="clock" title="השעה והעונה"><svg viewBox="-16 -16 32 32" id="clockSvg"></svg><span id="clockTxt"></span></div>
+  <div id="compass"><svg viewBox="-24 -24 48 48"><path d="M0,-20 C6,-8 8,4 5,14 C2,9 -2,9 -5,14 C-8,4 -6,-8 0,-20Z" fill="#c9637f" stroke="#fffaf0" stroke-width="2"/></svg></div>
+  <div id="cdist"></div>
+  <div class="modeTxt" id="modeTxt"></div>
+  <div class="boost"><i id="boostBar"></i></div>
+  <div id="toast"></div>
+  <div class="tbtns"><button id="pauseBtn" title="הפסקה">❚❚</button><button id="muteBtn" title="צליל">♪</button><button id="mapBtn" title="מפה">🗺️</button><button id="albumHudBtn" title="אלבום">🖼️</button></div>
+</div>
+<div id="bubble" hidden></div><div id="bubble2" hidden></div>
+<div id="cap"></div>
+<div id="flash"></div>
+<button id="actBtn" hidden></button>
+<div id="guide" hidden></div>
+<div id="touch" hidden><div id="stickBase" hidden><div id="stickKnob"></div></div><button id="tBoost">≫</button><button id="tRide">🚲</button><button id="tBalloon">🎈</button></div>
+<div class="scr" id="startScr">
+  <div class="card">
+    <h1>הגן של מונה<span class="sig">Claude Monet</span></h1>
+    <p class="sub">לטייל בתוך הציורים של קלוד מונה: בריכת החבצלות והגשר הירוק בז'יברני, ערמות החציר בשדה, הפרגים, הנהר והצפצפות, תחנת הרכבת בפריז והצוקים של אטרטה. כל ציור אמיתי הוא מקום בעולם: מגיעים לנקודה שבה מונה עמד, והנוף נצבע מחדש, משיחה אחר משיחה, עד שהוא הופך לציור עצמו.</p>
+    <p class="sub" style="font-size:15.5px">מונה צייר את אותה ערמת חציר שוב ושוב, בבוקר, בשקיעה ובשלג. גם כאן: יש ציורים שנפתחים רק באור הנכון. אפשר לשנות את השעה ואת העונה בשעון שלמעלה.</p>
+    <div class="row"><button class="btn rose" id="startBtn">להיכנס לציור</button><button class="btn ghost" id="albumBtn">🖼️ האלבום <span id="albumCount"></span></button><button class="btn ghost" id="creditsBtn">על הציורים</button></div>
+    <div class="help" id="helpTxt"></div>
+  </div>
+</div>
+<div class="scr" id="albumScr" hidden><div class="card"><h1 style="font-size:30px">האלבום</h1><p class="sub" id="albumSub">כל ציור נכנס לכאן כשמגיעים למקום שבו צויר, באור הנכון.</p><div class="album" id="album"></div><div class="row"><button class="btn" id="albumBack">חזרה</button></div></div></div>
+<div class="scr" id="creditsScr" hidden><div class="card"><h1 style="font-size:28px">על הציורים</h1><p class="sub">כל הציורים במשחק הם של קלוד מונה (1840–1926) ונמצאים ברשות הציבור. התמונות באות מאוספי הגישה הפתוחה (CC0) של המוזיאונים שלהלן. כל השאר במשחק (הנוף, הדמויות, הצלילים והמוזיקה) נוצר בקוד.</p><ol class="credits" id="creditList"></ol><div class="row"><button class="btn" id="creditsBack">חזרה</button></div></div></div>
+<div class="scr" id="pauseScr" hidden><div class="card" style="max-width:380px;text-align:center"><h1 style="font-size:30px">הפסקה</h1><div class="row" style="justify-content:center"><button class="btn" id="resumeBtn">להמשיך</button><button class="btn ghost" id="pauseAlbum">🖼️ אלבום</button></div></div></div>
+<div class="scr" id="mapScr" hidden><div class="card"><h1 style="font-size:26px;margin-bottom:6px">מפת הארץ של מונה</h1><canvas id="mapCv" width="640" height="640"></canvas><div class="row"><span id="mapInfo" style="flex:1;font-size:15px">לחיצה על ציור במפה מכוונת אליו את המצפן</span><button class="btn" id="mapClose">חזרה</button></div></div></div>
+<div class="scr" id="timeScr" hidden><div class="card"><h1 style="font-size:26px">השעה והעונה</h1><p class="sub" style="font-size:15px">מונה חיכה לאור הנכון. כאן אפשר להזיז אותו.</p>
+  <div><b id="tsHour"></b><input type="range" id="tsRange" min="5" max="21" step="0.25"></div>
+  <div class="seasons" id="tsSeasons"><button data-s="0">🌸 אביב</button><button data-s="1">☀️ קיץ</button><button data-s="2">🍂 סתיו</button><button data-s="3">❄️ חורף</button></div>
+  <div class="row"><label style="font-size:15px"><input type="checkbox" id="tsFast"> הזמן רץ מהר (×20)</label></div>
+  <div class="row"><button class="btn" id="tsClose">חזרה</button></div></div></div>
+<div id="viewer" hidden><img id="viewImg" alt=""><p id="viewTxt"></p></div>
+<script src="three.min.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const V3 = THREE.Vector3;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t;
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = t => t * t * (3 - 2 * t);
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const isTouch = /touch/.test(location.hash) || (window.matchMedia && matchMedia("(pointer: coarse)").matches) || ("ontouchstart" in window);
+const HASH = location.hash;
+const BOT = /^#bot/.test(HASH);
+
+/* ---------------- the paintings (all Claude Monet, public domain / CC0 museum images) ---------------- */
+// key: [Hebrew title, year, museum, object URL]
+const MUSEUM = { aic: "מכון האמנות של שיקגו", cma: "מוזיאון קליבלנד לאמנות", nga: "הגלריה הלאומית לאמנות, וושינגטון" };
+const PAINT = {
+  aic87088: ["בריכת החבצלות", "1900", "https://www.artic.edu/artworks/87088"],
+  aic16568: ["חבצלות מים", "1906", "https://www.artic.edu/artworks/16568"],
+  aic97933: ["בריכת החבצלות", "1917–19", "https://www.artic.edu/artworks/97933"],
+  cma136510: ["חבצלות מים (אגפנתוס)", "1915–26 בערך", "https://clevelandart.org/art/1960.81"],
+  aic4887: ["אירוסים", "1914–17", "https://www.artic.edu/artworks/4887"],
+  cma130391: ["פרחי אביב", "1864", "https://clevelandart.org/art/1953.155"],
+  cma135382: ["המטפחת האדומה", "1868–73 בערך", "https://clevelandart.org/art/1958.39"],
+  aic16554: ["בית האמן בארז'נטיי", "1873", "https://www.artic.edu/artworks/16554"],
+  aic4783: ["שדה פרגים (ז'יברני)", "1890–91", "https://www.artic.edu/artworks/4783"],
+  aic64818: ["ערמות חיטה (סוף הקיץ)", "1890–91", "https://www.artic.edu/artworks/64818"],
+  aic14624: ["ערמות חיטה (סוף היום, סתיו)", "1890–91", "https://www.artic.edu/artworks/14624"],
+  aic81545: ["ערמות חיטה (שקיעה, שלג)", "1890–91", "https://www.artic.edu/artworks/81545"],
+  aic100191: ["ערמת חיטה (הפשרה, שקיעה)", "1890–91", "https://www.artic.edu/artworks/100191"],
+  aic16560: ["ערמת חיטה (שלג, יום מעונן)", "1890–91", "https://www.artic.edu/artworks/16560"],
+  aic111318: ["ערמת חיטה (בוקר של שלג)", "1890–91", "https://www.artic.edu/artworks/111318"],
+  aic16564: ["זרוע של הסן ליד ז'יברני (ערפל)", "1897", "https://www.artic.edu/artworks/16564"],
+  aic81539: ["על גדת הסן, בנקור", "1868", "https://www.artic.edu/artworks/81539"],
+  aic14634: ["וטיי", "1901", "https://www.artic.edu/artworks/14634"],
+  aic16571: ["הגעת רכבת נורמנדי, תחנת סן־לזאר", "1877", "https://www.artic.edu/artworks/16571"],
+  aic20535: ["אטרטה: החוף והצוק המזרחי", "1885", "https://www.artic.edu/artworks/20535"],
+  aic59927: ["סירות על החוף באטרטה", "1885", "https://www.artic.edu/artworks/59927"],
+  aic81540: ["יציאת הסירות, אטרטה", "1885", "https://www.artic.edu/artworks/81540"],
+  aic14620: ["טיול על הצוק בפורוויל", "1882", "https://www.artic.edu/artworks/14620"],
+  cma125234: ["שפל בפורוויל, ליד דייפ", "1882", "https://clevelandart.org/art/1947.196"],
+  aic16542: ["בית המכס בוורנז'וויל", "1897", "https://www.artic.edu/artworks/16542"],
+  aic20545: ["סלעים בפור־גולפר, בל־איל", "1886", "https://www.artic.edu/artworks/20545"],
+  aic14598: ["החוף בסנט־אדרס", "1867", "https://www.artic.edu/artworks/14598"]
+};
+const museumOf = k => MUSEUM[k.slice(0, 3)];
+const imgURL = k => "img/" + k + ".jpg";
+const SAVEKEY = "monet-album";
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVEKEY) || "{}"); return Object.assign({ have: [], drops: [], spent: 0, items: [], light: [], hour: 10, season: 1 }, s); } catch (e) { return { have: [], drops: [], spent: 0, items: [], light: [], hour: 10, season: 1 }; } }
+function writeSave(s) { try { localStorage.setItem(SAVEKEY, JSON.stringify(s)); } catch (e) {} }
+let SAVE = loadSave();
+const SEASON_NAME = ["אביב", "קיץ", "סתיו", "חורף"];
+const fmtHour = h => { const hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 5) * 5; return hh + ":" + String(mm).padStart(2, "0"); };
+/* =====================================================================
+   PAINTERLY RENDERER
+   1. the scene renders at reduced resolution into rtS; every material writes
+      its surface class into alpha (sky .05, water .3, foliage .55, solid .85)
+   2. the stroke pass computes ONE brush stroke per screen cell (two grids:
+      broad strokes and fine strokes): colour, flow angle, class
+   3. the final pass paints overlapping tapered, bristled strokes; fine strokes
+      only where the broad stroke misrepresents the scene. Shadows go violet,
+      nothing is black, and the canvas shows through between strokes.
+   During a "moment" the real painting is mixed into the stroke pass cell by
+   cell, so the world is repainted by Monet stroke by stroke.
+   ===================================================================== */
+let PR = Math.min(window.devicePixelRatio || 1, 1.5);
+if (/lowq/.test(HASH)) PR = .75;
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
+renderer.setPixelRatio(PR);
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, .5, 3200);
+const NOISE_GLSL = `
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n*17.13+3.7));}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+`;
+let SCENE_SCALE = .62;        // the scene is rendered smaller: the strokes repaint it anyway
+let CELL0 = 9, CELL1 = 4.5;    // stroke cell sizes in CSS pixels (broad, fine)
+let rtS = null, rtC0 = null, rtC1 = null;
+const quadGeo = new THREE.PlaneGeometry(2, 2);
+const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+/* ---- pass 2: one stroke per cell ---- */
+const strokeMat = new THREE.ShaderMaterial({
+  uniforms: { tS: { value: null }, tP: { value: null }, res: { value: new THREE.Vector2(1, 1) }, grid: { value: new THREE.Vector2(1, 1) }, cell: { value: 8 }, seed: { value: 0 },
+    reveal: { value: 0 }, pAsp: { value: 1.3 }, sAsp: { value: 1.6 }, pFit: { value: .9 }, time: { value: 0 } },
+  vertexShader: `void main(){ gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `precision highp float;
+  uniform sampler2D tS,tP; uniform vec2 res,grid; uniform float cell,seed,reveal,pAsp,sAsp,pFit,time;
+  ${NOISE_GLSL}
+  vec2 puv(vec2 uv){ vec2 q=uv-.5; vec2 p; if(sAsp>pAsp) p=vec2(q.x*sAsp/pAsp,q.y); else p=vec2(q.x,q.y*pAsp/sAsp); return p/pFit+.5; }
+  float rv;
+  vec3 img(vec2 uv){ vec3 c=texture2D(tS,uv).rgb; if(rv>0.){ vec2 p=puv(uv); vec3 pc=vec3(.95,.92,.85); if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.) pc=texture2D(tP,p).rgb; c=mix(c,pc,rv); } return c; }
+  float L(vec3 c){ return dot(c,vec3(.3,.55,.15)); }
+  void main(){
+    vec2 k=floor(gl_FragCoord.xy);
+    vec2 jit=.3+.4*h22(k+seed);
+    vec2 cen=(k+jit)*cell; vec2 uv=cen/res;
+    rv=step(h21(k*1.91+seed+3.3),reveal*1.2-.1);
+    float cls=floor(texture2D(tS,uv).a*4.);
+    if(rv>0.) cls=3.;
+    vec2 o=vec2(cell*.32)/res;
+    vec3 col=img(uv)*.4+(img(uv+vec2(o.x,0.))+img(uv-vec2(o.x,0.))+img(uv+vec2(0.,o.y))+img(uv-vec2(0.,o.y)))*.15;
+    vec2 g=vec2(cell*.9)/res;
+    float a00=L(img(uv+vec2(-g.x,-g.y))),a10=L(img(uv+vec2(0.,-g.y))),a20=L(img(uv+vec2(g.x,-g.y)));
+    float a01=L(img(uv+vec2(-g.x,0.))),a21=L(img(uv+vec2(g.x,0.)));
+    float a02=L(img(uv+vec2(-g.x,g.y))),a12=L(img(uv+vec2(0.,g.y))),a22=L(img(uv+vec2(g.x,g.y)));
+    float gx=(a20+2.*a21+a22)-(a00+2.*a01+a02), gy=(a02+2.*a12+a22)-(a00+2.*a10+a20);
+    float gm=length(vec2(gx,gy));
+    float edge=atan(gy,gx)+1.5708;              // strokes run ALONG edges
+    float flow=(fbm(cen/res.y*vec2(2.2,3.4)+seed)-.5)*4.2;  // a smooth flow field where the image is flat
+    float ang;
+    if(cls<.5){ ang=flow*.35+sin(cen.x/res.y*5.+cen.y/res.y*3.)*.18; }          // sky: long, gently swirling horizontals
+    else if(cls<1.5){ ang=(h21(k+9.)-.5)*.16; }                                  // water: flat horizontal dabs
+    else if(cls<2.5){ ang=mix(flow*1.6+h21(k)*1.2, edge, smoothstep(.08,.3,gm)); } // foliage: scattered dabs
+    else { ang=mix(1.5708+flow*.5, edge, smoothstep(.05,.22,gm)); }               // ground and things: upright strokes unless an edge
+    float an=fract(ang/3.14159265);
+    gl_FragColor=vec4(col,(cls+an*.96)/4.);
+  }`,
+  depthTest: false, depthWrite: false
+});
+const strokeScene = new THREE.Scene(); strokeScene.add(new THREE.Mesh(quadGeo, strokeMat));
+
+/* ---- pass 3: paint ---- */
+const post = new THREE.ShaderMaterial({
+  uniforms: { tS: { value: null }, tC0: { value: null }, tC1: { value: null }, tP: { value: null }, res: { value: new THREE.Vector2(1, 1) },
+    g0: { value: new THREE.Vector2(1, 1) }, g1: { value: new THREE.Vector2(1, 1) }, c0: { value: 8 }, c1: { value: 4 },
+    pMix: { value: 0 }, pAsp: { value: 1.3 }, sAsp: { value: 1.6 }, pFit: { value: .9 }, time: { value: 0 }, flash: { value: 0 },
+    warm: { value: new THREE.Color(1, .97, .9) }, shadowC: { value: new THREE.Color(.36, .3, .52) }, frame: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `precision highp float; varying vec2 vUv;
+  uniform sampler2D tS,tC0,tC1,tP; uniform vec2 res,g0,g1; uniform float c0,c1,pMix,pAsp,sAsp,pFit,time,flash,frame; uniform vec3 warm,shadowC;
+  ${NOISE_GLSL}
+  // one grid of strokes: the top-most stroke (by its random depth) that covers this pixel
+  void strokes(sampler2D t, vec2 g, float c, vec2 fc, float seed, out vec4 best, out vec3 bp){
+    best=vec4(-1.); bp=vec3(0.);
+    vec2 base=floor(fc/c);
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+      vec2 k=base+vec2(float(i),float(j));
+      vec4 d=texture2D(t,(k+.5)/g);
+      float v4=d.a*4.; float cls=floor(v4+.002); float an=clamp((v4-cls)/.96,0.,1.)*3.14159265;
+      vec2 jit=.3+.4*h22(k+seed);
+      if(cls>.5&&cls<1.5) jit.y=.08+.84*fract(jit.y*7.31+jit.x*3.7);   // water dabs scatter vertically, no rows
+      vec2 dd=fc-(k+jit)*c;
+      vec2 dir=vec2(cos(an),sin(an));
+      float u=dot(dd,dir), w=dot(dd,vec2(-dir.y,dir.x));
+      float h=h21(k*1.37+seed+7.);
+      float hl, hw;
+      if(cls<.5){ hl=1.45; hw=.52; } else if(cls<1.5){ hl=1.5; hw=.32; } else if(cls<2.5){ hl=.95; hw=.62; } else { hl=1.22; hw=.5; }
+      hl*=c*(.82+.3*h); hw*=c*(.85+.3*fract(h*7.3));
+      float au=abs(u)/hl;
+      float rag=.88+.24*vn(vec2(w/c*3.,h*50.));               // dry-brush, ragged ends
+      float tw=hw*(1.-pow(min(au/rag,1.),2.4));               // tapered body
+      if(au<rag && abs(w)<tw){ float z=h; if(z>best.w){ best=vec4(d.rgb,z); bp=vec3(u/c,w/max(tw,1e-3),h); } }
+    }
+  }
+  float L(vec3 c){ return dot(c,vec3(.3,.55,.15)); }
+  vec3 paintCol(vec3 c0, vec3 bp){
+    // broken colour: every stroke is mixed a little differently on the palette
+    vec3 c=c0; float h=bp.z; vec3 j=vec3(h21(vec2(h,1.)),h21(vec2(h,2.)),h21(vec2(h,3.)))-.5;
+    c+=j*.07;
+    float l=L(c);
+    if(fract(h*13.7)<.12){ vec3 comp=vec3(max(max(c.r,c.g),c.b)+min(min(c.r,c.g),c.b))-c; c=mix(c,comp,.22); } // complementary flecks
+    c=mix(c,c*shadowC*2.1,(1.-smoothstep(.12,.5,l))*.45);   // shadows go violet-blue
+    c=mix(c,c*warm,smoothstep(.55,.9,l));
+    // bristles along the stroke and a small paint ridge (light from the top left)
+    float br=vn(vec2(bp.x*1.4,bp.y*4.5+h*40.));
+    c*=.93+.13*br;
+    c*=1.+.06*bp.y*(fract(h*3.1)>.5?1.:-1.)*smoothstep(.4,1.,abs(bp.y));
+    return mix(c,c0*(.95+.08*br),pMix*.8);
+  }
+  void main(){
+    vec2 fc=vUv*res;
+    vec4 b0,b1; vec3 p0,p1;
+    strokes(tC0,g0,c0,fc,0.,b0,p0);
+    strokes(tC1,g1,c1,fc,31.7,b1,p1);
+    vec3 sc=texture2D(tS,vUv).rgb;
+    vec2 pq=vUv-.5; vec2 pp; if(sAsp>pAsp) pp=vec2(pq.x*sAsp/pAsp,pq.y); else pp=vec2(pq.x,pq.y*pAsp/sAsp); pp=pp/pFit+.5;
+    bool inP=pp.x>0.&&pp.x<1.&&pp.y>0.&&pp.y<1.;
+    if(pMix>0.) sc=mix(sc,inP?texture2D(tP,pp).rgb:vec3(.94,.9,.82),smoothstep(.0,.6,pMix));
+    // the canvas: woven linen, a little warm
+    float weave=sin(fc.x*2.1)*sin(fc.y*2.1)*.5+.5; float cn=fbm(fc*.02);
+    vec3 cv=vec3(.94,.9,.82)*(.94+.06*weave)*(.96+.06*cn);
+    vec3 col=mix(sc,cv,.45);                                     // thin underpainting where no stroke lands
+    if(b0.w>=0.) col=paintCol(b0.rgb,p0);
+    if(b1.w>=0.){ float diff=length(b1.rgb-(b0.w>=0.?b0.rgb:sc)); if(diff>.085||b0.w<0.) col=paintCol(b1.rgb,p1); }
+    // the edges of the canvas: strokes thin out unevenly and bare canvas shows
+    vec2 e2=min(vUv,1.-vUv)*vec2(sAsp,1.); float ed=min(e2.x,e2.y);
+    float thr=(.012+.012*vn(vec2((e2.x<e2.y?vUv.y:vUv.x*sAsp)*14.,3.)))*frame;
+    col=mix(cv,col,smoothstep(thr*.6,thr*1.4,ed+(h21(floor(fc/c0))-.5)*.008));
+    // the real painting, exactly, at the end of the dissolve
+    if(pMix>.6){ vec2 q=vUv-.5; vec2 p; if(sAsp>pAsp) p=vec2(q.x*sAsp/pAsp,q.y); else p=vec2(q.x,q.y*pAsp/sAsp); p=p/pFit+.5;
+      float m=smoothstep(.72,1.,pMix);
+      if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.) col=mix(col,texture2D(tP,p).rgb,m);
+      else { float e=max(max(-p.x,p.x-1.),max(-p.y,p.y-1.)); col=mix(col,cv*(1.-.18*smoothstep(.03,0.,e)),m); } }
+    // nothing is ever black: the darkest note is a deep violet
+    col=max(col,vec3(.11,.09,.17)+col*.2);
+    col=mix(col,vec3(1.,.98,.93),flash);
+    gl_FragColor=vec4(col,1.);
+  }`,
+  depthTest: false, depthWrite: false
+});
+const postScene = new THREE.Scene(); postScene.add(new THREE.Mesh(quadGeo, post));
+let RES = { w: 1, h: 1 };
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const W = Math.floor(w * PR), H = Math.floor(h * PR); RES = { w: W, h: H };
+  for (const r of [rtS, rtC0, rtC1]) if (r) r.dispose();
+  rtS = new THREE.WebGLRenderTarget(Math.max(2, Math.floor(W * SCENE_SCALE)), Math.max(2, Math.floor(H * SCENE_SCALE)), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+  // cells scale with the screen a little, so a phone and a monitor see the same "brush"
+  const k = clamp(Math.min(w, h) / 760, .75, 1.5);
+  const c0 = CELL0 * PR * k, c1 = CELL1 * PR * k;
+  const gw0 = Math.ceil(W / c0) + 1, gh0 = Math.ceil(H / c0) + 1, gw1 = Math.ceil(W / c1) + 1, gh1 = Math.ceil(H / c1) + 1;
+  const cellOpts = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false };
+  rtC0 = new THREE.WebGLRenderTarget(gw0, gh0, cellOpts); rtC1 = new THREE.WebGLRenderTarget(gw1, gh1, cellOpts);
+  post.uniforms.tS.value = rtS.texture; post.uniforms.tC0.value = rtC0.texture; post.uniforms.tC1.value = rtC1.texture;
+  post.uniforms.res.value.set(W, H); post.uniforms.g0.value.set(gw0, gh0); post.uniforms.g1.value.set(gw1, gh1);
+  post.uniforms.c0.value = c0; post.uniforms.c1.value = c1; post.uniforms.sAsp.value = w / h;
+  strokeMat.uniforms.tS.value = rtS.texture; strokeMat.uniforms.res.value.set(W, H); strokeMat.uniforms.sAsp.value = w / h;
+  RES.c0 = c0; RES.c1 = c1; RES.g0 = [gw0, gh0]; RES.g1 = [gw1, gh1];
+  for (const p of PARTICLE_MATS) p.uniforms.scale.value = H * SCENE_SCALE / 2;
+}
+const PARTICLE_MATS = [];
+renderer.info.autoReset = false;
+function renderPainted() {
+  renderer.info.reset();
+  renderer.setRenderTarget(rtS); renderer.setClearColor(0xdde6ea, 0); renderer.clear();
+  renderer.render(scene, camera);
+  const su = strokeMat.uniforms, pu = post.uniforms;
+  su.reveal.value = pu.pMix.value; su.tP.value = pu.tP.value; su.pAsp.value = pu.pAsp.value; su.pFit.value = pu.pFit.value; su.time.value = pu.time.value;
+  su.cell.value = RES.c0; su.grid.value.set(RES.g0[0], RES.g0[1]); su.seed.value = 0; renderer.setRenderTarget(rtC0); renderer.render(strokeScene, orthoCam);
+  su.cell.value = RES.c1; su.grid.value.set(RES.g1[0], RES.g1[1]); su.seed.value = 31.7; renderer.setRenderTarget(rtC1); renderer.render(strokeScene, orthoCam);
+  renderer.setRenderTarget(null); renderer.render(postScene, orthoCam);
+}
+
+/* ---------------- light: one set of uniforms shared by every material ---------------- */
+const LIGHT = {
+  sunDir: { value: new V3(.4, .7, .3).normalize() }, sunCol: { value: new THREE.Color(1, .95, .85) },
+  ambTop: { value: new THREE.Color(.55, .62, .8) }, ambBot: { value: new THREE.Color(.45, .42, .4) },
+  fogCol: { value: new THREE.Color(.85, .86, .88) }, fogNear: { value: 60 }, fogFar: { value: 900 },
+  time: { value: 0 }, snow: { value: 0 }, season: { value: new THREE.Vector4(0, 1, 0, 0) }, nearCut: { value: 0 },
+  skyTop: { value: new THREE.Color(.45, .6, .85) }, skyHor: { value: new THREE.Color(.9, .88, .85) }, sunGlow: { value: new THREE.Color(1, .9, .7) }, mist: { value: 0 }
+};
+const TIME = LIGHT.time;
+const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,sunGlow; uniform float fogNear,fogFar,time,snow,nearCut,mist; uniform vec4 season;
+  varying vec3 vP; varying vec3 vN; varying float vDist;
+  ${NOISE_GLSL}
+  vec3 lightIt(vec3 alb, vec3 n){ float d=max(dot(n,sunDir),0.); float wrap=max(dot(n,sunDir)*.5+.5,0.); vec3 amb=mix(ambBot,ambTop,n.y*.5+.5);
+    return alb*(amb*.78+sunCol*(d*.85+wrap*.12)); }
+  vec3 hazeIt(vec3 c){ float f=1.-exp(-max(vDist-fogNear,0.)/fogFar); f=min(1.,f+mist*smoothstep(4.,60.,vDist)*.8*(1.-smoothstep(8.,40.,vP.y))); return mix(c,fogCol,f); }
+  vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(skyHor,skyTop,smoothstep(0.,.55,y)); float s=max(dot(d,sunDir),0.); c+=sunGlow*(pow(s,8.)*.45+pow(s,90.)*.9)*(.4+.6*smoothstep(-.1,.3,sunDir.y)); return c; }
+  void nearCutIt(){ if(vDist<nearCut){ vec2 q=mod(floor(gl_FragCoord.xy),4.); float th=fract((q.x*4.+q.y)*.4375+q.y*.0625); if(vDist<nearCut*.55||th>(vDist-nearCut*.55)/(nearCut*.45)) discard; } }
+`;
+const STD_VS = `varying vec3 vP; varying vec3 vN; varying float vDist; varying vec3 vC; varying float vF;
+  attribute float aF;
+  void main(){ vec4 lp=vec4(position,1.); vec3 nn=normal;
+    #ifdef USE_INSTANCING
+      lp=instanceMatrix*lp; nn=mat3(instanceMatrix)*nn;
+    #endif
+    vC=vec3(1.);
+    #ifdef USE_COLOR
+      vC=color;
+    #endif
+    #ifdef USE_INSTANCING_COLOR
+      vC*=instanceColor;
+    #endif
+    vF=aF;
+    vec4 w=modelMatrix*lp; vP=w.xyz; vN=normalize(mat3(modelMatrix)*nn); vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`;
+// standard painted surface: vertex colour (+instance colour) x uniform colour; aF=1 marks foliage (seasons act on it)
+const STD_FS = `uniform vec3 uCol; varying vec3 vC; varying float vF;
+  vec3 seasonal(vec3 c){
+    float g=c.g-max(c.r,c.b);                 // only greens change with the season
+    float isG=smoothstep(.0,.12,g);
+    vec3 spring=c*vec3(1.08,1.12,.9)+vec3(.04,.05,0.);
+    vec3 autumn=vec3(c.g*1.35,c.g*.78,c.b*.4)+vec3(.12,.03,0.);
+    vec3 winter=vec3(.52,.45,.5)+c*.15;
+    vec3 s=c*season.y+spring*season.x+autumn*season.z+winter*season.w;
+    return mix(c,s,isG);
+  }
+  void main(){ nearCutIt(); vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 c=vC*uCol;
+    if(vF>.5){ c=seasonal(c); float bl=step(.86,vn(vP.xz*1.7+vP.y*.9))*season.x; c=mix(c,vec3(.97,.82,.86),bl); }  // spring blossom on the trees
+    c=mix(c,vec3(.95,.95,1.),snow*smoothstep(.45,.8,n.y)*.9);
+    c=lightIt(c,n);
+    gl_FragColor=vec4(hazeIt(c),vF>.5?.55:.85); }`;
+function paintMat(frag, vert, extraU, opts) {
+  return new THREE.ShaderMaterial(Object.assign({
+    uniforms: Object.assign({}, LIGHT, extraU || {}),
+    vertexShader: vert || STD_VS,
+    fragmentShader: MAT_HEAD + frag
+  }, opts || {}));
+}
+const _matCache = {};
+function mat(c, o) {
+  o = o || {}; const side = o.side || THREE.FrontSide, vc = !!o.vertexColors;
+  const key = c + "|" + side + "|" + vc; if (_matCache[key]) return _matCache[key];
+  return _matCache[key] = paintMat(STD_FS, STD_VS, { uCol: { value: new THREE.Color(c) } }, { side, vertexColors: vc });
+}
+const VC = mat(0xffffff, { vertexColors: true });
+const VCD = mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
+
+/* ---------------- geometry kit: merged parts with vertex colours (one draw call each) ---------------- */
+function partsGeo(parts) {
+  let n = 0; const gs = parts.map(p => { const g = p.g.index ? p.g.toNonIndexed() : p.g.clone(); if (p.m) g.applyMatrix4(p.m); n += g.attributes.position.count; return { g, c: new THREE.Color(p.c), f: p.f ? 1 : 0, t: p.tag || 0 }; });
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fol = new Float32Array(n), tag = new Float32Array(n); let o = 0;
+  for (const { g, c, f, t } of gs) { const cnt = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); for (let i = 0; i < cnt; i++) { col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b; fol[o + i] = f; tag[o + i] = t; } o += cnt; g.dispose(); }
+  const m = new THREE.BufferGeometry(); m.setAttribute("position", new THREE.BufferAttribute(pos, 3)); m.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); m.setAttribute("color", new THREE.BufferAttribute(col, 3)); m.setAttribute("aF", new THREE.BufferAttribute(fol, 1));
+  if (gs.some(q => q.t)) m.setAttribute("aTag", new THREE.BufferAttribute(tag, 1));
+  return m;
+}
+const M4 = (x, y, z, rx, ry, rz, sx, sy, sz) => new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new V3(sx || 1, sy === undefined ? (sx || 1) : sy, sz === undefined ? (sx || 1) : sz));
+const G_ = {
+  box: (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl: (a, b, h, s) => new THREE.CylinderGeometry(a, b, h, s || 8), cone: (r, h, s) => new THREE.ConeGeometry(r, h, s || 8),
+  sph: (r, a, b) => new THREE.SphereGeometry(r, a || 8, b || 6), ico: (r, d) => new THREE.IcosahedronGeometry(r, d || 0)
+};
+function prism(w, h, d) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(0, h); s.lineTo(w / 2, 0); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; }
+function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.userData = { canvas: c }; return t; }
+const texLoader = new THREE.TextureLoader();
+const paintTex = {};
+function getPaintTex(k) {
+  if (!paintTex[k]) { paintTex[k] = texLoader.load(imgURL(k), t => { t.userData.asp = t.image.width / t.image.height; }); paintTex[k].userData = { asp: 1.3 }; }
+  return paintTex[k];
+}
+
+/* ---------------- particles (soft dabs: steam, sparkles, petals) ---------------- */
+function Particles(max, additive) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(max * 3), col = new Float32Array(max * 3), sz = new Float32Array(max), al = new Float32Array(max);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  geo.setAttribute("size", new THREE.BufferAttribute(sz, 1)); geo.setAttribute("alpha", new THREE.BufferAttribute(al, 1));
+  const mat_ = new THREE.ShaderMaterial({
+    uniforms: { scale: { value: 300 } },
+    vertexShader: `attribute float size,alpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float scale;
+      void main(){vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=size*scale/-mv.z; gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float d=length(q); if(d>.5) discard; gl_FragColor=vec4(vC,vA*smoothstep(.5,.15,d)*.95); }`,
+    transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+  });
+  PARTICLE_MATS.push(mat_);
+  const pts = new THREE.Points(geo, mat_); pts.frustumCulled = false; pts.renderOrder = 5;
+  const Lp = []; for (let i = 0; i < max; i++) Lp.push({ life: 0, max: 1, vx: 0, vy: 0, vz: 0, s0: 1, s1: 0, g: 0, a: 1 });
+  let k = 0;
+  return {
+    obj: pts,
+    spawn(x, y, z, o) {
+      const i = k; k = (k + 1) % max; const p = Lp[i];
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      p.vx = o.vx || 0; p.vy = o.vy || 0; p.vz = o.vz || 0; p.life = p.max = o.life || 1; p.s0 = o.s0 || 1; p.s1 = o.s1 === undefined ? p.s0 : o.s1; p.g = o.g || 0; p.a = o.a || 1;
+      col[i * 3] = o.r === undefined ? 1 : o.r; col[i * 3 + 1] = o.gg === undefined ? 1 : o.gg; col[i * 3 + 2] = o.b === undefined ? 1 : o.b;
+    },
+    update(dt) {
+      for (let i = 0; i < max; i++) {
+        const p = Lp[i];
+        if (p.life <= 0) { al[i] = 0; sz[i] = 0; continue; }
+        p.life -= dt; p.vy -= p.g * dt;
+        pos[i * 3] += p.vx * dt; pos[i * 3 + 1] += p.vy * dt; pos[i * 3 + 2] += p.vz * dt;
+        const t = 1 - p.life / p.max; sz[i] = lerp(p.s0, p.s1, t); al[i] = Math.min(1, p.life * 2.5) * p.a;
+      }
+      geo.attributes.position.needsUpdate = geo.attributes.size.needsUpdate = geo.attributes.alpha.needsUpdate = geo.attributes.color.needsUpdate = true;
+    }
+  };
+}
+const puffs = Particles(700, false), sparks = Particles(400, true);
+scene.add(puffs.obj, sparks.obj);
+/* =====================================================================
+   MONET'S FRANCE, folded into one small valley (north = -z, east = +x, the sea = +z)
+   Giverny's pond in the middle; the river (Epte into the Seine) to the east;
+   wheat stacks and poppies to the west; Rouen's square and the Gare Saint-Lazare
+   on the northern rise; the Normandy cliffs and beaches along the south.
+   ===================================================================== */
+const NATIVE_RANDOM = Math.random; let SEED = 18401114;
+Math.random = () => { SEED |= 0; SEED = SEED + 0x6D2B79F5 | 0; let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const MAP = { x0: -560, x1: 560, z0: -580, z1: 660 };
+const POND = [{ x: 8, z: 4, rx: 40, rz: 26 }, { x: -30, z: 1, rx: 17, rz: 9.5 }];
+const RIVER = { pts: [[250, -600], [200, -420], [168, -260], [160, -120], [172, 20], [205, 160], [255, 290], [300, 400], [345, 520], [380, 640]], w0: 26, w1: 52 };
+const coastZ = x => 458 + 16 * Math.sin(x * .013 + 1) + 9 * Math.sin(x * .031) + (x > 330 ? (x - 330) * .5 : 0);
+function segDist(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az; const t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0, 1); return [Math.hypot(px - ax - dx * t, pz - az - dz * t), t]; }
+function riverInfo(x, z) { let best = 1e9, bu = 0; const P = RIVER.pts; for (let i = 0; i < P.length - 1; i++) { const [d, t] = segDist(x, z, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); if (d < best) { best = d; bu = (i + t) / (P.length - 1); } } return { d: best, w: lerp(RIVER.w0, RIVER.w1, bu), u: bu }; }
+function pondD(x, z) { let d = 1e9; for (const e of POND) { const q = Math.hypot((x - e.x) / e.rx, (z - e.z) / e.rz); d = Math.min(d, (q - 1) * Math.min(e.rx, e.rz)); } return d + 1.2 * Math.sin(Math.atan2(z, x) * 5 + 1) * .6; }
+// cliffs: the Falaise d'Aval in the west, the smaller Falaise d'Amont east of Etretat's beach
+const cliffMask = x => Math.max(sstep(-140, -175, x), Math.exp(-(((x - 78) / 42) ** 2)));
+const cliffTop = x => x < 0 ? 30 + 4 * Math.sin(x * .02) : 22;
+function rawH(x, z) {
+  let h = 1.6 + 2.4 * Math.sin(x * .011 + .7) * Math.sin(z * .009 + .3) + 1.1 * Math.sin(x * .03 + z * .02);
+  h += sstep(-330, -540, z) * (14 + 6 * Math.sin(x * .012));                       // the northern rise (Rouen, Paris)
+  h += 16 * Math.exp(-(((x - 345) / 70) ** 2 + ((z + 190) / 80) ** 2));               // Vetheuil's hill across the river
+  h += 10 * Math.exp(-(((x + 470) / 90) ** 2 + ((z + 120) / 160) ** 2));              // a wooded rise west of the stacks
+  // flat places: the garden and pond, the wheat field, the poppy field, the town square, the station
+  h = lerp(h, 1.5, Math.exp(-((x / 120) ** 2 + ((z + 50) / 120) ** 2)));
+  h = lerp(h, 2.2, Math.exp(-(((x + 220) / 120) ** 2 + ((z + 60) / 90) ** 2)));
+  h = lerp(h, 2.6, Math.exp(-(((x + 210) / 110) ** 2 + ((z - 170) / 80) ** 2)));
+  h = lerp(h, 15, Math.exp(-(((x + 230) / 60) ** 2 + ((z + 350) / 50) ** 2)) * .9);
+  h = lerp(h, 16, Math.exp(-(((x - 40) / 60) ** 2 + ((z + 440) / 60) ** 2)) * .9);
+  // the coast: chalk cliffs fall straight into the sea; between them, shingle beaches slope down
+  const cz = coastZ(x), cm = cliffMask(x);
+  h = lerp(h, cliffTop(x), cm * sstep(cz - 150, cz - 50, z));
+  h = lerp(h, -4, cm * sstep(cz - 3, cz + 3, z));
+  h = lerp(h, -3.5, (1 - cm) * sstep(cz - 50, cz + 30, z));
+  // water: the pond and the river
+  const pd = pondD(x, z); if (pd < 6) h = lerp(h, -2.2, sstep(4, -3, pd));
+  const r = riverInfo(x, z); if (r.d < r.w) h = lerp(h, -3.2, sstep(r.w * .5 + 7, r.w * .5 - 3, r.d));
+  return h;
+}
+const GN = 224, GZ_N = 248, GX = (MAP.x1 - MAP.x0) / GN, GZ = (MAP.z1 - MAP.z0) / GZ_N;
+const HGRID = new Float32Array((GN + 1) * (GZ_N + 1));
+for (let j = 0; j <= GZ_N; j++) for (let i = 0; i <= GN; i++) HGRID[j * (GN + 1) + i] = rawH(MAP.x0 + i * GX, MAP.z0 + j * GZ);
+function landH(x, z) {
+  const fx = clamp((x - MAP.x0) / GX, 0, GN - 1e-3), fz = clamp((z - MAP.z0) / GZ, 0, GZ_N - 1e-3);
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (GN + 1) + i;
+  return lerp(lerp(HGRID[k], HGRID[k + 1], u), lerp(HGRID[k + GN + 1], HGRID[k + GN + 2], u), v);
+}
+const isSea = (x, z) => z > coastZ(x) - 4 && landH(x, z) < 0;
+function floorAt(x, z) { return Math.max(landH(x, z), 0); }
+
+/* ---------- roads: one network for the terrain, the walkers and the colour drops ---------- */
+const ROADS = [
+  [[-430, -36], [-260, -38], [-120, -38], [0, -38], [100, -38], [150, -40], [200, -40], [260, -48], [330, -60]],   // the village road, over the river bridge
+  [[0, -38], [0, -125]],                                                                       // the garden gate to the house
+  [[-60, -38], [-90, -160], [-160, -260], [-230, -318]],                                       // north-west to Rouen's square
+  [[-90, -160], [-20, -300], [30, -395]],                                                      // north to the station
+  [[-150, -38], [-205, 60], [-215, 180], [-250, 300], [-270, 380]],                            // west: stacks, poppies, the cliff top
+  [[-215, 180], [-120, 300], [-60, 390], [-30, 440]],                                          // down to Etretat's beach
+  [[150, -40], [150, 140], [205, 250], [250, 350], [280, 420]],                                // the towpath south along the river
+  [[-30, 440], [120, 420], [230, 432], [300, 440]],                                            // the coast road east
+  [[-270, 380], [-380, 400], [-440, 430]]                                                      // the cliff walk west
+];
+function roadDist(x, z) { let d = 1e9; for (const R of ROADS) for (let i = 0; i < R.length - 1; i++) d = Math.min(d, segDist(x, z, R[i][0], R[i][1], R[i + 1][0], R[i + 1][1])[0]); return d; }
+const ROAD_SEGS = []; for (const R of ROADS) for (let i = 0; i < R.length - 1; i++) ROAD_SEGS.push(new THREE.Vector4(R[i][0], R[i][1], R[i + 1][0], R[i + 1][1]));
+
+/* ---------- instanced props, split into chunks so whole chunks outside the view are skipped ---------- */
+const CHUNKS = [];
+function instances(geo, list, material, colorFn, chunk) {
+  const CH = chunk || 260, cells = {};
+  for (const o of list) { const k = Math.floor(o[0] / CH) + "," + Math.floor(o[2] / CH); (cells[k] = cells[k] || []).push(o); }
+  geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
+  const m = new THREE.Matrix4(), c = new THREE.Color(); const out = [];
+  for (const k in cells) {
+    const Lc = cells[k]; let cx = 0, cy = 0, cz = 0; for (const o of Lc) { cx += o[0]; cy += o[1]; cz += o[2]; } cx /= Lc.length; cy /= Lc.length; cz /= Lc.length;
+    let r = 0, smax = 1; for (const o of Lc) { r = Math.max(r, Math.hypot(o[0] - cx, o[1] - cy, o[2] - cz)); smax = Math.max(smax, o[4] || 1, o[5] || 0); }
+    const im = new THREE.InstancedMesh(geo, material || VC, Lc.length); im.frustumCulled = false;
+    Lc.forEach((o, i) => { const s = o[4] || 1; m.compose(new V3(o[0], o[1], o[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o[3] || 0, 0)), new V3(s, o[5] || s, s)); im.setMatrixAt(i, m); im.setColorAt(i, colorFn ? colorFn(o, c) : c.setRGB(1, 1, 1)); });
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.userData.sphere = new THREE.Sphere(new V3(cx, cy, cz), r + gr * smax); CHUNKS.push(im); out.push(im);
+    scene.add(im);
+  }
+  return out;
+}
+const _frus = new THREE.Frustum(), _pv = new THREE.Matrix4();
+function cullChunks() {
+  camera.updateMatrixWorld(); _pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frus.setFromProjectionMatrix(_pv);
+  for (const im of CHUNKS) { const sp = im.userData.sphere; im.visible = _frus.intersectsSphere(sp) && sp.center.distanceTo(camera.position) - sp.radius < (im.userData.maxD || 1400); }
+}
+function addMesh(geo, x, z, ry, sc, y, material) { const m = new THREE.Mesh(geo, material || VC); m.position.set(x, y === undefined ? landH(x, z) : y, z); m.rotation.y = ry || 0; if (sc) m.scale.setScalar(sc); scene.add(m); return m; }
+
+/* ---------- kits ---------- */
+const GREEN = [0x4f8a4a, 0x6a9a4e, 0x3f7a55, 0x7aa65a];
+const KIT = {
+  tree: () => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 7; k++) p.push({ g: G_.ico(rand(2.2, 3.2), 1), c: GREEN[k % 4], f: 1, m: M4(rand(-2.2, 2.2), rand(6, 9.5), rand(-2.2, 2.2), rand(0, 3), rand(0, 3), 0, 1.1, .85, 1.1) }); return partsGeo(p); },
+  poplar: () => { const p = [{ g: G_.cyl(.25, .4, 4, 5), c: 0x6a5a58, m: M4(0, 2, 0) }]; for (let k = 0; k < 5; k++) p.push({ g: G_.ico(1.8 - k * .18, 1), c: GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.3, .3), 5 + k * 3.2, rand(-.3, .3), rand(0, 3), 0, 0, 1, 1.9, 1) }); return partsGeo(p); },
+  willow: () => {
+    const p = [{ g: G_.cyl(.5, .8, 5, 6), c: 0x6a5f55, m: M4(0, 2.5, 0, 0, 0, .12) }, { g: G_.ico(3.4, 1), c: 0x7aa65a, f: 1, m: M4(.4, 7, 0, 0, 0, 0, 1.2, .7, 1.2) }];
+    for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28, r = rand(2.6, 4.2); p.push({ g: G_.cone(.9, 6.5, 5), c: k % 2 ? 0x8fb35e : 0x6f9a4e, f: 1, m: M4(Math.cos(a) * r, 4.4, Math.sin(a) * r, Math.PI + Math.sin(a) * .25, 0, -Math.cos(a) * .25) }); }
+    return partsGeo(p);
+  },
+  shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return partsGeo(p); },
+  stack: () => partsGeo([{ g: G_.cyl(3.6, 3.9, 3.4, 14), c: 0xc4945a, m: M4(0, 1.7, 0) }, { g: G_.sph(4.4, 14, 8), c: 0xd0a062, m: M4(0, 3.2, 0, 0, 0, 0, 1, .82, 1) }, { g: G_.cone(1.2, 1.6, 10), c: 0xb88850, m: M4(0, 7, 0) }]),
+  house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, m: M4(-2, 3, 3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
+  rock: () => partsGeo([{ g: new THREE.DodecahedronGeometry(3, 0), c: 0x7a6a72, m: M4(0, 1, 0, 0, 0, 0, 1.3, 1.6, 1) }, { g: new THREE.DodecahedronGeometry(2, 0), c: 0x6a5a66, m: M4(2.2, .6, 1, .4, .3, 0) }])
+};
+
+/* ---------- build the world ---------- */
+let SKY, WATER, TERRAIN;
+const SAILBOATS = [], PEOPLE = [], STATIONS = [];
+function buildWorld() {
+  /* sky: a gradient lit by the sun, soft drifting cumulus */
+  SKY = new THREE.Mesh(new THREE.SphereGeometry(2800, 40, 20), paintMat(`
+    void main(){ vec3 d=normalize(vP-cameraPosition); vec3 c=skyCol(d);
+      float y=max(d.y,0.); vec2 q=d.xz/(y+.12)*1.4+vec2(time*.004,0.);
+      float n=fbm(q+3.)*.7+fbm(q*2.3)*.3; float cl=smoothstep(.52,.72,n)*smoothstep(.0,.08,y)*(1.-smoothstep(.45,.8,y));
+      vec3 cc=mix(skyHor*1.05,vec3(1.),.55)+sunGlow*.25; cc=mix(cc*vec3(.86,.84,.95),cc,smoothstep(.5,.8,n));
+      c=mix(c,cc,cl*.85);
+      c=mix(c,fogCol,mist*.75*(1.-smoothstep(.0,.35,y)));
+      gl_FragColor=vec4(c,.05); }`, `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vDist=0.; gl_Position=projectionMatrix*viewMatrix*w; }`, null, { side: THREE.BackSide, depthWrite: false }));
+  SKY.renderOrder = -1; SKY.frustumCulled = false; scene.add(SKY);
+  /* terrain */
+  const geo = new THREE.PlaneGeometry(MAP.x1 - MAP.x0, MAP.z1 - MAP.z0, GN, GZ_N); geo.rotateX(-Math.PI / 2);
+  geo.translate((MAP.x0 + MAP.x1) / 2, 0, (MAP.z0 + MAP.z1) / 2);
+  const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) pa.setY(i, landH(pa.getX(i), pa.getZ(i)));
+  geo.computeVertexNormals();
+  TERRAIN = new THREE.Mesh(geo, paintMat(`
+    uniform vec4 uRoad[${ROAD_SEGS.length}];
+    float rect(vec2 p, vec4 r, float s){ return smoothstep(r.x-s,r.x+s,p.x)*smoothstep(r.z+s,r.z-s,p.x)*smoothstep(r.y-s,r.y+s,p.y)*smoothstep(r.w+s,r.w-s,p.y); }
+    void main(){
+      vec2 p=vP.xz; float h=vP.y; float n=fbm(p*.02), n2=vn(p*.15), n3=vn(p*.6);
+      vec3 n_=normalize(vN); float slope=1.-n_.y;
+      // meadow: yellow-green and blue-green dabs
+      vec3 g1=vec3(.45,.62,.32), g2=vec3(.62,.7,.36), g3=vec3(.38,.56,.42);
+      vec3 c=mix(g1,g2,smoothstep(.35,.65,n)); c=mix(c,g3,smoothstep(.55,.8,n2)*.5);
+      c=mix(c,c*vec3(1.1,1.05,.8),step(.82,n3)*.5);
+      // wildflowers in the meadow
+      vec2 fq=p*2.2; vec2 fcell=floor(fq); float fl=step(.95,h21(fcell))*step(.45,n)*step(length(fract(fq)-.5),.28);
+      c=mix(c,mix(vec3(.95,.85,.4),vec3(.85,.6,.8),step(.5,h21(fcell+3.))),fl*(season.x+season.y)*.8);
+      // the wheat field (stacks) and the poppy field
+      float wf=rect(p,vec4(-340.,-150.,-100.,35.),12.)*(1.-smoothstep(5.,9.,abs(h-2.2)));
+      vec3 wheat=mix(vec3(.86,.72,.42),vec3(.92,.8,.52),n2); wheat=mix(wheat,vec3(.78,.6,.38),step(.7,fract(p.x*.35+n*3.))*.35);
+      vec3 wc=wheat*season.y+vec3(.55,.66,.34)*season.x+mix(vec3(.74,.6,.4),vec3(.66,.5,.36),n2)*season.z+vec3(.7,.62,.55)*season.w;
+      c=mix(c,wc,wf);
+      float pf=rect(p,vec4(-330.,95.,-95.,255.),14.);
+      float pop=step(.62,vn(p*1.9+n*4.))*step(.3,h21(floor(p*3.)));
+      c=mix(c,mix(c,vec3(.86,.22,.16),pop*.9),pf*(season.y+season.x*.6));
+      // paths: pale sand
+      float rd=1e9; for(int i=0;i<${ROAD_SEGS.length};i++){ vec2 a=uRoad[i].xy, b=uRoad[i].zw; vec2 pa=p-a, ba=b-a; float t=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); rd=min(rd,length(pa-ba*t)); }
+      float road=smoothstep(3.4,2.2,rd+n2*1.2);
+      c=mix(c,mix(vec3(.88,.8,.66),vec3(.8,.74,.66),n3),road);
+      // the town square: warm cobbles
+      c=mix(c,mix(vec3(.74,.66,.6),vec3(.66,.6,.62),step(.5,h21(floor(p*1.1)))),rect(p,vec4(-275.,-345.,-185.,-290.),4.));
+      c=mix(c,vec3(.7,.66,.66),rect(p,vec4(5.,-455.,75.,-395.),4.));
+      // beaches: shingle and sand; chalk cliff faces with ochre and lilac streaks
+      float beach=smoothstep(3.5,1.5,h)*step(${(coastZ(0) - 130).toFixed(1)},p.y);
+      c=mix(c,mix(vec3(.9,.86,.78),vec3(.78,.76,.8),n3*.6+n2*.4),beach);
+      float chalk=smoothstep(.35,.6,slope)*step(4.,h);
+      vec3 ch=mix(vec3(.95,.92,.84),vec3(.88,.8,.66),vn(vec2(p.x*.3,h*.8)))*mix(1.,.82,step(.7,vn(vec2(p.x*.6+p.y*.6,h*.25))));
+      c=mix(c,ch,chalk*step(${(coastZ(0) - 160).toFixed(1)},p.y));
+      // river and pond banks: dark reeds and mud
+      c=mix(c,mix(vec3(.4,.5,.34),vec3(.55,.5,.4),n2),smoothstep(1.2,.3,h)*(1.-beach));
+      // underwater
+      c=mix(c,vec3(.35,.45,.42),smoothstep(0.,-1.,h));
+      // snow
+      c=mix(c,mix(vec3(.96,.96,1.),vec3(.88,.9,1.),n2),snow*(1.-chalk*.5)*smoothstep(-.5,.5,h));
+      c=lightIt(c,n_);
+      gl_FragColor=vec4(hazeIt(c),.85);
+    }`, `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`, { uRoad: { value: ROAD_SEGS } }));
+  scene.add(TERRAIN);
+  /* water: pond, river and sea share one sheet at y=0 */
+  const HT = new Uint8Array((GN + 1) * (GZ_N + 1) * 4);
+  for (let i = 0; i < HGRID.length; i++) { const v = clamp((HGRID[i] + 8) / 16, 0, 1) * 255; HT[i * 4] = v; HT[i * 4 + 3] = 255; }
+  const hTex = new THREE.DataTexture(HT, GN + 1, GZ_N + 1, THREE.RGBAFormat); hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+  const wg = new THREE.PlaneGeometry(5200, 5200, 1, 1); wg.rotateX(-Math.PI / 2);
+  WATER = new THREE.Mesh(wg, paintMat(`
+    uniform sampler2D tH; uniform vec4 mapR;
+    void main(){
+      vec2 p=vP.xz; vec2 tuv=(p-mapR.xy)/mapR.zw; float g=texture2D(tH,clamp(tuv,0.,1.)).r*16.-8.; if(tuv.x<0.||tuv.x>1.||tuv.y<0.||tuv.y>1.) g=-8.;
+      if(g>.4) discard;
+      float sea=smoothstep(${(coastZ(0) - 40).toFixed(1)},${(coastZ(0) + 40).toFixed(1)},p.y+20.*sin(p.x*.01));
+      vec3 V=normalize(vP-cameraPosition);
+      // wind ripples break the reflection into horizontal bands
+      float rip=vn(vec2(p.x*.06,p.y*.9)+vec2(time*.2,0.))*.6+vn(vec2(p.x*.02,p.y*.35)-vec2(time*.1,0.))*.4;
+      vec3 R=reflect(V,normalize(vec3((rip-.5)*.25,1.,(vn(p*.3+time*.3)-.5)*.35)));
+      vec3 c=skyCol(R);
+      // the green of the banks and trees reflected near the shore
+      float depth=max(-g,0.);
+      vec3 bank=mix(vec3(.25,.42,.3),vec3(.42,.52,.3),vn(p*.08));
+      c=mix(c,bank*(.7+.6*sunCol.r*.5),(1.-smoothstep(.6,3.2,depth))*(1.-sea)*.8);
+      c=mix(c,mix(vec3(.24,.42,.58),vec3(.22,.48,.46),n2_(p)),.4*(1.-sea));
+      c=mix(c,c*vec3(1.05,.9,.95),step(.62,vn(vec2(p.x*.05,p.y*.6)))*.4*(1.-sea));
+      // the sea: deeper green-blue, white crests rolling to the shingle
+      vec3 seaC=mix(vec3(.25,.5,.58),vec3(.38,.62,.66),vn(p*.02+time*.02));
+      c=mix(c,mix(seaC,c,.35),sea);
+      float roll=fract(depth*.4-time*.25+vn(p*.03)*.8);
+      c=mix(c,vec3(.96,.97,.95),step(abs(roll-.5),.07)*(1.-smoothstep(1.5,6.,depth))*sea*step(.35,vn(p*.05+vec2(time*.05,0.))));
+      c=mix(c,vec3(.9,.92,.9),(1.-smoothstep(.0,.6,depth))*sea);
+      c=mix(c,vec3(.9,.92,.98),snow*.0);
+      gl_FragColor=vec4(hazeIt(c),.3);
+    }`.replace("n2_(p)", "vn(p*.04)"), `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=vec3(0.,1.,0.); vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`,
+    { tH: { value: hTex }, mapR: { value: new THREE.Vector4(MAP.x0, MAP.z0, MAP.x1 - MAP.x0, MAP.z1 - MAP.z0) } }));
+  WATER.frustumCulled = false; scene.add(WATER);
+  buildGiverny(); buildRiver(); buildFields(); buildTown(); buildGare(); buildCoast(); buildCountry();
+}
+
+/* ---------- Giverny: the water garden and the Clos Normand ---------- */
+const LILY_COLS = [0xf2a7bd, 0xfaf3ea, 0xf6d36b, 0xe98fa6];
+let BRIDGE_Y = 0;
+function buildGiverny() {
+  // the Japanese footbridge over the western arm, its trellis heavy with wisteria
+  const BX = -30, span = 26, parts = [];
+  const deckY = u => 2.2 + 1.5 * (1 - 4 * u * u);
+  BRIDGE_Y = deckY(0);
+  for (let k = 0; k <= 16; k++) { const u = k / 16 - .5, z = u * span, y = deckY(u); parts.push({ g: G_.box(3.2, .3, span / 16 + .2), c: 0x5f9a62, m: M4(BX, y, z, Math.atan(12 * u / span * 1.5), 0, 0) });
+    for (const sd of [-1, 1]) { parts.push({ g: G_.box(.18, 1.1, .18), c: 0x4e8a58, m: M4(BX + sd * 1.5, y + .55, z) }); if (k % 2 === 0) parts.push({ g: G_.box(.2, y + 2.6, .2), c: 0x4e8a58, m: M4(BX + sd * 1.5, (y - 2.6) / 2 + .3, z) }); }
+    if (k < 16) { const u2 = (k + 1) / 16 - .5; for (const sd of [-1, 1]) for (const hh of [.6, 1.05]) parts.push({ g: G_.box(.12, .12, span / 16 + .1), c: 0x5f9a62, m: M4(BX + sd * 1.5, (deckY(u) + deckY(u2)) / 2 + hh, (u + u2) / 2 * span, Math.atan((deckY(u2) - deckY(u)) / (span / 16)) * -1, 0, 0) }); } }
+  // the wisteria trellis: arches over the deck, purple racemes hanging
+  for (let k = 0; k < 7; k++) { const z = (k / 6 - .5) * span * .8, y = deckY(z / span) + 3.4; parts.push({ g: new THREE.TorusGeometry(1.7, .1, 4, 10, Math.PI), c: 0x4e8a58, m: M4(BX, y - .9, z, 0, Math.PI / 2, 0) }); }
+  for (let k = 0; k < 60; k++) { const z = rand(-.42, .42) * span, y = deckY(z / span) + 3.6; parts.push({ g: G_.cone(.32, 1.3, 5), c: k % 3 ? 0xa48ad0 : 0xc6b0e6, f: 0, m: M4(BX + rand(-1.9, 1.9), y - .6 + rand(-.2, .3), z, Math.PI, 0, 0) }); if (k % 2) parts.push({ g: G_.ico(.55, 0), c: 0x7aa65a, f: 1, m: M4(BX + rand(-1.8, 1.8), y + .1, z) }); }
+  addMesh(partsGeo(parts), 0, 0, 0, 1, 0);
+  // water lilies: pads in drifting rafts, flowers on some
+  const pads = [], flowers = [];
+  for (let raft = 0; raft < 26; raft++) {
+    let x, z; do { x = rand(-46, 48); z = rand(-30, 30); } while (pondD(x, z) > -3);
+    const n = (rand(6, 22)) | 0;
+    for (let k = 0; k < n; k++) { const px = x + rand(-5, 5), pz = z + rand(-3, 3); if (pondD(px, pz) > -1.2 || Math.abs(px - BX) < 2.5) continue; const s = rand(.55, 1.15); pads.push([px, .04 + rand(0, .02), pz, rand(0, 6.28), s, 1]); if (Math.random() < .32) flowers.push([px + rand(-.2, .2), .14, pz + rand(-.2, .2), 0, s * .9]); }
+  }
+  const padGeo = new THREE.CylinderGeometry(1, 1, .06, 9, 1, false, .5, 5.8);
+  instances(padGeo, pads, mat(0xffffff), (o, c) => c.set(GREEN[(Math.abs(o[0] * 7 + o[2] * 3) | 0) % 4]).multiplyScalar(rand(.85, 1.1)));
+  const flGeo = partsGeo([{ g: G_.cone(.38, .4, 7), c: 0xffffff, m: M4(0, .1, 0, Math.PI, 0, 0) }, { g: G_.sph(.14, 5, 4), c: 0xf6d36b, m: M4(0, .25, 0) }]);
+  instances(flGeo, flowers, null, (o, c) => c.set(LILY_COLS[(Math.abs(o[0] * 13 + o[2]) | 0) % 4]));
+  // the pond's rim: weeping willows, bamboo, irises, agapanthus
+  const willows = [[-12, -30], [36, -26], [52, 18], [-48, 14], [20, 32], [-8, 30], [-52, -8], [-46, -20], [-56, 6], [-40, 22], [-50, 30], [-60, -16]].map(([x, z]) => [x, landH(x, z) - .2, z, rand(0, 6), rand(1, 1.3)]);
+  instances(KIT.willow(), willows);
+  const iris = [], aga = [];
+  for (let k = 0; k < 400 && (iris.length < 70 || aga.length < 30); k++) { const a = rand(0, 6.28), e = POND[k % 2 ? 0 : 0]; const x = e.x + Math.cos(a) * (e.rx + rand(1.5, 3.5)) + rand(-8, 8), z = e.z + Math.sin(a) * (e.rz + rand(1.5, 3.5)); const pd = pondD(x, z); if (pd < .8 || pd > 4 || Math.abs(z + 38) < 4) continue; (k % 3 ? iris : aga).push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.2)]); }
+  const irisGeo = (() => { const p = []; for (let k = 0; k < 9; k++) p.push({ g: G_.cone(.12, rand(1.2, 1.9), 3), c: 0x5f9a62, f: 1, m: M4(rand(-.5, .5), .8, rand(-.5, .5), rand(-.2, .2), 0, rand(-.25, .25)) }); for (let k = 0; k < 5; k++) { const x = rand(-.5, .5), z = rand(-.5, .5), y = rand(1.5, 1.9); p.push({ g: G_.cyl(.02, .02, y, 3), c: 0x5f9a62, m: M4(x, y / 2, z) }, { g: G_.cone(.13, .3, 4), c: k % 2 ? 0x7a62b8 : 0x9a86d6, m: M4(x, y + .05, z, Math.PI, 0, 0) }, { g: G_.cone(.09, .22, 4), c: 0xb8a8e6, m: M4(x, y + .18, z) }); } return partsGeo(p); })();
+  instances(irisGeo, iris);
+  const agaGeo = (() => { const p = []; for (let k = 0; k < 8; k++) p.push({ g: G_.cone(.1, 1.1, 3), c: 0x5f9a62, f: 1, m: M4(rand(-.6, .6), .5, rand(-.6, .6), rand(-.4, .4), 0, rand(-.4, .4)) }); for (let k = 0; k < 4; k++) { const x = rand(-.6, .6), z = rand(-.6, .6); p.push({ g: G_.cyl(.03, .03, 1.6, 3), c: 0x6a9a4e, m: M4(x, .8, z) }, { g: G_.ico(.32, 0), c: 0x6f7fd0, m: M4(x, 1.7, z) }); } return partsGeo(p); })();
+  instances(agaGeo, aga);
+  // Monet's flat green punt, moored by the bridge
+  const punt = partsGeo([{ g: G_.box(1.4, .4, 4.4), c: 0x4e8a6a, m: M4(0, .15, 0) }, { g: G_.box(1.1, .1, 4), c: 0xb8a078, m: M4(0, .35, 0) }]);
+  addMesh(punt, -16, 6, .4, 1, 0); addMesh(punt, 30, -14, 2.1, 1, 0);
+  // the pink house with green shutters, facing the garden
+  const HZ = -128, hp = [];
+  hp.push({ g: G_.box(40, 8.4, 9), c: 0xe6a29a, m: M4(0, 4.2, 0) }, { g: prism(10.4, 4.6, 41).rotateY(Math.PI / 2), c: 0x8494a8, m: M4(0, 8.4, 0) });
+  for (let k = 0; k < 10; k++) { const x = -17 + k * 3.8; for (const y of [2, 6]) { hp.push({ g: G_.box(1.3, 1.9, .12), c: 0xeee8dc, m: M4(x, y, 4.56) }); for (const sd of [-1, 1]) hp.push({ g: G_.box(.7, 2, .18), c: 0x3f8a5a, m: M4(x + sd * 1.05, y, 4.6) }); } }
+  hp.push({ g: G_.box(5, .5, 2.6), c: 0x3f8a5a, m: M4(0, .25, 5.6) }, { g: G_.box(3.6, .5, 1.6), c: 0x3f8a5a, m: M4(0, .75, 5.2) }, { g: G_.box(4.4, .25, 2.4), c: 0x3f8a5a, m: M4(0, 3.6, 5.6) });
+  for (const x of [-12, 9]) hp.push({ g: G_.box(1.2, 3, 1.2), c: 0xc88a82, m: M4(x, 12, 0) });
+  for (let k = 0; k < 26; k++) hp.push({ g: G_.ico(rand(.6, 1.1), 0), c: k % 3 ? 0x5f9a5a : 0x7aa65a, f: 1, m: M4(rand(-19, 19), rand(.5, 5), 4.9 + rand(0, .6), 0, 0, 0, 1, 1.3, .6) }); // virginia creeper on the façade
+  addMesh(partsGeo(hp), 0, HZ, 0, 1, 1.4);
+  // the Clos Normand: flower beds on both sides of the Grande Allée, rose arches over it
+  const beds = [], blooms = [], FLOWERS = [0xe0503c, 0xf2c14e, 0xe98fa6, 0x9a86d6, 0xf4f0e6, 0xef8a3c, 0xc4386a, 0x6f7fd0];
+  for (let row = 0; row < 7; row++) for (const sd of [-1, 1]) for (let col = 0; col < 3; col++) {
+    const x = sd * (5 + col * 9.5 + 4), z = -112 + row * 9.5; beds.push([x, 1.4, z, 0, 1]);
+    const fc = FLOWERS[(row * 3 + col + (sd > 0 ? 4 : 0)) % FLOWERS.length], fc2 = FLOWERS[(row + col * 2 + 1) % FLOWERS.length];
+    for (let k = 0; k < 22; k++) blooms.push([x + rand(-3.6, 3.6), 1.75 + rand(0, .7), z + rand(-1.6, 1.6), rand(0, 6), rand(.7, 1.2), 0, k % 3 ? fc : fc2]);
+  }
+  instances(partsGeo([{ g: G_.box(8, .5, 3.6), c: 0x6a7a4a, m: M4(0, 0, 0) }, { g: G_.ico(.9, 0), c: 0x5f9a5a, f: 1, m: M4(-2.5, .5, 0, 0, 0, 0, 1.6, .6, 1.4) }, { g: G_.ico(.9, 0), c: 0x6f9a4e, f: 1, m: M4(2.4, .5, .2, 0, 0, 0, 1.6, .6, 1.4) }]), beds);
+  const flowerMat = paintMat(`uniform vec3 uCol; varying vec3 vC; varying float vF; void main(){ nearCutIt(); vec3 n=normalize(vN); vec3 c=vC;
+      c=mix(c,vec3(.55,.45,.42),season.w*.85); c=mix(c,c*vec3(.95,.75,.6),season.z*.4);
+      c=mix(c,vec3(.95,.95,1.),snow*.8); gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`, STD_VS, { uCol: { value: new THREE.Color(1, 1, 1) } });
+  instances(G_.ico(.42, 0), blooms, flowerMat, (o, c) => c.set(o[6]).multiplyScalar(rand(.9, 1.1)));
+  const arch = []; for (let k = 0; k < 8; k++) { const z = -114 + k * 9.5; arch.push({ g: new THREE.TorusGeometry(2.6, .09, 4, 12, Math.PI), c: 0x3f8a5a, m: M4(0, 1.4 + 2.2, z) }); for (const sd of [-1, 1]) arch.push({ g: G_.cyl(.08, .08, 2.2, 4), c: 0x3f8a5a, m: M4(sd * 2.6, 1.4 + 1.1, z) }); for (let j = 0; j < 8; j++) { const a = rand(.1, 3); arch.push({ g: G_.ico(.4, 0), c: j % 2 ? 0xe98fa6 : 0xc4386a, m: M4(Math.cos(a) * 2.6, 3.6 + Math.sin(a) * 2.6, z + rand(-.3, .3)) }); } }
+  addMesh(partsGeo(arch), 0, 0, 0, 1, 0);
+  // nasturtiums spilling over the allée
+  const nas = []; for (let k = 0; k < 80; k++) { const z = rand(-116, -50), sd = k % 2 ? 1 : -1; nas.push([sd * rand(1.4, 2.6), 1.5, z, rand(0, 6), rand(.6, 1)]); }
+  instances(partsGeo([{ g: G_.ico(.5, 0), c: 0x6f9a4e, f: 1, m: M4(0, 0, 0, 0, 0, 0, 1.4, .5, 1.4) }, { g: G_.ico(.22, 0), c: 0xef8a3c, m: M4(.3, .25, .2) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.3, .2, -.2) }]), nas);
+  // garden trees and the wall along the road
+  const gt = []; for (let k = 0; k < 18; k++) { const x = (k % 2 ? 1 : -1) * rand(38, 60), z = rand(-140, -48); gt.push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.15)]); }
+  instances(KIT.tree(), gt);
+  const wall = []; for (let x = -58; x <= 58; x += 4) if (Math.abs(x) > 4) wall.push({ g: G_.box(4, 1.4, .5), c: 0xd8c8b4, m: M4(x, .7, 0) });
+  addMesh(partsGeo(wall), 0, -44, 0, 1, 1.3);
+}
+
+/* ---------- the river: poplars, the boat studio, sailboats at Argenteuil, Vetheuil across the water ---------- */
+function riverPoint(u, side, off) { const P = RIVER.pts, f = clamp(u, 0, .9999) * (P.length - 1), i = Math.floor(f), t = f - i; const a = P[i], b = P[i + 1]; const x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; const w = lerp(RIVER.w0, RIVER.w1, u) * .5 + (off || 0); return [x + nx * w * (side || 0), z + nz * w * (side || 0), Math.atan2(b[0] - a[0], b[1] - a[1])]; }
+const POPLARS = [];
+function buildRiver() {
+  // the Poplars series: a long row bending with the river's western bank
+  for (let k = 0; k < 46; k++) { const [x, z] = riverPoint(.08 + k * .0085, 1, 6); POPLARS.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.9, 1.15), rand(1.05, 1.3)]); }
+  for (let k = 0; k < 30; k++) { const [x, z] = riverPoint(.12 + k * .012, -1, 9 + rand(0, 8)); POPLARS.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.85, 1.1), rand(.9, 1.2)]); }
+  instances(KIT.poplar(), POPLARS);
+  const bank = []; for (let k = 0; k < 140; k++) { const u = rand(0, .98), sd = Math.random() < .5 ? -1 : 1; const [x, z] = riverPoint(u, sd, rand(4, 26)); if (landH(x, z) < .6 || roadDist(x, z) < 5) continue; bank.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.8, 1.3)]); }
+  instances(KIT.tree(), bank);
+  const sh = []; for (let k = 0; k < 120; k++) { const u = rand(0, .98), sd = Math.random() < .5 ? -1 : 1; const [x, z] = riverPoint(u, sd, rand(1, 6)); if (landH(x, z) < .3) continue; sh.push([x, landH(x, z), z, rand(0, 6), rand(.7, 1.2)]); }
+  instances(KIT.shrub(), sh);
+  // the bridge carrying the village road over the river
+  { const [x, z] = [175, -42]; const p = []; for (let k = 0; k < 9; k++) { const u = k / 8 - .5; p.push({ g: G_.box(5, .6, 4.6), c: 0xc8b8a4, m: M4(u * 40, 2.4 + 1.6 * (1 - 4 * u * u), 0, 0, 0, -Math.atan(-12.8 * u / 40)) }); } for (const sd of [-1, 1]) p.push({ g: G_.box(42, .8, .4), c: 0xb8a894, m: M4(0, 3.8, sd * 2.4) }); for (const u of [-.25, .25]) p.push({ g: G_.box(3, 4, 4), c: 0xb0a090, m: M4(u * 40, .6, 0) });
+    addMesh(partsGeo(p), x, z, Math.PI / 2 + .1, 1, 0); }
+  // the boat studio (bateau-atelier): a green cabin on a broad hull
+  { const p = [{ g: G_.box(3.6, 1.2, 9), c: 0x3f6a8a, m: M4(0, .3, 0) }, { g: G_.box(3, 2.2, 4.6), c: 0x5a9a6a, m: M4(0, 2, -.6) }, { g: G_.box(3.4, .25, 5.2), c: 0xe8e0d0, m: M4(0, 3.2, -.6) }, { g: G_.box(.15, 1.6, 4), c: 0xf0ead8, m: M4(1.55, 2.2, -.6) }, { g: G_.box(.15, 1.6, 4), c: 0xf0ead8, m: M4(-1.55, 2.2, -.6) }];
+    const [x, z, a] = riverPoint(.33, 1, -6); STUDIO.x = x; STUDIO.z = z; STUDIO.mesh = addMesh(partsGeo(p), x, z, a, 1, 0); }
+  // sailboats at Argenteuil: they tack slowly up and down the broad reach
+  const sailGeo = partsGeo([{ g: G_.box(1.6, .7, 5.4), c: 0xf2ede2, m: M4(0, .2, 0) }, { g: G_.cyl(.07, .07, 8, 4), c: 0x8a6a4a, m: M4(0, 4.4, .6) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 7.4); s.lineTo(-3.6, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xfaf6ec, m: M4(0, .9, .6, 0, Math.PI / 2, 0) }]);
+  for (let k = 0; k < 7; k++) { const u = rand(.5, .8); const m = addMesh(sailGeo, 0, 0, 0, rand(.9, 1.2), 0, VCD); SAILBOATS.push({ m, u, v: rand(.004, .009) * (k % 2 ? 1 : -1), side: rand(-.5, .5), ph: rand(0, 6) }); }
+  // Vetheuil: houses climbing the hill across the water, the church above
+  const vh = [], cols = [[0xead8c4, 0x8a7a8a], [0xe8c8b8, 0x9a6a5a], [0xf0e6d6, 0x7a8a9a]];
+  for (let k = 0; k < 26; k++) { const x = rand(258, 330), z = rand(-235, -140); if (landH(x, z) < 1.5 || riverInfo(x, z).d < 26) continue; vh.push([x, landH(x, z) - .4, z, Math.round(rand(0, 3)) * Math.PI / 2 + rand(-.2, .2), rand(.85, 1.15), 0, k % 3]); }
+  for (let c = 0; c < 3; c++) instances(KIT.house(cols[c][0], cols[c][1]), vh.filter(o => o[6] === c));
+  { const x = 312, z = -190, y = landH(x, z); const p = [{ g: G_.box(18, 9, 8), c: 0xe6d8c4, m: M4(0, 4.5, 0) }, { g: (() => { const g = prism(9, 5, 19); g.rotateY(Math.PI / 2); return g; })(), c: 0x8a8a9a, m: M4(0, 9, 0) }, { g: G_.box(5, 16, 5), c: 0xe0d0bc, m: M4(-9, 8, 0) }, { g: G_.cone(3.6, 9, 4), c: 0x7a7a8e, m: M4(-9, 20.5, 0, 0, Math.PI / 4, 0) }];
+    addMesh(partsGeo(p), x, z, .3, 1, y - .5); VETHEUIL.x = x; VETHEUIL.z = z; }
+  // Argenteuil: the artist's house with its blue pots, by the towpath
+  { const x = 228, z = 318, y = landH(x, z); const p = [{ g: G_.box(9, 9, 8), c: 0xe8dccc, m: M4(0, 4.5, 0) }, { g: (() => { const g = prism(9.6, 3.6, 8.6); return g; })(), c: 0x8a7a8a, m: M4(0, 9, 0) }];
+    for (let k = 0; k < 18; k++) p.push({ g: G_.ico(rand(.7, 1.2), 0), c: k % 2 ? 0x4f8a4a : 0x6a9a4e, f: 1, m: M4(rand(-4.4, 4.4), rand(1, 8), 4.2, 0, 0, 0, 1, 1.2, .5) });
+    for (let k = 0; k < 4; k++) { p.push({ g: G_.cyl(.7, .5, 1.1, 8), c: 0x3a62b0, m: M4(-6 + k * 2.6, .55, 8) }, { g: G_.ico(.9, 0), c: k % 2 ? 0xe0503c : 0xe98fa6, m: M4(-6 + k * 2.6, 1.6, 8) }); }
+    ARGENTEUIL.mesh = addMesh(partsGeo(p), x, z, -Math.PI / 2 + .4, 1, y - .2); ARGENTEUIL.x = x; ARGENTEUIL.z = z; }
+}
+const STUDIO = {}, VETHEUIL = {}, ARGENTEUIL = {};
+
+/* ---------- fields: wheat stacks, poppies under a line of poplars ---------- */
+const STACKS = [[-205, -70, 1.25], [-182, -82, .95], [-262, -40, 1.05], [-290, -100, .9], [-150, -10, .8], [-320, 0, .85]];
+function buildFields() {
+  instances(KIT.stack(), STACKS.map(([x, z, s]) => [x, landH(x, z) - .2, z, rand(0, 6), s]));
+  // the far edge of the stack field: a band of trees and a few roofs, as in the series
+  const fe = []; for (let k = 0; k < 40; k++) { const x = rand(-360, -110), z = rand(-185, -155); fe.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.9, 1.4)]); }
+  instances(KIT.tree(), fe);
+  const fh = []; for (let k = 0; k < 8; k++) { const x = rand(-330, -150), z = rand(-210, -190); fh.push([x, landH(x, z) - .3, z, rand(-.3, .3), rand(.9, 1.1)]); }
+  instances(KIT.house(0xe8d8c8, 0x9a8a9a), fh);
+  // poppies: thousands of red dabs; poplars in a row behind them, as in "Poppy Field (Giverny)"
+  const pop = []; for (let k = 0; k < 1600; k++) { const x = rand(-325, -100), z = rand(100, 252); if (Math.random() < .5 && Math.sin(x * .03 + z * .05) < -.2) continue; pop.push([x, landH(x, z) + .35, z, rand(0, 6), rand(.6, 1.1)]); }
+  const popMat = paintMat(`varying vec3 vC; varying float vF; void main(){ vec3 n=normalize(vN); vec3 c=vec3(.88,.2,.14)*vC; float vis=season.y+season.x*.5; if(h21(floor(vP.xz*3.))>vis) discard; gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`);
+  instances(G_.ico(.28, 0), pop, popMat, (o, c) => c.setRGB(rand(.9, 1.1), rand(.8, 1.3), rand(.8, 1.2)));
+  const pp = []; for (let k = 0; k < 14; k++) { const x = -300 + k * 15, z = 262 + Math.sin(k) * 2; pp.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.95, 1.1), rand(1.2, 1.45)]); }
+  instances(KIT.poplar(), pp);
+}
+
+/* ---------- Rouen: the cathedral's west front on a market square ---------- */
+const TOWN = { x: -230, z: -318 };
+function buildTown() {
+  const p = [], S = 0xddcdb6, S2 = 0xcbb9a2, D = 0x6a6a8a;
+  const fx = TOWN.x, fz = TOWN.z - 30; // the façade faces south onto the square
+  p.push({ g: G_.box(34, 30, 10), c: S, m: M4(0, 15, 0) });
+  for (const [x, w, hh] of [[-11, 6, 13], [0, 8, 17], [11, 6, 13]]) { p.push({ g: G_.box(w, hh, 1.4), c: D, m: M4(x, hh / 2, 5.2) }); p.push({ g: G_.cone(w * .62, 7, 3), c: S2, m: M4(x, hh + 3.2, 5.6, 0, Math.PI, 0, 1, 1, .3) }); }
+  p.push({ g: G_.cyl(4.2, 4.2, .6, 16), c: 0x8a8aa8, m: M4(0, 22, 5.3, Math.PI / 2, 0, 0) }, { g: G_.cyl(3.2, 3.2, .7, 16), c: 0xc8b8a8, m: M4(0, 22, 5.4, Math.PI / 2, 0, 0) });
+  for (let k = 0; k < 9; k++) { const x = -16 + k * 4; p.push({ g: G_.cone(.8, 6, 4), c: S2, m: M4(x, 33, 4) }); p.push({ g: G_.box(.6, 30, .6), c: S2, m: M4(x, 15, 5.4) }); }
+  p.push({ g: G_.box(10, 44, 10), c: S2, m: M4(-22, 22, -1) }, { g: G_.cone(5, 8, 4), c: S, m: M4(-22, 48, -1, 0, Math.PI / 4, 0) });
+  p.push({ g: G_.box(10, 38, 10), c: S, m: M4(22, 19, -1) }, { g: G_.cyl(4, 4.6, 9, 8), c: S2, m: M4(22, 42, -1) });
+  p.push({ g: G_.cyl(1.8, 2.6, 14, 8), c: 0x8a8a9e, m: M4(0, 37, -18) }, { g: G_.cone(2.2, 30, 8), c: 0x7e7e94, m: M4(0, 59, -18) });
+  p.push({ g: G_.box(14, 22, 40), c: S2, m: M4(0, 11, -24) });
+  CATHEDRAL.mesh = addMesh(partsGeo(p), fx, fz, 0, 1, landH(fx, fz) - .5);
+  // timber-framed houses around the square
+  const th = []; for (let k = 0; k < 16; k++) { const a = k < 8 ? -1 : 1; const x = TOWN.x + a * rand(52, 70), z = TOWN.z + rand(-20, 40); th.push([x, landH(x, z) - .3, z, a > 0 ? -Math.PI / 2 : Math.PI / 2, rand(.95, 1.2), rand(1.1, 1.5)]); }
+  for (let k = 0; k < 7; k++) { const x = TOWN.x + rand(-45, 45), z = TOWN.z + rand(48, 62); th.push([x, landH(x, z) - .3, z, Math.PI, rand(.95, 1.2), rand(1.1, 1.4)]); }
+  const tf = partsGeo([{ g: G_.box(8, 9, 7), c: 0xf0e4cc, m: M4(0, 4.5, 0) }, { g: prism(9, 4.5, 7.6), c: 0x8a6a5a, m: M4(0, 9, 0) }, ...[-3, -1, 1, 3].map(x => ({ g: G_.box(.35, 9, .2), c: 0x7a5a4a, m: M4(x, 4.5, 3.55) })), { g: G_.box(8, .35, .2), c: 0x7a5a4a, m: M4(0, 4.6, 3.55) }, { g: G_.box(1.4, 2.4, .2), c: 0x5a6a8a, m: M4(0, 1.2, 3.6) }]);
+  instances(tf, th);
+  // market stalls with striped awnings
+  const st = [], AW = [0xd9506a, 0x3a62b0, 0xe9c54c, 0x3f8a5a];
+  for (let k = 0; k < 6; k++) { const x = TOWN.x - 30 + k * 12, z = TOWN.z + 22; STALLS.push({ x, z, k }); st.push({ g: G_.box(5, 1, 2.4), c: 0x9a7a5a, m: M4(x - TOWN.x, .9, z - TOWN.z) }, { g: G_.box(5.6, .2, 3.4), c: AW[k % 4], m: M4(x - TOWN.x, 3.2, z - TOWN.z, -.25, 0, 0) });
+    for (const sd of [-1, 1]) st.push({ g: G_.cyl(.08, .08, 3.2, 4), c: 0x7a5a4a, m: M4(x - TOWN.x + sd * 2.5, 1.6, z - TOWN.z) });
+    for (let j = 0; j < 6; j++) st.push({ g: G_.ico(.32, 0), c: [0xe0503c, 0xf2c14e, 0x7aa65a, 0xef8a3c, 0xe98fa6][(j + k) % 5], m: M4(x - TOWN.x + rand(-2, 2), 1.6, z - TOWN.z + rand(-.8, .8)) }); }
+  addMesh(partsGeo(st), TOWN.x, TOWN.z, 0, 1, landH(TOWN.x, TOWN.z));
+}
+const CATHEDRAL = {}, STALLS = [];
+
+/* ---------- Paris: the Gare Saint-Lazare, its glass shed and a train in steam ---------- */
+const GARE = { x: 40, z: -430 }, TRAIN = { u: 0, dir: 1, wait: 6, pts: [] };
+function buildGare() {
+  const y0 = landH(GARE.x, GARE.z), p = [], IRON = 0x5a5a7a, GLASS = 0xaab4c6;
+  for (let k = 0; k < 9; k++) { const z = -20 + k * 5; for (const sd of [-1, 1]) { p.push({ g: G_.box(.4, 9, .4), c: IRON, m: M4(sd * 14, 4.5, z) }); p.push({ g: G_.box(14.6, .35, .35), c: IRON, m: M4(sd * 7, 12.4, z, 0, 0, sd * -.38) }); } }
+  for (const sd of [-1, 1]) p.push({ g: G_.box(15.4, .2, 41), c: GLASS, m: M4(sd * 7, 12.6, 0, 0, 0, sd * -.38) });
+  p.push({ g: G_.box(36, 14, 4), c: 0xd8cbb8, m: M4(0, 7, -24) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(-6, .5, 0) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(6, .5, 0) });
+  addMesh(partsGeo(p), GARE.x, GARE.z, 0, 1, y0 - .2);
+  // the line runs south out of the shed and west across the country to the coast
+  TRAIN.pts = [[GARE.x, GARE.z - 10], [GARE.x, GARE.z + 60], [20, -300], [-60, -220], [-180, -150], [-380, -130], [-470, -40], [-500, 120], [-500, 300]];
+  const rails = [], sleepers = [];
+  for (let i = 0; i < TRAIN.pts.length - 1; i++) { const [ax, az] = TRAIN.pts[i], [bx, bz] = TRAIN.pts[i + 1]; const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(bx - ax, bz - az);
+    for (let d = 0; d < L; d += 1.6) { const x = lerp(ax, bx, d / L), z = lerp(az, bz, d / L); sleepers.push([x, landH(x, z) + .05, z, a, 1]); }
+    for (const sd of [-1, 1]) { const nx = Math.cos(a) * .75 * sd, nz = -Math.sin(a) * .75 * sd; rails.push({ g: G_.box(.12, .14, L), c: 0x7a7488, m: M4((ax + bx) / 2 + nx, (landH(ax, az) + landH(bx, bz)) / 2 + .22, (az + bz) / 2 + nz, Math.atan2(landH(ax, az) - landH(bx, bz), L), a, 0) }); } }
+  addMesh(partsGeo(rails), 0, 0, 0, 1, 0);
+  instances(G_.box(2.4, .12, .4), sleepers, mat(0x8a7464));
+  // the engine and three carriages
+  const eng = partsGeo([{ g: G_.cyl(1.1, 1.1, 5, 10), c: 0x4a4a6a, m: M4(0, 2.4, .6, Math.PI / 2, 0, 0) }, { g: G_.box(2.4, 2.8, 2.2), c: 0x3a3a5a, m: M4(0, 2.6, -2.6) }, { g: G_.cyl(.35, .45, 1.6, 8), c: 0x3a3a5a, m: M4(0, 4.1, 2.4) }, { g: G_.box(2.6, .6, 7), c: 0x5a3a3a, m: M4(0, .9, 0) }, ...[-2.2, 0, 2.2].map(z => ({ g: G_.cyl(.7, .7, 2.5, 10), c: 0x6a4a4a, m: M4(0, .8, z, 0, 0, Math.PI / 2) })), { g: G_.box(.8, .6, .3), c: 0xe9c54c, m: M4(0, 2.4, 3.15) }]);
+  const car = partsGeo([{ g: G_.box(2.6, 2.6, 7.2), c: 0x6a7a5a, m: M4(0, 2.2, 0) }, { g: G_.box(2.8, .3, 7.4), c: 0x5a5a6a, m: M4(0, 3.6, 0) }, ...[-2, 0, 2].map(z => ({ g: G_.box(2.7, .9, 1.2), c: 0xe8dcc0, m: M4(0, 2.6, z) }))]);
+  TRAIN.cars = [addMesh(eng, 0, 0), addMesh(car, 0, 0), addMesh(car, 0, 0), addMesh(car, 0, 0)];
+  let L = 0; TRAIN.seg = TRAIN.pts.slice(1).map((b, i) => { const a = TRAIN.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L += l; return l; }); TRAIN.len = L; TRAIN.u = 6;
+}
+function trainAt(d) { d = clamp(d, 0, TRAIN.len - .01); let i = 0; while (d > TRAIN.seg[i]) { d -= TRAIN.seg[i]; i++; } const a = TRAIN.pts[i], b = TRAIN.pts[i + 1], t = d / TRAIN.seg[i]; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.atan2(b[0] - a[0], b[1] - a[1])]; }
+
+/* ---------- the coast: Etretat's arch and needle, the beach boats, the customs house, Belle-Ile's rocks ---------- */
+const COAST = {};
+function buildCoast() {
+  const CH = 0xece4d2, CH2 = 0xd8cdb8, MOSS = 0x7a9a5a;
+  // the Porte d'Aval: a chalk arch walking into the sea, and the Aiguille beside it
+  { const x = -235, z = coastZ(-235) + 18; const p = [];
+    p.push({ g: G_.box(20, 34, 26), c: CH, m: M4(-14, 13, -6) }, { g: G_.box(16, 4, 26), c: MOSS, f: 1, m: M4(-14, 31, -6) });
+    p.push({ g: new THREE.TorusGeometry(11, 4.2, 6, 14, Math.PI), c: CH2, m: M4(4, 13, 2, 0, Math.PI / 2 - .3, 0, 1, 1.35, 1) });
+    p.push({ g: G_.box(10, 8, 9), c: CH, m: M4(7, 27, 3) });
+    p.push({ g: G_.cone(4.2, 40, 6), c: CH2, m: M4(28, 16, 18) }, { g: G_.cyl(4.2, 5, 4, 6), c: 0x8a8a7a, m: M4(28, -2, 18) });
+    COAST.arch = addMesh(partsGeo(p), x, z, .25, 1, -4); COAST.archX = x; COAST.archZ = z; }
+  // the Falaise d'Amont's little arch and chapel
+  { const x = 102, z = coastZ(102) + 6; const p = [{ g: G_.box(16, 26, 18), c: CH, m: M4(0, 9, 0) }, { g: new THREE.TorusGeometry(6, 2.6, 6, 12, Math.PI), c: CH2, m: M4(-12, 6, 6, 0, Math.PI / 2, 0, 1, 1.3, 1) }, { g: G_.box(14, 2, 16), c: MOSS, f: 1, m: M4(0, 23, 0) }];
+    addMesh(partsGeo(p), x, z, -.2, 1, -4); const cx = 70, cz = coastZ(70) - 40; addMesh(partsGeo([{ g: G_.box(5, 4, 8), c: 0xe8e0d0, m: M4(0, 2, 0) }, { g: prism(6, 3, 9), c: 0x8a7a8a, m: M4(0, 4, 0) }, { g: G_.box(2, 6, 2), c: 0xe8e0d0, m: M4(0, 4, 3.4) }]), cx, cz, .3); }
+  // the customs officers' cottage on the cliff top
+  { const x = 112, z = coastZ(112) - 42; COAST.douane = [x, z]; addMesh(partsGeo([{ g: G_.box(7, 3.6, 5.6), c: 0xd8b8a8, m: M4(0, 1.8, 0) }, { g: prism(7.6, 3.4, 6.2), c: 0xc89a8a, m: M4(0, 3.6, 0, 0, 0, 0) }, { g: G_.box(.9, 2.4, .9), c: 0xc8a898, m: M4(2.4, 6.2, 0) }, { g: G_.box(1, 1.8, .15), c: 0x6a7a9a, m: M4(0, .9, 2.85) }]), x, z, .2); }
+  // Etretat's beach: fishing boats drawn up on the shingle, sheds made from old hulls, capstans
+  const boats = partsGeo([{ g: G_.box(2.4, 1.2, 7), c: 0x5a6a8a, m: M4(0, .6, 0) }, { g: G_.box(2.5, .3, 7.1), c: 0xe9c54c, m: M4(0, 1.1, 0) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
+  const bl = []; for (let k = 0; k < 9; k++) { const x = rand(-120, 30), z = coastZ(x) - rand(8, 22); bl.push([x, landH(x, z), z, rand(-.4, .4) + Math.PI, rand(.9, 1.1)]); }
+  instances(boats, bl, VCD);
+  const huts = []; for (let k = 0; k < 6; k++) { const x = -110 + k * 16 + rand(-3, 3), z = coastZ(x) - 34 - rand(0, 6); huts.push([x, landH(x, z), z, rand(-.3, .3), rand(.9, 1.1)]); }
+  instances(partsGeo([{ g: G_.box(4, 2.4, 8), c: 0x5a5466, m: M4(0, 1.2, 0) }, { g: prism(5, 3.4, 8.6), c: 0x6a6a5a, m: M4(0, 2.4, 0, 0, 0, 0) }, { g: G_.box(1.2, 1.8, .2), c: 0x8a7a5a, m: M4(0, .9, 4.05) }]), huts);
+  // boats out at sea, and the harbour mouth to the east with its masts
+  for (let k = 0; k < 6; k++) { const x = rand(-200, 300), z = coastZ(x) + rand(40, 160); const m = addMesh(boats, x, z, rand(0, 6), rand(.9, 1.3), 0, VCD); SEABOATS.push({ m, x, z, ph: rand(0, 6) }); }
+  // Belle-Ile: dark rocks rising from a green sea at the western end
+  const rk = []; for (let k = 0; k < 22; k++) { const x = rand(-540, -400), z = coastZ(x) + rand(-6, 70); rk.push([x, -2, z, rand(0, 6), rand(1.4, 3.6), rand(1.6, 4.6)]); }
+  instances(KIT.rock(), rk);
+  // the cliff-top meadow: wind-bent bushes
+  const cb = []; for (let k = 0; k < 90; k++) { const x = rand(-540, -170), z = rand(coastZ(-300) - 120, coastZ(-300) - 12); if (landH(x, z) < 20) continue; cb.push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.5)]); }
+  instances(KIT.shrub(), cb);
+}
+const SEABOATS = [];
+
+/* ---------- the country in between: hedges of trees, farms, orchards ---------- */
+function buildCountry() {
+  const tr = [];
+  const busy = (x, z) => roadDist(x, z) < 7 || pondD(x, z) < 6 || riverInfo(x, z).d < riverInfo(x, z).w * .5 + 3 || landH(x, z) < .8 || (x > -345 && x < -95 && z > -155 && z < 40) || (x > -335 && x < -90 && z > 90 && z < 258) || (Math.abs(x) < 62 && z > -145 && z < 40) || Math.hypot(x - TOWN.x, z - TOWN.z) < 90 || Math.hypot(x - GARE.x, z - GARE.z) < 60 || z > coastZ(x) - 30;
+  for (let k = 0; k < 1100 && tr.length < 420; k++) { const x = rand(MAP.x0 + 10, MAP.x1 - 10), z = rand(MAP.z0 + 10, MAP.z1 - 10); if (busy(x, z)) continue; if (Math.sin(x * .021 + Math.sin(z * .017) * 2) * Math.sin(z * .019 + 1) < .05 && Math.random() < .8) continue; tr.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.8, 1.4)]); }
+  instances(KIT.tree(), tr);
+  // road-side poplars here and there
+  const rp = []; for (const R of ROADS) for (let i = 0; i < R.length - 1; i++) { const [ax, az] = R[i], [bx, bz] = R[i + 1]; const L = Math.hypot(bx - ax, bz - az); for (let d = 10; d < L; d += 26) { if (Math.random() < .45) continue; const u = d / L, nx = -(bz - az) / L, nz = (bx - ax) / L, sd = Math.random() < .5 ? -1 : 1; const x = lerp(ax, bx, u) + nx * 6 * sd, z = lerp(az, bz, u) + nz * 6 * sd; if (busy(x, z) && roadDist(x, z) > 7) continue; if (landH(x, z) < .8 || Math.abs(x) < 62 && z > -145 && z < 40) continue; rp.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.85, 1.05), rand(.9, 1.15)]); } }
+  instances(KIT.poplar(), rp);
+  // farms
+  const fm = []; for (const [x, z] of [[-400, -260], [-120, 120], [-420, 200], [380, 80], [420, -320], [-330, -460], [260, -460], [-40, 260]]) for (let k = 0; k < 3; k++) { const px = x + rand(-18, 18), pz = z + rand(-18, 18); if (landH(px, pz) > 1) fm.push([px, landH(px, pz) - .3, pz, Math.round(rand(0, 3)) * Math.PI / 2, rand(.9, 1.1)]); }
+  instances(KIT.house(0xeee0cc, 0x9a7a6a), fm);
+}
+/* =====================================================================
+   STATIONS: every painting is a place. Walk to the easel; if the light is right
+   the camera glides to where Monet stood and the land is repainted into the
+   painting. Some paintings only open at their own hour and season.
+   light: { h: [from, to], s: [seasons 0 spring .. 3 winter], txt }
+   ===================================================================== */
+const S_ANY = [0, 1, 2, 3];
+function station(key, place, x, z, view, light, dress) {
+  const s = { key, place, x, z, view, light: light || null, dress, got: SAVE.have.includes(key) };
+  STATIONS.push(s); return s;
+}
+const LT = {
+  day: { h: [7, 19], s: S_ANY, txt: "באור יום" },
+  summerDay: { h: [9, 18], s: [1], txt: "ביום של קיץ" },
+  bloom: { h: [7, 19], s: [0, 1], txt: "באביב או בקיץ, כשהכול פורח" },
+  spring: { h: [7, 19], s: [0], txt: "ביום של אביב" },
+  evening: { h: [15.5, 20], s: S_ANY, txt: "אחר הצהריים המאוחרים" },
+  dawnMist: { h: [5, 8.5], s: [0, 1, 2], txt: "בערפל של הבוקר המוקדם" },
+  winter: { h: [8, 16], s: [3], txt: "בחורף, כשיש שלג" }
+};
+const rp = (u, sd, off) => riverPoint(u, sd, off);
+function defineStations() {
+  // --- the water garden ---
+  station("aic87088", "הגשר היפני", -6, -22, { cam: [4, 2.6, 1], look: [-30, 3.6, 0], fov: 44 }, LT.bloom);
+  station("aic16568", "בריכת החבצלות", 50, -8, { cam: [44, 6, 2], look: [24, -2, 6], fov: 52 }, LT.day);
+  station("aic97933", "פינת הבריכה בערב", 22, 32, { cam: [20, 3.4, 27], look: [8, -2.5, 4], fov: 50 }, LT.evening);
+  station("cma136510", "חבצלות ואגפנתוס", -44, 16, { cam: [-20, 2.2, 10], look: [40, -1, 4], fov: 40 }, LT.summerDay);
+  station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [33, 2.4, -26], look: [36, .4, -17], fov: 56 }, LT.bloom);
+  station("cma130391", "ערוגות הקלו נורמן", 14, -66, { cam: [12, 3, -68], look: [17, 1.6, -78], fov: 50 }, LT.spring);
+  station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [-6, 3, -105], look: [-6, 3.4, -122], fov: 52 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
+  // --- the river ---
+  { const [x, z] = rp(.2, 1, 7); const [cx, cz] = rp(.2, 0, 0); const [lx, lz] = rp(.1, 0, 0); station("aic16564", "זרוע הסן בערפל", x, z, { cam: [cx, 2.4, cz], look: [lx, 4, lz], fov: 54 }, LT.dawnMist); }
+  { const [x, z] = rp(.27, 1, 8); station("aic14634", "וטיי מעבר למים", x, z, { cam: [x - 4, 3, z + 10], look: [312, 10, -190], fov: 46 }, LT.evening); }
+  { const [x, z] = rp(.45, 1, 8); const [cx, cz] = rp(.45, 1, 14); const [lx, lz] = rp(.45, -1, 30); station("aic81539", "על גדת הנהר", x, z, { cam: [cx, 2.2, cz], look: [lx, 4, lz], fov: 52 }, LT.summerDay); }
+  station("aic16554", "בית האמן בארז'נטיי", 238, 300, { cam: [244, 2.6, 290], look: [228, 4, 318], fov: 54 }, LT.summerDay);
+  // --- the fields: one place, six lights (the wheat stacks series); every easel waits for its own hour ---
+  const SV = (cx, cz, lx, lz, fov) => ({ cam: [cx, 2.4, cz], look: [lx, 3.4, lz], fov: fov || 48 });
+  station("aic64818", "ערמות החיטה: סוף הקיץ", -196, -30, SV(-196, -30, -200, -80), { h: [10, 17], s: [1], txt: "ביום של קיץ מאוחר" });
+  station("aic14624", "ערמות החיטה: סוף היום", -214, -26, SV(-214, -28, -200, -82), { h: [16, 19.5], s: [2], txt: "בסוף יום של סתיו" });
+  station("aic81545", "ערמות החיטה: שקיעה בשלג", -230, -36, SV(-232, -38, -200, -76, 44), { h: [15.5, 18.5], s: [3], txt: "בשקיעה של חורף, על השלג" });
+  station("aic100191", "ערמת החיטה: הפשרה", -176, -50, SV(-180, -52, -205, -72, 44), { h: [16, 19.5], s: [0], txt: "בשקיעה של תחילת האביב" });
+  station("aic16560", "ערמת החיטה: יום מעונן", -200, -48, SV(-198, -50, -205, -72, 46), { h: [9, 15.5], s: [3], txt: "ביום חורף אפור" });
+  station("aic111318", "ערמת החיטה: בוקר של שלג", -222, -56, SV(-222, -56, -205, -72, 46), { h: [7, 11], s: [3], txt: "בבוקר של חורף" });
+  station("aic4783", "שדה הפרגים", -205, 126, { cam: [-212, 2.4, 118], look: [-215, 6, 262], fov: 46 }, LT.bloom);
+  // --- Paris ---
+  station("aic16571", "תחנת סן־לזאר", 40, -380, { cam: [38, 3, -376], look: [40, 6, -436], fov: 56 }, null);
+  // --- the coast ---
+  const cz = coastZ;
+  station("aic20535", "החוף של אטרטה", -40, cz(-40) - 20, { cam: [-60, 4, cz(-60) - 10], look: [100, 9, cz(100) + 4], fov: 46 }, LT.day);
+  station("aic59927", "הסירות על החוף", -70, cz(-70) - 36, { cam: [-58, 3.6, cz(-58) - 40], look: [-40, 1, cz(-40) + 30], fov: 54 }, LT.day);
+  station("aic81540", "יציאת הסירות", -100, cz(-100) - 52, { cam: [-112, 12, cz(-112) - 56], look: [-40, 0, cz(-40) + 40], fov: 50 }, LT.day);
+  station("aic14620", "טיול על הצוק", -330, cz(-330) - 34, { cam: [-345, 34, cz(-345) - 44], look: [-290, 22, cz(-290) + 90], fov: 52 }, LT.day);
+  station("cma125234", "שפל ליד הצוקים", 160, cz(160) - 12, { cam: [170, 3, cz(170) - 4], look: [60, 8, cz(60) + 16], fov: 44 }, LT.day);
+  station("aic16542", "בית המכס על הצוק", 96, cz(96) - 64, { cam: [96, 26, cz(96) - 70], look: [118, 22, cz(118) - 30], fov: 52 }, LT.day);
+  station("aic20545", "הסלעים של בל־איל", -440, cz(-440) - 30, { cam: [-440, 36, cz(-440) - 36], look: [-460, 0, cz(-460) + 40], fov: 52 }, null);
+  station("aic14598", "החוף בסנט־אדרס", 240, cz(240) - 24, { cam: [230, 4, cz(230) - 14], look: [330, 2, cz(330) + 20], fov: 50 }, LT.day);
+}
+const lightOK = s => !s.light || (s.light.s.includes(CLOCK.season) && CLOCK.hour >= s.light.h[0] && CLOCK.hour <= s.light.h[1]);
+
+/* ---------------- the clock: hour and season drive the sun, the sky, the snow ---------------- */
+const CLOCK = { hour: clamp(+SAVE.hour || 10, 5, 21), season: SAVE.season === undefined ? 1 : SAVE.season, rate: 1 / 40, fast: false, sw: new THREE.Vector4(0, 1, 0, 0), lapse: null };
+CLOCK.sw.set(+(CLOCK.season === 0), +(CLOCK.season === 1), +(CLOCK.season === 2), +(CLOCK.season === 3));
+const SUNTIMES = [[6, 19.5], [5.5, 20.5], [6.8, 18.5], [7.8, 17.2]];
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function mixC(out, a, b, t) { return out.setRGB(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)); }
+function updateLight(dt) {
+  const sw = CLOCK.sw, tgt = [0, 0, 0, 0]; tgt[CLOCK.season] = 1;
+  const k = 1 - Math.exp(-dt * 1.6);
+  sw.set(lerp(sw.x, tgt[0], k), lerp(sw.y, tgt[1], k), lerp(sw.z, tgt[2], k), lerp(sw.w, tgt[3], k));
+  LIGHT.season.value.copy(sw); LIGHT.snow.value = sw.w;
+  // sunrise / sunset follow the season
+  const rise = SUNTIMES[0][0] * sw.x + SUNTIMES[1][0] * sw.y + SUNTIMES[2][0] * sw.z + SUNTIMES[3][0] * sw.w;
+  const set = SUNTIMES[0][1] * sw.x + SUNTIMES[1][1] * sw.y + SUNTIMES[2][1] * sw.z + SUNTIMES[3][1] * sw.w;
+  const maxEl = (.95 * sw.x + 1.08 * sw.y + .8 * sw.z + .5 * sw.w);
+  const h = CLOCK.hour, u = (h - rise) / (set - rise);
+  const el = u > 0 && u < 1 ? maxEl * Math.sin(Math.PI * u) : -.25 * Math.min(1, Math.min(Math.abs(u), Math.abs(u - 1)) * 6);
+  const phi = Math.PI * clamp(u, -.15, 1.15);
+  const se = Math.sin(el);
+  LIGHT.sunDir.value.set(Math.cos(phi) * Math.cos(el), Math.max(se, -.2), Math.sin(phi) * Math.cos(el) * .7 + .3).normalize();
+  const day = sstep(-.12, .2, se), gold = 1 - sstep(.04, .42, se), win = sw.w;
+  // Monet's skies: pale cerulean at noon, apricot and rose at the low sun, lilac at dusk; winter greyer
+  mixC(_c1, [.5, .64, .86], [.48, .52, .78], gold); _c2.setRGB(.2, .24, .46); LIGHT.skyTop.value.copy(_c2).lerp(_c1, day);
+  mixC(_c1, [.86, .88, .9], [1, .74, .56], gold); _c2.setRGB(.5, .42, .58); LIGHT.skyHor.value.copy(_c2).lerp(_c1, day);
+  LIGHT.skyTop.value.lerp(_c1.setRGB(.62, .64, .74), win * .5); LIGHT.skyHor.value.lerp(_c1.setRGB(.86, .84, .88), win * .45);
+  mixC(LIGHT.sunGlow.value, [1, .94, .8], [1, .55, .32], gold).multiplyScalar(day * .9 + .1);
+  mixC(LIGHT.sunCol.value, [1.05, 1, .9], [1.15, .68, .42], gold).multiplyScalar(day * (1 - win * .2) * .95 + .02);
+  LIGHT.ambTop.value.copy(LIGHT.skyTop.value).lerp(_c1.setRGB(.62, .55, .82), .35).multiplyScalar(.55 + .5 * day);
+  mixC(LIGHT.ambBot.value, [.5, .46, .4], [.55, .42, .4], gold).multiplyScalar(.35 + .5 * day).lerp(_c1.setRGB(.75, .76, .86), win * .5);
+  const mist = (1 - sstep(6.8, 9.2, h)) * (1 - win * .5);
+  LIGHT.mist.value = mist;
+  LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4);
+  LIGHT.fogNear.value = lerp(60, 8, mist); LIGHT.fogFar.value = lerp(900, 140, mist);
+  post.uniforms.shadowC.value.setRGB(.36, .3, .52).lerp(_c1.setRGB(.42, .3, .5), gold);
+  post.uniforms.warm.value.setRGB(1, .97, .9).lerp(_c1.setRGB(1.06, .9, .8), gold * day);
+}
+function advanceClock(dt) {
+  if (CLOCK.lapse) {
+    const L = CLOCK.lapse; L.t += dt; const u = smooth(clamp(L.t / L.dur, 0, 1));
+    const raw = L.from + (L.to - L.from) * u; CLOCK.hour = 5 + (((raw - 5) % 16) + 16) % 16;
+    if (L.season !== undefined && L.t > L.dur * .3 && CLOCK.season !== L.season) setSeason(L.season, true);
+    if (L.t >= L.dur) { CLOCK.lapse = null; if (L.done) L.done(); }
+  } else if (state === "play") {
+    CLOCK.hour += dt * CLOCK.rate * (CLOCK.fast ? 20 : 1);
+    if (CLOCK.hour > 21) { CLOCK.hour = 5; toast("הלילה עבר. בוקר חדש 🌅", 2); }
+  }
+  SAVE.hour = CLOCK.hour; SAVE.season = CLOCK.season;
+}
+function setSeason(s, quiet) { CLOCK.season = s; SAVE.season = s; writeSave(SAVE); if (!quiet) toast(["🌸 אביב", "☀️ קיץ", "🍂 סתיו", "❄️ חורף"][s], 1.6); renderClock(); }
+// time-lapse to the light a painting asks for
+function lapseTo(light, done) {
+  let to = (light.h[0] + light.h[1]) / 2; if (light.h[1] - light.h[0] > 6) to = clamp(CLOCK.hour, light.h[0] + .5, light.h[1] - .5);
+  const season = light.s.includes(CLOCK.season) ? undefined : light.s[0];
+  const from = CLOCK.hour; if (to < from) to += 16;
+  CLOCK.lapse = { t: 0, dur: clamp(Math.abs(to - from) * .45, 1.6, 5), from, to, season, done };
+}
+/* ---------------- audio: a slow impressionist piano, birds, water ---------------- */
+let AC = null, master = null, rev = null, muted = false, amb = null;
+function audioInit() {
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = muted ? 0 : .5; master.connect(AC.destination);
+  rev = AC.createConvolver(); const len = AC.sampleRate * 3.8, b = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  rev.buffer = b; const rg = AC.createGain(); rg.gain.value = .55; rev.connect(rg); rg.connect(master);
+  const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  AC.noiseBuf = nb;
+  // wind / water bed
+  const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true;
+  const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 500;
+  const ag = AC.createGain(); ag.gain.value = .02; ns.connect(lp); lp.connect(ag); ag.connect(master); ns.start();
+  amb = { g: ag, lp };
+  music.start();
+}
+function out(node, wet) { node.connect(master); if (wet) { const g = AC.createGain(); g.gain.value = wet; node.connect(g); g.connect(rev); } }
+function piano(f, t, v, dur) {
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), o3 = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  o.type = "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 2.003; o3.type = "sine"; o3.frequency.value = f * 3.01;
+  fl.type = "lowpass"; fl.frequency.setValueAtTime(Math.min(9000, f * 9), t); fl.frequency.exponentialRampToValueAtTime(Math.max(300, f * 1.5), t + dur * .7);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(v * .35, t + .25); g.gain.exponentialRampToValueAtTime(.0006, t + dur);
+  const g2 = AC.createGain(); g2.gain.value = .3; const g3 = AC.createGain(); g3.gain.value = .08;
+  o.connect(fl); o2.connect(g2); g2.connect(fl); o3.connect(g3); g3.connect(fl); fl.connect(g); out(g, .7);
+  for (const x of [o, o2, o3]) { x.start(t); x.stop(t + dur + .05); }
+}
+function noiseHit(t, f, q, dur, v, type) {
+  const n = AC.createBufferSource(); n.buffer = AC.noiseBuf; const fl = AC.createBiquadFilter(); fl.type = type || "bandpass"; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  n.connect(fl); fl.connect(g); out(g, .25); n.start(t, Math.random()); n.stop(t + dur + .05);
+}
+function chirp(t, f0, f1, dur, v) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); out(g, .5); o.start(t); o.stop(t + dur + .02); }
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// D-flat major colour: Imaj9 - IVmaj7 - vi9 - IVmaj7(#11): wide, unresolved, like water
+const CHORDS = [[49, 56, 60, 63, 65], [54, 61, 65, 68, 72], [58, 65, 68, 72, 75], [54, 61, 65, 67, 72], [51, 58, 61, 65, 68], [56, 63, 65, 68, 72]];
+const music = {
+  next: 0, beat: 0, ducked: false, ci: 0, birdT: 3,
+  start() { this.next = AC.currentTime + .3; setInterval(() => this.tick(), 100); },
+  duck(d) { this.ducked = d; },
+  tick() {
+    if (!AC || muted) return;
+    const spb = .42;
+    while (this.next < AC.currentTime + .3) {
+      const t = this.next, b = this.beat++, vol = this.ducked ? .4 : 1;
+      if (b % 16 === 0) { this.ci = (this.ci + (Math.random() < .7 ? 1 : 2)) % CHORDS.length; const C = CHORDS[this.ci]; piano(mtof(C[0] - 12), t, .14 * vol, 5); piano(mtof(C[1] - 12), t + .02, .07 * vol, 4.5); }
+      const C = CHORDS[this.ci];
+      // gentle arpeggio, notes left out at random so it breathes
+      if (b % 2 === 0 && Math.random() < .72) { const n = C[1 + ((b / 2 + (Math.random() * 3 | 0)) % 4)] + (Math.random() < .25 ? 12 : 0); piano(mtof(n), t + Math.random() * .03, (.05 + Math.random() * .035) * vol, 2.6); }
+      if (b % 32 === 28 && Math.random() < .6) { piano(mtof(C[4] + 12), t, .035 * vol, 3); piano(mtof(C[3] + 12), t + .21, .03 * vol, 3); }
+      this.next += spb;
+    }
+    // birds by day
+    this.birdT -= .1;
+    if (this.birdT <= 0) { this.birdT = rand(2.5, 7); if (CLOCK.hour > 5.5 && CLOCK.hour < 19.5 && CLOCK.season !== 3) { const t = AC.currentTime, f = rand(2600, 4200), n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) chirp(t + i * rand(.08, .14), f * rand(.9, 1.1), f * rand(1.15, 1.5), rand(.05, .09), .025); } }
+  },
+  setAmb(water, wind) { if (!amb) return; const t = AC.currentTime; amb.g.gain.setTargetAtTime(.012 + water * .05 + wind * .03, t, 1); amb.lp.frequency.setTargetAtTime(380 + water * 600, t, 1); }
+};
+const sfx = {
+  drop(n) { if (!AC) return; const t = AC.currentTime, C = CHORDS[music.ci]; piano(mtof(C[1 + n % 4] + 12), t, .1, 1.4); piano(mtof(C[1 + (n + 2) % 4] + 24), t + .07, .06, 1.6); },
+  moment() { if (!AC) return; const t = AC.currentTime, C = CHORDS[music.ci]; C.forEach((n, i) => piano(mtof(n + 12), t + i * .13, .09, 3.5)); piano(mtof(C[0]), t, .12, 5); },
+  finale() { if (!AC) return; const t = AC.currentTime; [61, 65, 68, 72, 75, 77, 80].forEach((n, i) => piano(mtof(n), t + i * .1, .1, 3)); },
+  talk() { if (!AC) return; piano(mtof(CHORDS[music.ci][2] + 12), AC.currentTime, .04, .7); },
+  step() { if (!AC) return; noiseHit(AC.currentTime, rand(500, 900), 1.2, .06, .035); },
+  bell() { if (!AC) return; const t = AC.currentTime; for (const [m, v] of [[1, .1], [2.76, .05], [5.4, .03]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 520 * m; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.2); o.connect(g); out(g, .5); o.start(t); o.stop(t + 1.3); } },
+  splash() { if (!AC) return; noiseHit(AC.currentTime, 1200, .7, .35, .1); },
+  whistle() { if (!AC) return; const t = AC.currentTime; for (const f of [740, 932]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + .05); g.gain.setValueAtTime(.03, t + .9); g.gain.linearRampToValueAtTime(0, t + 1.2); o.connect(g); out(g, .6); o.start(t); o.stop(t + 1.3); } noiseHit(t, 2500, .5, 1.2, .03); },
+  shutter() { if (!AC) return; const t = AC.currentTime; noiseHit(t, 3000, 1, .05, .1); noiseHit(t + .08, 2000, 1, .06, .08); },
+  burner() { if (!AC) return; noiseHit(AC.currentTime, 300, .4, .9, .12, "lowpass"); }
+};
+/* =====================================================================
+   PLAY: on foot, on a bicycle, in a rowing boat, under a balloon
+   ===================================================================== */
+let state = "menu", T = 0;
+const G = { mode: "walk", boost: 1, boosting: false, boostLock: false, spd: 0, anim: null, alt: 0 };
+const P = { pos: new V3(), fwd: new V3(0, 0, -1), yaw: 0 };
+const WALK = 6.5, RUN = 11, BIKE = 15, BIKE_FAST = 24, ROW = 7, ROW_FAST = 11, BALLOON = 14, BALLOON_FAST = 24;
+
+/* ---------- people ---------- */
+const PCOL = { dress: [0xf4f0e8, 0xe8d8e8, 0xd8e0f0, 0xf0dcc8, 0xe8c8d0], coat: [0x3a4a7a, 0x4a5a6a, 0x5a4a6a, 0x6a5a4a], hat: 0xe0c27a };
+function personGeo(type, col) {
+  const SK = 0xeec7a8, long = type === "parasol" || type === "lady" || type === "child";
+  const p = [];
+  const legC = type === "boater" ? 0xf2efe6 : 0x4a4a6a;
+  if (!long) p.push({ g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(-.17, .55, 0), tag: 1 }, { g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(.17, .55, 0), tag: 2 });
+  if (long) p.push({ g: G_.cone(.78, 2.1, 10), c: col, m: M4(0, 1.05, 0) });
+  else p.push({ g: G_.cyl(.32, .36, .9, 8), c: col, m: M4(0, 1.5, 0) });
+  p.push({ g: G_.cyl(.27, .34, .75, 8), c: type === "boater" ? 0xdfe8f4 : col, m: M4(0, 2.25, 0) });
+  if (type === "boater") for (const y of [2.0, 2.2, 2.4]) p.push({ g: G_.cyl(.345, .345, .07, 8), c: 0x3a62b0, m: M4(0, y, 0) });
+  p.push({ g: G_.sph(.24, 8, 6), c: SK, m: M4(0, 2.88, 0) });
+  p.push({ g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(-.38, 2.05, .05, .25, 0, .22), tag: 3 }, { g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(.38, 2.05, .05, .25, 0, -.22), tag: type === "parasol" ? 0 : 4 });
+  // hats
+  if (type === "lady" || type === "parasol" || type === "child") p.push({ g: G_.cyl(.5, .5, .06, 12), c: 0xe8d6a0, m: M4(0, 3.08, 0) }, { g: G_.cyl(.22, .24, .22, 10), c: 0xe8d6a0, m: M4(0, 3.2, 0) }, { g: G_.cyl(.25, .25, .08, 10), c: 0x6a7ad0, m: M4(0, 3.14, 0) });
+  else if (type === "gent") p.push({ g: G_.cyl(.36, .36, .05, 12), c: 0x3a3a5a, m: M4(0, 3.08, 0) }, { g: G_.cyl(.2, .21, .5, 10), c: 0x3a3a5a, m: M4(0, 3.32, 0) });
+  else p.push({ g: G_.cyl(.55, .55, .05, 12), c: PCOL.hat, m: M4(0, 3.06, 0) }, { g: G_.cyl(.22, .24, .24, 10), c: PCOL.hat, m: M4(0, 3.2, 0) });
+  if (type === "parasol") p.push({ g: G_.cyl(.025, .025, 1.8, 4), c: 0x6a5a4a, m: M4(.36, 3.1, .25, .2, 0, -.15) }, { g: G_.cone(1.25, .55, 14), c: 0x5f9a6a, m: M4(.55, 4.05, .45, .2, 0, -.15) });
+  if (type === "gardener") p.push({ g: G_.cyl(.3, .22, .45, 8), c: 0x6a8aa0, m: M4(.5, 1.2, .3) });
+  if (type === "seller") p.push({ g: G_.box(.7, .9, .1), c: 0xf4f0e8, m: M4(0, 1.6, .36) });
+  return partsGeo(p);
+}
+const VCW = paintMat(STD_FS, `uniform float time; attribute float aTag; attribute float aF; varying vec3 vP; varying vec3 vN; varying float vDist; varying vec3 vC; varying float vF;
+  void main(){ vec3 pp=position; vec3 nn=normal; vC=color; vF=aF;
+    vec3 org=vec3(modelMatrix[3]); float ph=time*6.+(org.x+org.z)*.37;
+    if(aTag>.5){ float side=(aTag<1.5||(aTag>2.5&&aTag<3.5))?1.:-1.; bool leg=aTag<2.5; float pv=leg?1.1:2.4;
+      float an=sin(ph)*(leg?.5:-.4)*side; float c=cos(an), s=sin(an); float y0=pp.y-pv, z0=pp.z;
+      pp.y=pv+y0*c-z0*s; pp.z=y0*s+z0*c; }
+    vec4 w=modelMatrix*vec4(pp,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*nn); vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`, { uCol: { value: new THREE.Color(1, 1, 1) } }, { vertexColors: true });
+const KIND_NAME = { parasol: "הגברת עם השמשייה", lady: "מטיילת בשמלה", gent: "אדון בכובע צילינדר", boater: "חותר ביום ראשון", painter: "ציירת בשדה", gardener: "הגנן", seller: "מוכר בשוק", child: "ילדה", fisher: "דייג מאטרטה", master: "מנהל התחנה", picnic: "פיקניק על הדשא" };
+const _pgCache = {};
+function addPerson(type, x, z, o) {
+  o = o || {};
+  const col = o.col || (type === "gent" || type === "master" ? PCOL.coat[(Math.random() * 4) | 0] : type === "painter" || type === "gardener" || type === "fisher" ? 0x4a6aa8 : type === "seller" ? 0x8a6a5a : PCOL.dress[(Math.random() * 5) | 0]);
+  const gt = type === "master" ? "gent" : type === "painter" || type === "fisher" ? "gardener" : type;
+  const key = gt + col; const geo = _pgCache[key] || (_pgCache[key] = personGeo(gt, col));
+  const mesh = new THREE.Mesh(geo, o.path ? VCW : VC);
+  mesh.position.set(x, o.y !== undefined ? o.y : landH(x, z), z); mesh.rotation.y = o.ry !== undefined ? o.ry : rand(0, 6.28); mesh.scale.setScalar(o.s || (type === "child" ? .72 : 1));
+  scene.add(mesh);
+  const P_ = { mesh, type, path: o.path || null, seg: 0, u: Math.random(), dir: 1, speed: o.speed || rand(1, 1.6), line: o.line || null, ph: rand(0, 6), name: o.name };
+  PEOPLE.push(P_); return P_;
+}
+function easelGeo(key) {
+  return partsGeo([{ g: G_.cyl(.05, .05, 2.6, 4), c: 0x8a6a4a, m: M4(-.5, 1.25, 0, .12, 0, .18) }, { g: G_.cyl(.05, .05, 2.6, 4), c: 0x8a6a4a, m: M4(.5, 1.25, 0, .12, 0, -.18) }, { g: G_.cyl(.05, .05, 2.5, 4), c: 0x8a6a4a, m: M4(0, 1.2, -.5, -.35, 0, 0) }, { g: G_.box(1.5, 1.15, .06), c: 0xf4efe2, m: M4(0, 1.85, .12, -.12, 0, 0) }, { g: G_.box(1.4, .08, .25), c: 0x8a6a4a, m: M4(0, 1.25, .16) }]);
+}
+function updatePeople(dt, t) {
+  for (const p of PEOPLE) {
+    const m = p.mesh; const cdx = m.position.x - camera.position.x, cdz = m.position.z - camera.position.z; m.visible = cdx * cdx + cdz * cdz < 240 * 240; if (!m.visible) continue;
+    if (p.path && p.path.length > 1) {
+      if (talkP === p && talkT > 0) { m.rotation.y = Math.atan2(P.pos.x - m.position.x, P.pos.z - m.position.z); continue; }
+      const a = p.path[p.seg], b = p.path[p.seg + 1]; const Lg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      p.u += p.dir * p.speed * dt / Lg;
+      if (p.u > 1) { if (p.seg < p.path.length - 2) { p.seg++; p.u = 0; } else { p.u = 1; p.dir = -1; } }
+      if (p.u < 0) { if (p.seg > 0) { p.seg--; p.u = 1; } else { p.u = 0; p.dir = 1; } }
+      const A = p.path[p.seg], B = p.path[p.seg + 1];
+      const x = lerp(A[0], B[0], p.u), z = lerp(A[1], B[1], p.u);
+      m.position.set(x, Math.max(landH(x, z), 0) + Math.abs(Math.sin(t * 6 + p.ph)) * .06, z);
+      m.rotation.y = Math.atan2((B[0] - A[0]) * p.dir, (B[1] - A[1]) * p.dir);
+    } else if (p.type === "gardener" || p.type === "seller") m.rotation.z = Math.sin(t * 1.3 + p.ph) * .04;
+  }
+}
+function populate() {
+  const pathOf = (R, j) => R.map(q => [q[0] + rand(-1.5, 1.5) + (j || 0), q[1] + rand(-1.5, 1.5)]);
+  // walkers on every road
+  ROADS.forEach((R, i) => { const n = Math.max(2, Math.round(R.length * 1.2)); for (let k = 0; k < n; k++) { const type = ["parasol", "lady", "gent", "boater", "child", "lady", "parasol"][(i + k) % 7]; const s = (Math.random() * (R.length - 1)) | 0; const p = addPerson(type, R[s][0], R[s][1], { path: pathOf(R) }); p.seg = s; p.dir = Math.random() < .5 ? 1 : -1; } });
+  // around the pond: a path circling the water
+  const ring = []; for (let k = 0; k <= 24; k++) { const a = k / 24 * 6.283; ring.push([8 + Math.cos(a) * 50, 4 + Math.sin(a) * 34]); }
+  for (let k = 0; k < 4; k++) { const p = addPerson(["parasol", "lady", "child", "gent"][k], ring[k * 6][0], ring[k * 6][1], { path: ring }); p.seg = k * 6; }
+  addPerson("gardener", 26, -28, { ry: 2.6, name: "פליקס, הגנן" }); addPerson("gardener", -14, -70, { ry: .6 }); addPerson("gardener", 48, 6, { ry: -1.4 });
+  // painters at their easels, in front of what they paint
+  const painters = [[-26, -24, Math.PI * .8], [-190, -20, Math.PI], [-230, 110, 0], [165, -150, 1.4], [-80, coastZ(-80) - 30, .9], [-300, coastZ(-300) - 40, .4], [28, -400, Math.PI], [200, 300, .2]];
+  for (const [x, z, ry] of painters) { const p = addPerson("painter", x, z, { ry }); const e = new THREE.Mesh(easelGeo(), VC); e.position.set(x + Math.sin(ry) * 1.3, landH(x, z), z + Math.cos(ry) * 1.3); e.rotation.y = ry + Math.PI; scene.add(e); }
+  // a picnic on the grass near the poppies (as in the Déjeuner sur l'herbe)
+  { const x = -110, z = 150, y = landH(x, z); const cloth = new THREE.Mesh(partsGeo([{ g: G_.box(4, .06, 3), c: 0xf4f0e8, m: M4(0, .03, 0) }, { g: G_.cyl(.3, .25, .4, 8), c: 0x9a7a5a, m: M4(.5, .25, 0) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.5, .15, .4) }, { g: G_.ico(.2, 0), c: 0xf2c14e, m: M4(-.8, .15, .2) }]), VC); cloth.position.set(x, y, z); scene.add(cloth);
+    for (const [dx, dz, t] of [[-2.4, .4, "lady"], [2.4, -.2, "gent"], [.4, 2, "parasol"]]) { const p = addPerson(t, x + dx, z + dz, { ry: Math.atan2(-dx, -dz), y: y - .7, name: "פיקניק על הדשא" }); p.type = "picnic"; } }
+  // boaters at Argenteuil and by the boat studio; a fisherman at Etretat; the stationmaster
+  for (let k = 0; k < 3; k++) { const [x, z] = riverPoint(.55 + k * .08, 1, 5); addPerson("boater", x, z, { ry: rand(0, 6) }); }
+  { const [x, z] = riverPoint(.35, 1, 4); addPerson("boater", x, z, { ry: 1.2, name: "חבר מהבית־הסירה" }); }
+  addPerson("fisher", -20, coastZ(-20) - 14, { ry: Math.PI * .1 }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
+  addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
+  for (const st of STALLS) addPerson("seller", st.x, st.z - 2.2, { ry: Math.PI, name: ["מוכרת הפירות", "מוכר הגבינות", "מוכרת הפרחים", "מוכר הכובעים", "מוכרת השמשיות", "מוכר כני הציור"][st.k] });
+  // Camille on the riverbank at Bennecourt; Jean playing at Argenteuil
+  { const [x, z] = riverPoint(.45, 1, 3); addPerson("lady", x, z, { ry: -1.2, y: landH(x, z) - .6, col: 0xdfe8f4, name: "קמיל" }); }
+  addPerson("child", ARGENTEUIL.x + 6, ARGENTEUIL.z + 10, { ry: 2, name: "ז'אן" });
+  // the woman with the parasol on her little hill above the poppies
+  addPerson("parasol", -250, 228, { ry: -.6, s: 1.08, name: "הגברת עם השמשייה" });
+}
+
+/* ---------- what people say ---------- */
+const LINES = {
+  common: [
+    "איזה אור היום! בעוד רבע שעה הוא כבר יהיה אחר",
+    "מונה אומר שאין שחור בטבע. הצל הוא כחול, סגול, ירוק",
+    "פעם ציירו רק בסטודיו. עכשיו יוצאים החוצה, עם הצבעים בשפופרות",
+    "שפופרות הצבע הן המצאה חדשה. בלעדיהן לא היה אפשר לצייר בשדה",
+    "ראיתם את הצל על השביל? הוא בכלל לא אפור. הוא סגול!",
+    "השם 'אימפרסיוניזם' נולד מבדיחה: מבקר צחק על ציור של מונה בשם 'רושם, שמש עולה'",
+    "מקרוב רואים רק כתמים. כשמתרחקים שלושה צעדים, פתאום יש שדה",
+    "מונה צייר את אותה ערמת חיטה עשרות פעמים. בכל שעה היא נראית אחרת",
+    "הגשר היפני צבוע ירוק, לא אדום כמו ביפן. מונה רצה שיתאים לעצים",
+    "את בריכת החבצלות חפרו כאן במיוחד. פעם זה היה סתם שדה ליד הנהר",
+    "מונה מצייר כמה בדים בבת אחת. כשהאור משתנה, הוא פשוט מחליף בד",
+    "אומרים שכשמונה היה ילד בלה האבר, הוא צייר קריקטורות ומכר אותן",
+    "השמיים היום הם בדיוק בצבע של ורוניקה, הפרח הקטן",
+    "שמעתי שבפריז צחקו על הציורים האלה. עכשיו כולם רוצים אותם",
+    "קר לכם? מונה צייר בשלג עם כפפות בלי אצבעות",
+    "רכבת מפריז מגיעה לכאן בפחות משעתיים. פלא!",
+    "הטבע לא עומד במקום. גם הציור לא צריך לעמוד",
+    "יש ימים שהבריכה נראית כמו עוד שמיים, רק הפוכים"
+  ],
+  type: {
+    parasol: ["הרוח משחקת היום עם הצעיף", "מונה צייר אותי ככה, על הגבעה, מול השמיים", "בלי שמשייה לא יוצאים בקיץ. וגם לא בלי כובע", "ירדתי מהגבעה רק כדי לראות את הפרגים מקרוב"],
+    lady: ["יצאתי לטייל לאורך המים. אין יפה מזה", "השמלה הזו לבנה, אבל בצל היא נהיית כחולה. שמתם לב?", "קניתי פרחים בשוק של רואן. החצי כבר נבל", "אחר הצהריים אשב ליד הבריכה עם ספר"],
+    gent: ["הגעתי ברכבת של עשר מסן־לזאר", "בפריז אומרים שהציורים האלה 'לא גמורים'. נו, באמת", "החלפתי את הצילינדר בכובע קש. אנחנו בכפר!", "מישהו ראה את הקטר? הוא נשף עלי עשן כל הדרך"],
+    boater: ["שייט על הסן ביום ראשון, אין דבר יותר טוב", "בארז'נטיי כל פריז באה לשוט", "למונה יש סירה עם בקתה. הוא מצייר עליה באמצע הנהר", "הרוח טובה היום לשיט. המפרש מלא"],
+    painter: ["צריך לצייר מהר, לפני שהאור בורח", "את הצל לא ציירתי באפור. רק כחול וסגול", "שמתי כתם אדום אחד, וכל הירוק התעורר", "שלוש שעות על הבד הזה, והענן זז", "לא מערבבים יותר מדי על הפלטה. שהעין תערבב לבד"],
+    gardener: ["שישה גננים עובדים כאן. אחד רק בשביל הבריכה", "כל בוקר מנקים את העלים מהמים, שהשמיים ייראו בהם", "החבצלות פורחות בקיץ. באביב, האירוסים והוויסטריה", "מונה אומר שהגן הוא היצירה הכי טובה שלו", "את הזרעים של החבצלות הביאו מרחוק. השכנים חששו שירעילו את המים!"],
+    seller: ["תפוחים מנורמנדי! וגם סיידר", "גבינה טרייה מהבוקר", "כובעי קש, שמשיות, כני ציור: יש הכול, רק צריך טיפות צבע", "הקתדרלה הזאת? מונה ישב מולה חודשים, בחלון של חנות"],
+    child: ["תופסים אותי?", "ראיתי צפרדע על עלה של חבצלת!", "אבא מצייר כל היום, ואני רק רוצה לשחק", "יש לי חישוק! הוא מתגלגל עד הנהר"],
+    fisher: ["הים של אטרטה משנה צבע כל רבע שעה", "הסירות יוצאות עם הגאות", "הקשת בסלע נקראת 'השער'. והסלע החד לידה הוא 'המחט'", "פעם גל רטוב את מונה עם כל הצבעים. הוא צחק"],
+    master: ["מונה ביקש שנעצור את הרכבות ונמלא אותן בקיטור, כדי לצייר. ועשינו את זה!", "הגג מזכוכית, ככה האור נכנס מלמעלה", "הרכבת הבאה יוצאת לחוף. מי שמספיק, נוסע", "בתחנה הזו יש יותר עשן מעננים"],
+    picnic: ["בואו לשבת! יש לחם, גבינה וענבים", "פיקניק על הדשא, כמו בציור הגדול של מונה", "אחר כך נלך לפרגים", "הנמלים כבר מצאו את העוגה"]
+  }
+};
+const DIR_TXT = (dx, dz) => Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "מזרחה, לכיוון הנהר" : "מערבה, לכיוון השדות") : (dz > 0 ? "דרומה, לכיוון הים" : "צפונה");
+const lastSaid = new Set(); let lastLine = "";
+function npcLine(p) {
+  if (p.line) return p.line[(Math.random() * p.line.length) | 0];
+  const r = Math.random();
+  // about one line in four is a hint
+  if (r < .25) { const s = nearestStation(p.mesh.position); if (s) { const dx = s.x - p.mesh.position.x, dz = s.z - p.mesh.position.z, d = Math.round(Math.hypot(dx, dz)); const lt = s.light ? ` אבל צריך לבוא ${s.light.txt}` : ""; return [`מונה עמד פעם ליד ${s.place}. זה ${DIR_TXT(dx, dz)}, בערך ${d} צעדים${lt}`, `שווה ללכת ${DIR_TXT(dx, dz)} אל ${s.place}`][(Math.random() * 2) | 0]; } }
+  // reactions to the player and the moment
+  if (r < .4) { const R = [];
+    if (G.mode === "bike") R.push("אופניים! ההמצאה הכי מהירה מאז הרכבת", "זהירות עם האופניים, יש כאן ברווזים");
+    if (G.mode === "boat") R.push("לחתור לאט, בין החבצלות", "איזו סירה יפה. ירוקה כמו הגשר");
+    if (CLOCK.hour < 8) R.push("בוקר טוב! מוקדם, מה? רק הציירים ערים בשעה כזאת"); if (CLOCK.hour > 18.5) R.push("כבר ערב. האור הזה, הוורוד, הוא הכי יפה");
+    if (CLOCK.season === 3) R.push("קר! אבל בשלג יש ורוד, כחול וסגול. תסתכלו"); if (CLOCK.season === 2) R.push("הסתיו צובע את העצים בכתום. מונה אוהב את זה"); if (CLOCK.season === 0) R.push("אביב! הוויסטריה על הגשר כבר פורחת");
+    if (has("hat")) R.push("איזה כובע קש יפה!"); if (has("parasol")) R.push("שמשייה כמו של מדאם מונה!"); if (has("easel")) R.push("עם כן ציור על הגב? אז גם אתם ציירים!");
+    if (purse() > 10 && !has("easel")) R.push("יש לכם הרבה טיפות צבע! בשוק של רואן מוכרים כני ציור");
+    if (R.length) return R[(Math.random() * R.length) | 0]; }
+  const pool = (LINES.type[p.type] || []).concat(LINES.common).filter(l => !lastSaid.has(l) && l !== lastLine);
+  const l = pool[(Math.random() * pool.length) | 0] || LINES.common[0]; lastSaid.add(l); if (lastSaid.size > 24) lastSaid.delete(lastSaid.values().next().value); lastLine = l; return l;
+}
+let talkP = null, talkT = 0;
+function sayBubble(p, txt) { const b = $("bubble"); b.innerHTML = `<b>${p.name || KIND_NAME[p.type] || "עוברת אורח"}</b>${txt}`; talkT = 3.5 + txt.length * .055; }
+
+/* ---------- the player: Monet himself, in a blue smock and a straw hat ---------- */
+function makeWalker() {
+  const g = new THREE.Group(), m = (c) => mat(c);
+  const body = new THREE.Mesh(G_.cyl(.34, .46, 1.25, 8), m(0x3a5ea8)); body.position.y = 1.75; g.add(body);
+  const head = new THREE.Mesh(G_.sph(.26, 8, 6), m(0xeec7a8)); head.position.y = 2.62; g.add(head);
+  const beard = new THREE.Mesh(G_.cone(.24, .5, 7), m(0xf2f0ea)); beard.position.set(0, 2.38, .12); beard.rotation.x = Math.PI + .2; g.add(beard);
+  const brim = new THREE.Mesh(G_.cyl(.6, .6, .05, 14), m(0xe0c27a)); brim.position.y = 2.84; g.add(brim);
+  const crown = new THREE.Mesh(G_.cyl(.25, .27, .25, 10), m(0xe0c27a)); crown.position.y = 2.98; g.add(crown); g.userData.hat = [brim, crown];
+  const legs = [], arms = [];
+  for (const s of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(s * .17, 1.1, 0); const l = new THREE.Mesh(G_.cyl(.14, .12, 1.1, 6), m(0x4a4a6a)); l.position.y = -.55; lg.add(l); g.add(lg); legs.push(lg);
+    const ag = new THREE.Group(); ag.position.set(s * .44, 2.3, 0); const a = new THREE.Mesh(G_.cyl(.09, .08, .85, 5), m(0x3a5ea8)); a.position.y = -.42; ag.add(a); g.add(ag); arms.push(ag); }
+  const para = new THREE.Group(); para.position.set(.45, 2.4, .1); const st = new THREE.Mesh(G_.cyl(.025, .025, 1.6, 4), m(0x6a5a4a)); st.position.y = .5; const can = new THREE.Mesh(G_.cone(1.2, .5, 14), m(0x5f9a6a)); can.position.y = 1.35; para.add(st, can); para.visible = false; g.add(para);
+  const easel = new THREE.Mesh(easelGeo(), VC); easel.scale.setScalar(.6); easel.position.set(0, 1.1, -.45); easel.rotation.x = .1; easel.visible = false; g.add(easel);
+  Object.assign(g.userData, { legs, arms, body, para, easel, ph: 0 });
+  return g;
+}
+function poseWalker(w, ph, amp, sit) {
+  const u = w.userData;
+  if (sit) { u.legs.forEach((l, i) => l.rotation.x = -1.1 + Math.sin(ph + i * Math.PI) * amp * .6); u.arms.forEach((a, i) => a.rotation.x = -.9 + Math.sin(ph + i * Math.PI) * amp * .3); return; }
+  u.legs.forEach((l, i) => l.rotation.x = Math.sin(ph + i * Math.PI) * .6 * amp);
+  u.arms.forEach((a, i) => a.rotation.x = -Math.sin(ph + i * Math.PI) * .45 * amp);
+  if (u.para.visible) u.arms[1].rotation.x = -.6;
+}
+const walker = makeWalker(); scene.add(walker);
+function makeBike() {
+  const p = [];
+  for (const z of [-.75, .75]) p.push({ g: new THREE.TorusGeometry(.48, .05, 5, 16), c: 0x3a3a5a, m: M4(0, .5, z, 0, Math.PI / 2, 0) });
+  p.push({ g: G_.cyl(.04, .04, 1.3, 4), c: 0x3a62b0, m: M4(0, .85, 0, Math.PI / 2 - .3, 0, 0) }, { g: G_.cyl(.04, .04, .8, 4), c: 0x3a62b0, m: M4(0, .8, -.3, .3, 0, 0) }, { g: G_.cyl(.04, .04, .7, 4), c: 0x3a62b0, m: M4(0, .9, .65, -.2, 0, 0) }, { g: G_.box(.7, .05, .05), c: 0x3a3a5a, m: M4(0, 1.25, .62) }, { g: G_.box(.22, .08, .4), c: 0x6a4a3a, m: M4(0, 1.15, -.35) });
+  return new THREE.Mesh(partsGeo(p), VC);
+}
+const bike = makeBike(); bike.visible = false; scene.add(bike);
+function makeRowboat() {
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(partsGeo([{ g: G_.box(1.5, .5, 4.2), c: 0x4e8a6a, m: M4(0, .15, 0) }, { g: G_.box(1.2, .1, 3.8), c: 0xb8a078, m: M4(0, .38, 0) }, { g: G_.cone(.75, 1, 4), c: 0x4e8a6a, m: M4(0, .15, 2.4, Math.PI / 2, Math.PI / 4, 0, 1, 1, .4) }]), VC);
+  g.add(hull); const oars = [];
+  for (const s of [-1, 1]) { const o = new THREE.Group(); o.position.set(s * .7, .55, .2); const sh = new THREE.Mesh(G_.cyl(.04, .04, 2.6, 4), mat(0xb8a078)); sh.rotation.z = s * 1.25; sh.position.x = s * 1.1; o.add(sh); g.add(o); oars.push(o); }
+  g.userData.oars = oars; return g;
+}
+const rowboat = makeRowboat(); rowboat.visible = false; scene.add(rowboat);
+function makeBalloon() {
+  const g = new THREE.Group(), p = [], cols = [0xf4efe2, 0xd9849b, 0xf4efe2, 0x3561a4, 0xf4efe2, 0xe9c54c];
+  for (let k = 0; k < 12; k++) p.push({ g: new THREE.SphereGeometry(5, 3, 12, k / 12 * Math.PI * 2, Math.PI * 2 / 12), c: cols[k % 6], m: M4(0, 9, 0, 0, 0, 0, 1, 1.18, 1) });
+  p.push({ g: G_.cone(2.4, 2.6, 12), c: 0xf4efe2, m: M4(0, 3.6, 0, Math.PI, 0, 0) }, { g: G_.cyl(.9, .8, 1.1, 10), c: 0x9a7a5a, m: M4(0, .55, 0) });
+  for (let k = 0; k < 4; k++) { const a = k / 4 * 6.28 + .78; p.push({ g: G_.cyl(.03, .03, 3.4, 3), c: 0x7a6a5a, m: M4(Math.cos(a) * 1.4, 2.6, Math.sin(a) * 1.4, Math.sin(a) * .2, 0, -Math.cos(a) * .2) }); }
+  g.add(new THREE.Mesh(partsGeo(p), VC)); return g;
+}
+const balloon = makeBalloon(); balloon.visible = false; scene.add(balloon);
+
+/* ---------- input ---------- */
+const keys = { left: false, right: false, up: false, down: false, boost: false };
+const mouse = { x: 0, y: 0, active: false, down: false };
+const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+let lastKeyT = -10, touchBoost = false, spaceTaps = [];
+const KEYMAP = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ShiftLeft: "boost", ShiftRight: "boost", Space: "boost" };
+addEventListener("keydown", e => {
+  if (state === "viewer") { closeViewer(); return; }
+  const k = KEYMAP[e.code];
+  if (e.code === "Space" && !e.repeat) { spaceTaps = spaceTaps.filter(t => performance.now() - t < 900); spaceTaps.push(performance.now()); if (spaceTaps.length >= 3) { spaceTaps = []; toggleBalloon(); } }
+  if (k) { keys[k] = true; lastKeyT = T; e.preventDefault(); return; }
+  if (e.repeat) return;
+  if (e.code === "KeyB" || e.code === "KeyC") toggleBike();
+  else if (e.code === "KeyF") toggleBalloon();
+  else if (e.code === "KeyE" || e.code === "Enter") doAct();
+  else if (e.code === "KeyT") openTime();
+  else if (e.code === "KeyK") snapshot();
+  else if (e.code === "KeyM" || e.code === "Tab") { e.preventDefault(); toggleMap(); }
+  else if (e.code === "KeyP" || e.code === "Escape") { if (state === "map") toggleMap(); else if (state === "time") closeTime(); else togglePause(); }
+  else if (e.code === "KeyN") toggleMute();
+  else if (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3" || e.code === "Digit4") { if (state === "play") setSeason(+e.code.slice(5) - 1); }
+  else if (e.code === "BracketRight" || e.code === "Equal") { if (state === "play") { CLOCK.hour = Math.min(21, CLOCK.hour + 1); renderClock(); } }
+  else if (e.code === "BracketLeft" || e.code === "Minus") { if (state === "play") { CLOCK.hour = Math.max(5, CLOCK.hour - 1); renderClock(); } }
+});
+addEventListener("keyup", e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; mouse.down = false; });
+addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse") { mouse.x = (e.clientX / innerWidth - .5) * 2; mouse.y = -(e.clientY / innerHeight - .5) * 2; mouse.active = true; }
+  else if (e.pointerId === stick.id) { const dx = e.clientX - stick.ox, dy = e.clientY - stick.oy; stick.x = clamp(dx / 55, -1, 1); stick.y = clamp(-dy / 55, -1, 1); $("stickKnob").style.transform = `translate(${stick.x * 35}px,${-stick.y * 35}px)`; }
+});
+document.addEventListener("mouseleave", () => { mouse.active = false; mouse.down = false; });
+canvas.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse") { if (e.button === 0) mouse.down = true; return; }
+  const now = performance.now(); spaceTaps = spaceTaps.filter(t => now - t < 700); spaceTaps.push(now); if (spaceTaps.length >= 3) { spaceTaps = []; toggleBalloon(); }
+  if (stick.id === null) { stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.x = stick.y = 0; const b = $("stickBase"); b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px"; b.hidden = false; $("stickKnob").style.transform = ""; }
+});
+const endStick = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; $("stickBase").hidden = true; } };
+addEventListener("pointerup", e => { if (e.pointerType === "mouse") mouse.down = false; endStick(e); });
+addEventListener("pointercancel", endStick);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+$("tBoost").addEventListener("pointerdown", e => { e.preventDefault(); touchBoost = true; });
+for (const ev of ["pointerup", "pointerleave", "pointercancel"]) $("tBoost").addEventListener(ev, () => touchBoost = false);
+$("tRide").addEventListener("pointerdown", e => { e.preventDefault(); toggleBike(); });
+$("tBalloon").addEventListener("pointerdown", e => { e.preventDefault(); toggleBalloon(); });
+const dzf = v => { const a = Math.abs(v); return a < .12 ? 0 : Math.sign(v) * Math.min(1, (a - .12) / .6); };
+
+/* ---------- modes ---------- */
+function setModeHUD() {
+  $("modeTxt").textContent = { walk: "🚶 ברגל", bike: "🚲 על אופניים", boat: "🚣 בסירה", balloon: "🎈 בכדור פורח" }[G.mode];
+  $("tRide").textContent = G.mode === "bike" ? "🚶" : "🚲"; $("tBalloon").textContent = G.mode === "balloon" ? "⬇" : "🎈";
+  $("tRide").style.opacity = G.mode === "walk" || G.mode === "bike" ? 1 : .4;
+}
+function setMode(m) {
+  G.mode = m; G.spd = 0; G.anim = null;
+  walker.visible = true; bike.visible = m === "bike"; rowboat.visible = m === "boat"; balloon.visible = m === "balloon";
+  if (m !== "balloon") P.pos.y = floorAt(P.pos.x, P.pos.z);
+  setModeHUD();
+}
+function toggleBike() {
+  if (state !== "play") return;
+  if (G.mode === "bike") { setMode("walk"); toast("ברגל · B לאופניים", 1.4); return; }
+  if (G.mode !== "walk") { toast(G.mode === "boat" ? "קודם לחתור אל החוף" : "קודם לנחות (F)", 1.4); return; }
+  setMode("bike"); sfx.bell(); toast("🚲 על אופניים! Shift לדווש מהר · B לרדת", 2.2); GUIDE.note("bike");
+}
+function toggleBalloon() {
+  if (state !== "play" || G.anim) return;
+  if (G.mode === "balloon") {
+    const fl = floorAt(P.pos.x, P.pos.z);
+    if (landH(P.pos.x, P.pos.z) < .3) { toast("אי אפשר לנחות על המים", 1.6); return; }
+    G.anim = { type: "land", t: 0, from: P.pos.y, to: fl }; toast("נוחתים…", 1.4); return;
+  }
+  if (G.mode === "boat") { toast("קודם לחתור אל החוף", 1.4); return; }
+  setMode("balloon"); G.alt = 0; G.anim = { type: "rise", t: 0, from: P.pos.y }; sfx.burner();
+  toast("🎈 כדור פורח! חיצים כדי לנווט · רווח לעלות · F לנחות", 3); GUIDE.note("balloon");
+}
+const tmp = new V3(), tmp2 = new V3(), tmp3 = new V3();
+function updatePlay(dt) {
+  let ix = 0, iy = 0;
+  if (keys.left) ix -= 1; if (keys.right) ix += 1; if (keys.up) iy += 1; if (keys.down) iy -= 1;
+  if (stick.id !== null) { ix = stick.x; iy = stick.y; }
+  else if (!ix && !iy && mouse.active && T - lastKeyT > 1.5 && mouse.down) { ix = dzf(mouse.x); iy = dzf(mouse.y) + .6; }
+  const wantBoost = keys.boost || touchBoost;
+  if (wantBoost && !G.boostLock && G.boost > 0) { G.boosting = true; G.boost -= dt * .22; if (G.boost <= 0) { G.boost = 0; G.boostLock = true; } }
+  else { G.boosting = false; G.boost = Math.min(1, G.boost + dt * .15); if (G.boostLock && G.boost > .3) G.boostLock = false; }
+  $("boostBar").style.width = (G.boost * 100) + "%";
+  if (ix || iy) GUIDE.note("move");
+  const m = G.mode;
+  const turn = m === "bike" ? 1.8 : m === "boat" ? 1.4 : m === "balloon" ? .9 : 2.4;
+  P.yaw -= ix * turn * dt;
+  const top = m === "bike" ? (G.boosting ? BIKE_FAST : BIKE) : m === "boat" ? (G.boosting ? ROW_FAST : ROW) : m === "balloon" ? (G.boosting ? BALLOON_FAST : BALLOON) * (.35 + .65 * Math.max(iy, 0)) : (G.boosting ? RUN : WALK);
+  const want = m === "balloon" ? top : top * clamp(iy, -.5, 1);
+  G.spd += (want - G.spd) * Math.min(1, dt * (m === "bike" ? 2.4 : m === "boat" ? 1.5 : m === "balloon" ? .8 : 6));
+  P.fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
+  const nx = P.pos.x + P.fwd.x * G.spd * dt, nz = P.pos.z + P.fwd.z * G.spd * dt;
+  const hN = landH(nx, nz);
+  if (m === "walk" || m === "bike") {
+    if (hN > -.25) { P.pos.x = nx; P.pos.z = nz; }
+    else if (m === "walk" && G.spd > .5) { // walking into water: Monet's punt is waiting
+      setMode("boat"); P.pos.x = nx; P.pos.z = nz; G.spd = 2; sfx.splash(); toast("🚣 לחתור! כשמגיעים לגדה, יורדים לבד", 2.2); GUIDE.note("boat");
+    } else G.spd *= .4;
+    P.pos.y = Math.max(landH(P.pos.x, P.pos.z), 0);
+  } else if (m === "boat") {
+    if (hN < .05) { P.pos.x = nx; P.pos.z = nz; }
+    else if (hN < 1.6 && G.spd > .5) { P.pos.x = nx; P.pos.z = nz; setMode("walk"); toast("ירדנו לגדה 🚶", 1.4); }
+    else G.spd *= .3;
+    if (m === "boat" && G.mode === "boat") P.pos.y = .05 + Math.sin(T * 2) * .04;
+  } else if (m === "balloon") {
+    P.pos.x = nx; P.pos.z = nz;
+    const A = G.anim;
+    if (A && A.type === "rise") { A.t += dt; G.alt = Math.min(1, A.t / 4); if (A.t > 4) G.anim = null; }
+    if (A && A.type === "land") { A.t += dt; G.alt = Math.max(0, 1 - A.t / 3); if (A.t > 3) { G.anim = null; setMode("walk"); toast("נחתנו 🚶", 1.4); } }
+    if (keys.boost || touchBoost) { G.balloonUp = Math.min(1, (G.balloonUp || 0) + dt * .5); if (Math.random() < dt * 4) sfx.burner(); } else G.balloonUp = Math.max(0, (G.balloonUp || 0) - dt * .15);
+    const target = floorAt(P.pos.x, P.pos.z) + (36 + 40 * (G.balloonUp || 0)) * G.alt;
+    P.pos.y += (target - P.pos.y) * Math.min(1, dt * .8);
+  }
+  // the edges of the world: a gentle wall
+  P.pos.x = clamp(P.pos.x, MAP.x0 + 20, MAP.x1 - 20); P.pos.z = clamp(P.pos.z, MAP.z0 + 20, MAP.z1 + 80);
+  // poses
+  const a = Math.abs(G.spd);
+  if (G.mode === "walk") { const prev = walker.userData.ph; walker.userData.ph += dt * a * 1.25; poseWalker(walker, walker.userData.ph, clamp(a / 3, 0, 1), false); walker.position.copy(P.pos); walker.rotation.set(0, P.yaw, 0); if (a > 1 && Math.floor(prev / Math.PI) !== Math.floor(walker.userData.ph / Math.PI)) sfx.step(); }
+  else if (G.mode === "bike") { walker.userData.ph += dt * a * .5; poseWalker(walker, walker.userData.ph, .8, true); bike.position.copy(P.pos); bike.rotation.set(0, P.yaw, -ix * Math.min(1, a / 10) * .2); walker.position.copy(P.pos).add(tmp.set(0, .25, 0)); walker.position.addScaledVector(P.fwd, -.2); walker.rotation.set(.2, P.yaw, bike.rotation.z); }
+  else if (G.mode === "boat") { rowboat.position.copy(P.pos); rowboat.rotation.set(Math.sin(T * 1.7) * .03, P.yaw, Math.sin(T * 1.3) * .04); walker.position.copy(P.pos).add(tmp.set(0, -.5, 0)); walker.rotation.set(0, P.yaw, 0); poseWalker(walker, 0, 0, true); const rp_ = T * 2.4 * clamp(a / 4, 0, 1); rowboat.userData.oars.forEach((o, i) => { o.rotation.y = Math.sin(rp_) * .5 * (i ? 1 : -1); o.rotation.z = Math.cos(rp_) * .15; }); if (a > 1 && Math.random() < dt * 3) puffs.spawn(P.pos.x - P.fwd.x * 2, .1, P.pos.z - P.fwd.z * 2, { vx: rand(-.5, .5), vy: .2, vz: rand(-.5, .5), life: 1.2, s0: .6, s1: 1.4, r: .92, gg: .95, b: 1, a: .6 }); }
+  else if (G.mode === "balloon") { balloon.position.copy(P.pos); balloon.rotation.set(Math.sin(T * .7) * .03, P.yaw * .2, Math.sin(T * .5) * .03); walker.position.copy(P.pos).add(tmp.set(0, .2, 0)); walker.rotation.set(0, P.yaw, 0); poseWalker(walker, 0, 0, false); }
+  // camera: behind and above; higher and further in the balloon
+  const port = innerWidth < innerHeight * .9;
+  const cd = (m === "balloon" ? 26 : m === "bike" ? 11 : 9) * (port ? 1.3 : 1), ch = m === "balloon" ? 14 : 4.4;
+  tmp3.copy(P.pos).addScaledVector(P.fwd, -cd); tmp3.y += ch;
+  camera.position.lerp(tmp3, 1 - Math.exp(-dt * 4.5));
+  const cf = floorAt(camera.position.x, camera.position.z) + 1.4; if (camera.position.y < cf) camera.position.y = cf;
+  camera.lookAt(tmp.copy(P.pos).addScaledVector(P.fwd, m === "balloon" ? 30 : 9).add(tmp2.set(0, m === "balloon" ? -6 : 2.4, 0)));
+  const fovT = (G.boosting && a > 8 ? 66 : 58) + (port ? 12 : 0); if (Math.abs(camera.fov - fovT) > .1) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
+  // stations
+  updateStations(dt);
+  // people talk
+  let near = null, nd = 7;
+  if (G.mode !== "balloon") for (const p of PEOPLE) { if (!p.mesh.visible) continue; const d = p.mesh.position.distanceTo(P.pos); if (d < nd) { nd = d; near = p; } }
+  if (near && near !== talkP) { talkP = near; sayBubble(near, npcLine(near)); sfx.talk(); }
+  if (talkP) { talkT -= dt; const v = tmp.copy(talkP.mesh.position); v.y += 4.2; v.project(camera); const b = $("bubble"); if (talkT > 0 && v.z < 1) { b.hidden = false; const hw = b.offsetWidth / 2 || 120, px = (v.x * .5 + .5) * innerWidth, cx = clamp(px, hw + 12, innerWidth - hw - 12); b.style.left = cx + "px"; b.style.top = clamp((-v.y * .5 + .5) * innerHeight - 12, b.offsetHeight + 60, innerHeight - 40) + "px"; b.style.setProperty("--tx", clamp(px - cx + hw, 14, hw * 2 - 14) + "px"); } else { b.hidden = true; if (talkT <= 0 && (!near || near !== talkP) && talkP.mesh.position.distanceTo(P.pos) > 9) talkP = null; } }
+  updateDrops(dt); updateMoments(dt); updateCompass(); updateAct();
+  music.setAmb(sstep(60, 10, Math.min(Math.abs(pondD(P.pos.x, P.pos.z)), riverInfo(P.pos.x, P.pos.z).d - 20, Math.max(0, coastZ(P.pos.x) - P.pos.z))), G.mode === "balloon" ? 1 : 0);
+}
+
+/* ---------- station markers: an easel with the painting's frame, a soft column of light ---------- */
+const MARK_GEO = easelGeo();
+const GLOW_TEX = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,245,215,1)'); gr.addColorStop(.35, 'rgba(255,220,150,.5)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+let lightCard = null;
+function buildMarkers() {
+  for (const s of STATIONS) {
+    const g = new THREE.Group(); const y = floorAt(s.x, s.z);
+    g.position.set(s.x, y, s.z); g.rotation.y = Math.atan2(s.view.look[0] - s.x, s.view.look[2] - s.z) + Math.PI;
+    const e = new THREE.Mesh(MARK_GEO, VC); e.scale.setScalar(1.3); g.add(e);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.3), new THREE.MeshBasicMaterial({ map: getPaintTex(s.key) })); pic.position.set(0, 2.42, .26); pic.rotation.x = -.12; g.add(pic);
+    pic.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.a=.85;"); };
+    const col = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: 0xffe2a0, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    col.scale.set(7, 7, 1); col.position.y = 4.2; g.add(col);
+    s.marker = g; s.col = col; s.pic = pic; s.pos = new V3(s.x, y, s.z); scene.add(g);
+    s.col.visible = !s.got;
+  }
+}
+function updateStations(dt) {
+  let near = null, nd = 1e9;
+  for (const s of STATIONS) { const d = Math.hypot(s.x - P.pos.x, s.z - P.pos.z); s.col.material.opacity = s.got ? 0 : (lightOK(s) ? .85 : .3) * (.7 + .3 * Math.sin(T * 2 + s.x)); s.col.scale.setScalar(Math.min(26, 7 + d * .05)); if (d < nd) { nd = d; near = s; } }
+  if (G.mode === "balloon" || !near) { lightCard = null; return; }
+  if (nd < 4.5 && !near.got && !CLOCK.lapse) {
+    if (lightOK(near)) { startMoment(near); return; }
+    if (lightCard !== near) { lightCard = near; toast(`🎨 ${PAINT[near.key][0]}\nהציור הזה מחכה לאור אחר: ${near.light.txt}`, 4); sfx.bell(); }
+  } else if (nd > 7) lightCard = null;
+}
+// the contextual action button (E): wait for the light, open a shop...
+let ACT = null;
+function updateAct() {
+  let a = null;
+  if (lightCard && !CLOCK.lapse) a = { label: "⏳ לחכות לאור הנכון", act: () => { const s = lightCard; toast("הזמן זורם…", 1.5); lapseTo(s.light, () => { if (Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 8) startMoment(s); }); } };
+  else if (SHOP.near && state === "play") a = { label: "🛍️ לשוק של רואן", act: openShop };
+  else if (G.mode === "walk" && Math.hypot(P.pos.x - STUDIO.x, P.pos.z - STUDIO.z) < 9) a = { label: "🚣 לעלות על הסירה", act: () => { setMode("boat"); P.pos.x = STUDIO.x; P.pos.z = STUDIO.z; } };
+  ACT = a; const b = $("actBtn"); if (a) { b.hidden = false; b.textContent = a.label + (isTouch ? "" : "  (E)"); } else b.hidden = true;
+}
+function doAct() { if (ACT && state === "play") ACT.act(); }
+$("actBtn").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); doAct(); });
+
+/* ---------- the moment: glide to his viewpoint; the land is repainted, stroke by stroke ---------- */
+const MOMENT = { s: null, t: 0, from: null, view: null };
+function fitFov(fov, key) {
+  const t = getPaintTex(key), pa = t.image && t.image.width ? t.image.width / t.image.height : 1.3, sa = innerWidth / innerHeight;
+  const vf = Math.max(pa, 1) / Math.max(sa, 1e-3); // fit the painting's width
+  return sa >= pa ? fov : Math.min(120, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * pa / sa) * 180 / Math.PI) + vf * 0;
+}
+function stationView(s) { const v = s.view; return { pos: new V3(v.cam[0], v.cam[1] + (v.camAbs ? 0 : floorAt(v.cam[0], v.cam[2])), v.cam[2]), look: new V3(v.look[0], v.look[1], v.look[2]), fov: fitFov(v.fov, s.key) }; }
+function startMoment(s) {
+  state = "moment"; MOMENT.s = s; MOMENT.t = 0; MOMENT.from = { pos: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov }; MOMENT.view = stationView(s);
+  s.marker.visible = false;
+  const t = getPaintTex(s.key); post.uniforms.tP.value = t; post.uniforms.pAsp.value = t.image && t.image.width ? t.image.width / t.image.height : 1.3;
+  $("bubble").hidden = true; $("actBtn").hidden = true; sfx.moment();
+  const p = PAINT[s.key]; $("cap").innerHTML = `<b>${p[0]}</b> · ${p[1]}<br><small>קלוד מונה · ${museumOf(s.key)}</small>`;
+}
+function updateMoment(dt) {
+  const M_ = MOMENT; M_.t += dt; const v = M_.view;
+  const u = smooth(clamp(M_.t / 2.4, 0, 1));
+  camera.position.lerpVectors(M_.from.pos, v.pos, u);
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(v.pos, v.look, new V3(0, 1, 0)));
+  camera.quaternion.copy(M_.from.q).slerp(q, u); camera.fov = lerp(M_.from.fov, v.fov, u); camera.updateProjectionMatrix();
+  walker.visible = M_.t < 1.2; bike.visible = bike.visible && M_.t < 1.2; rowboat.visible = rowboat.visible && M_.t < 1.2;
+  const holdEnd = 8.4;
+  post.uniforms.pMix.value = M_.t < holdEnd ? clamp((M_.t - 2.2) / 3.6, 0, 1) : clamp(1 - (M_.t - holdEnd) / 2.2, 0, 1);
+  $("cap").classList.toggle("on", M_.t > 4.4 && M_.t < holdEnd + .6);
+  if (M_.t > 5 && !M_.s.got) {
+    M_.s.got = true; if (!SAVE.have.includes(M_.s.key)) { SAVE.have.push(M_.s.key); writeSave(SAVE); }
+    M_.s.col.visible = false; renderHUD(); sfx.finale();
+    if (BOT) console.log(`[moment] ${M_.s.key} have=${SAVE.have.length}`);
+  }
+  if (M_.t > holdEnd + 2.3) {
+    state = "play"; M_.s.marker.visible = true; post.uniforms.pMix.value = 0; $("cap").classList.remove("on");
+    walker.visible = true; bike.visible = G.mode === "bike"; rowboat.visible = G.mode === "boat";
+    const n = STATIONS.filter(s => s.got).length;
+    toast(n === STATIONS.length ? "כל הציורים באלבום! 🎉\nהעולם של מונה שלכם" : `🖼️ נוסף לאלבום · ${n}/${STATIONS.length}` + (n === 1 ? "\nהאלבום פתוח בכפתור 🖼️ למעלה" : ""), n === 1 ? 4 : 2.4);
+    GUIDE.note("painting");
+  }
+}
+
+/* ---------- colour drops: brushstrokes of Monet's palette, the currency of this world ---------- */
+const DROP_COLS = [0x3561a4, 0x2f8f7a, 0xd9506a, 0xe9c54c, 0x9a86c2, 0xef8a3c, 0x6fa8d6, 0xf4efe2];
+const DROPS = { list: [], mesh: null, n: 0 };
+function dropGeo() { // a single fat brushstroke: a tapered, slightly bent ribbon of paint
+  const shape = new THREE.Shape(); shape.moveTo(-1.1, 0); shape.bezierCurveTo(-.7, .42, .5, .5, 1.1, .12); shape.bezierCurveTo(.6, -.3, -.6, -.34, -1.1, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: .18, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2, curveSegments: 8 }); geo.translate(0, 0, -.09); geo.computeVertexNormals(); return geo;
+}
+function buildDrops() {
+  const L = [], add = (x, z, y) => { if (landH(x, z) < -.2 && y === undefined) return; L.push({ x, y: (y === undefined ? floorAt(x, z) : y) + 1.3, z, id: L.length, got: false }); };
+  for (const R of ROADS) for (let i = 0; i < R.length - 1; i++) { const [ax, az] = R[i], [bx, bz] = R[i + 1]; const len = Math.hypot(bx - ax, bz - az); const nx = -(bz - az) / len, nz = (bx - ax) / len; for (let d = 14; d < len; d += 32) { const u = d / len, sd = Math.sin(d * .07 + i) * 2.2; add(lerp(ax, bx, u) + nx * sd, lerp(az, bz, u) + nz * sd); } }
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; add(8 + Math.cos(a) * 50, 4 + Math.sin(a) * 34); }
+  for (let k = 0; k < 6; k++) { const [x, z] = riverPoint(.1 + k * .13, 0, 0); add(x, z, .2); }         // on the river (row to them)
+  for (let k = 0; k < 4; k++) add(-30, (k / 3 - .5) * 20, BRIDGE_Y + .4 + 1.5 * (1 - 4 * ((k / 3 - .5) * .77) ** 2) - 1.5);
+  for (const [x, z] of STACKS) add(x, z, landH(x, z) + 8.4);                                           // on top of the stacks (balloon)
+  add(CATHEDRAL.mesh.position.x, CATHEDRAL.mesh.position.z - 18, CATHEDRAL.mesh.position.y + 76);           // the spire
+  add(COAST.archX + 28 * Math.cos(.25), COAST.archZ - 28 * Math.sin(.25) + 18, 40);                      // the needle
+  for (let k = 0; k < 8; k++) add(rand(-130, 280), coastZ(0) - rand(8, 30));
+  for (let k = 0; k < 5; k++) add(rand(-500, -200), coastZ(-300) - rand(20, 60));
+  DROPS.list = L;
+  const mesh = new THREE.InstancedMesh(dropGeo(), paintMat(`varying vec3 vC; void main(){ vec3 n=normalize(vN); vec3 c=vC; c=c*(.75+.35*max(dot(n,sunDir),0.))+vec3(.08); gl_FragColor=vec4(hazeIt(c),.85); }`), L.length);
+  L.forEach((c, i) => mesh.setColorAt(i, new THREE.Color(DROP_COLS[i % DROP_COLS.length])));
+  mesh.frustumCulled = false; scene.add(mesh); DROPS.mesh = mesh;
+  const got = new Set(SAVE.drops); L.forEach(c => { c.got = got.has(c.id); }); DROPS.n = got.size;
+}
+const _dm = new THREE.Matrix4(), _dq = new THREE.Quaternion(), _dv = new V3(), _ds = new V3(), _de = new THREE.Euler();
+function updateDrops(dt) {
+  const m = DROPS.mesh, R = G.mode === "balloon" ? 6 : 2.6;
+  for (const c of DROPS.list) {
+    if (c.got) { if (c.pop > 0) { c.pop -= dt; const k = Math.max(0, c.pop / .5); _ds.setScalar(c.pop <= 0 ? 0 : 1 + (1 - k) * 1.2); _dv.set(c.x, c.y + (1 - k) * 3, c.z); _de.set(0, T * 12, 0); m.setMatrixAt(c.id, _dm.compose(_dv, _dq.setFromEuler(_de), _ds)); } else if (!c.hidden) { c.hidden = true; m.setMatrixAt(c.id, _dm.makeScale(0, 0, 0)); } continue; }
+    _dv.set(c.x, c.y + Math.sin(T * 2 + c.id) * .25, c.z); _de.set(.3, T * 1.4 + c.id, Math.sin(T + c.id) * .3); _ds.setScalar(1);
+    m.setMatrixAt(c.id, _dm.compose(_dv, _dq.setFromEuler(_de), _ds));
+    if (state === "play") { const dx = c.x - P.pos.x, dy = c.y - (P.pos.y + 1.5), dz = c.z - P.pos.z; if (dx * dx + dy * dy + dz * dz < R * R) pickDrop(c); }
+  }
+  m.instanceMatrix.needsUpdate = true;
+}
+function pickDrop(c) {
+  c.got = true; c.pop = .5; DROPS.n++; SAVE.drops.push(c.id); writeSave(SAVE);
+  const col = new THREE.Color(DROP_COLS[c.id % DROP_COLS.length]);
+  for (let k = 0; k < 18; k++) { const a = rand(0, 6.28), v = rand(2, 6); sparks.spawn(c.x, c.y, c.z, { vx: Math.cos(a) * v, vy: rand(0, 5), vz: Math.sin(a) * v, life: rand(.4, .8), s0: rand(.5, 1), s1: 0, r: col.r, gg: col.g, b: col.b }); }
+  sfx.drop(DROPS.n); renderHUD(); const el = $("sDrops"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  if (DROPS.n === 1) toast("טיפת צבע ראשונה 🎨\nבשוק של רואן אפשר לקנות בהן כובע, שמשייה וכן ציור", 4);
+  GUIDE.note("drop");
+}
+const purse = () => DROPS.n - (SAVE.spent || 0);
+const has = id => (SAVE.items || []).includes(id);
+
+/* ---------- moments of light: rare glows that appear only at their hour ---------- */
+const MOMENTS = [
+  { x: -20, z: coastZ(-20) + 30, h: [5, 7.5], s: S_ANY, name: "זריחה מעל הים", y: 2 },
+  { x: -205, z: -66, h: [17, 20], s: [1, 2], name: "השמש השוקעת מאחורי הערמות", y: 9 },
+  { x: 160, z: -230, h: [5, 8], s: S_ANY, name: "ערפל ורוד על הנהר", y: 3 },
+  { x: 8, z: 4, h: [11.5, 13.5], s: [1], name: "צהריים על החבצלות", y: 1.4 },
+  { x: TOWN.x, z: TOWN.z - 20, h: [17, 20], s: S_ANY, name: "השקיעה על חזית הקתדרלה", y: 22 },
+  { x: 40, z: -420, h: [6, 9], s: S_ANY, name: "קיטור בשמש של הבוקר", y: 8 },
+  { x: -210, z: 180, h: [9, 12], s: [0, 1], name: "רוח בין הפרגים", y: 2.5 },
+  { x: -260, z: coastZ(-260) + 10, h: [18, 21], s: S_ANY, name: "אור אחרון בקשת של אטרטה", y: 20 },
+  { x: -30, z: -6, h: [6, 8], s: [0], name: "הוויסטריה בבוקר", y: 7 },
+  { x: 312, z: -170, h: [18, 21], s: S_ANY, name: "וטיי בדמדומים", y: 16 },
+  { x: -440, z: coastZ(-440) + 30, h: [12, 16], s: [2, 3], name: "סערה בבל־איל", y: 6 },
+  { x: 0, z: -110, h: [7, 10], s: [3], name: "בוקר של שלג בגן", y: 3 }
+];
+let MOM_PTS = null;
+function buildMoments() {
+  const n = MOMENTS.length, pos = new Float32Array(n * 3), sz = new Float32Array(n);
+  MOMENTS.forEach((m, i) => { m.y += floorAt(m.x, m.z); pos[i * 3] = m.x; pos[i * 3 + 1] = m.y; pos[i * 3 + 2] = m.z; m.got = (SAVE.light || []).includes(i); });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("size", new THREE.BufferAttribute(sz, 1));
+  const mm = new THREE.ShaderMaterial({ uniforms: { scale: { value: 300 }, time: TIME }, vertexShader: `attribute float size; uniform float scale,time; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vA=size; gl_PointSize=size*(9.+sin(time*2.+position.x)*1.5)*scale/-mv.z; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float d=length(q); float a=smoothstep(.5,.0,d); float r=step(.42,abs(sin(atan(q.y,q.x)*6.)))*smoothstep(.5,.2,d)*.5; gl_FragColor=vec4(vec3(1.,.86,.55),(a*.9+r)*vA); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  PARTICLE_MATS.push(mm); MOM_PTS = new THREE.Points(g, mm); MOM_PTS.frustumCulled = false; MOM_PTS.renderOrder = 6; scene.add(MOM_PTS);
+}
+function momentOpen(m) { return m.s.includes(CLOCK.season) && CLOCK.hour >= m.h[0] && CLOCK.hour <= m.h[1]; }
+function updateMoments(dt) {
+  const sz = MOM_PTS.geometry.attributes.size;
+  MOMENTS.forEach((m, i) => {
+    const on = !m.got && momentOpen(m); sz.array[i] += ((on ? 1 : 0) - sz.array[i]) * Math.min(1, dt * 2);
+    if (on && state === "play" && Math.hypot(m.x - P.pos.x, m.y - (P.pos.y + 1.5), m.z - P.pos.z) < (G.mode === "balloon" ? 9 : 5)) {
+      m.got = true; SAVE.light = SAVE.light || []; SAVE.light.push(i); writeSave(SAVE); renderHUD(); sfx.moment();
+      for (let k = 0; k < 40; k++) { const a = rand(0, 6.28), v = rand(2, 8); sparks.spawn(m.x, m.y, m.z, { vx: Math.cos(a) * v, vy: rand(-2, 6), vz: Math.sin(a) * v, life: rand(.6, 1.2), s0: 1.2, s1: 0, r: 1, gg: .85, b: .55 }); }
+      toast(`✨ רגע של אור: ${m.name}\n${SAVE.light.length}/${MOMENTS.length}`, 3.2);
+    }
+  });
+  sz.needsUpdate = true;
+}
+
+/* ---------- the market: buy with colour drops ---------- */
+const SHOP = { near: false, x: TOWN.x, z: TOWN.z + 22 };
+const ITEMS = [{ id: "hat", name: "כובע קש", icon: "👒", cost: 6, txt: "כמו של מונה בשדה" }, { id: "parasol", name: "שמשייה ירוקה", icon: "⛱️", cost: 10, txt: "כמו של קמיל על הגבעה" }, { id: "easel", name: "כן ציור", icon: "🖼️", cost: 16, txt: "מאפשר לצייר את מה שרואים: K או 📷" }];
+function openShop() {
+  state = "shop"; const c = $("albumScr"); $("albumSub").textContent = `השוק של רואן · יש לכם ${purse()} טיפות צבע 🎨`; c.querySelector("h1").textContent = "השוק";
+  const a = $("album"); a.innerHTML = "";
+  for (const it of ITEMS) { const f = document.createElement("figure"); const own = has(it.id); f.innerHTML = `<div style="font-size:54px;text-align:center">${it.icon}</div><figcaption><b>${it.name}</b><small>${it.txt}</small><br>${own ? "✔ שלכם" : `<button class="btn" style="padding:4px 14px;font-size:15px;margin-top:4px" ${purse() < it.cost ? "disabled style='opacity:.5'" : ""}>לקנות · 🎨 ${it.cost}</button>`}</figcaption>`; const b = f.querySelector("button"); if (b) b.onclick = () => buy(it); a.appendChild(f); }
+  c.hidden = false; $("albumBack").textContent = "חזרה לשוק";
+}
+function buy(it) { if (purse() < it.cost || has(it.id)) return; SAVE.spent = (SAVE.spent || 0) + it.cost; SAVE.items.push(it.id); writeSave(SAVE); applyItems(); sfx.finale(); renderHUD(); openShop(); toast(`${it.icon} ${it.name}!`, 2); }
+function applyItems() { walker.userData.hat.forEach(h => h.visible = true); walker.userData.para.visible = has("parasol"); walker.userData.easel.visible = has("easel"); }
+/* ---------- the easel: paint a snapshot of the view (the painterly canvas itself) ---------- */
+function snapshot() {
+  if (!has("easel")) { if (state === "play") toast("צריך כן ציור (בשוק של רואן) כדי לצייר", 2); return; }
+  if (state !== "play") return;
+  renderPainted(); const url = canvas.toDataURL("image/jpeg", .9); sfx.shutter();
+  $("flash").style.opacity = .8; setTimeout(() => $("flash").style.opacity = 0, 120);
+  try { const c = document.createElement("canvas"), im = new Image(); im.onload = () => { c.width = 360; c.height = Math.round(360 * im.height / im.width); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); SAVE.mine = (SAVE.mine || []).slice(-5); SAVE.mine.push(c.toDataURL("image/jpeg", .75)); writeSave(SAVE); }; im.src = url; } catch (e) {}
+  const a = document.createElement("a"); a.href = url; a.download = "my-monet.jpg"; a.click();
+  toast("🖼️ ציור חדש! נשמר באלבום ובהורדות", 2.4);
+}
+
+/* ---------- HUD ---------- */
+function renderHUD() {
+  const n = STATIONS.filter(s => s.got).length;
+  $("sPaint").textContent = `🖼️ ${n}/${STATIONS.length} ציורים`;
+  $("sDrops").innerHTML = `<i class="drop"></i>${purse()}`;
+  $("sLight").textContent = `✨ ${(SAVE.light || []).length}/${MOMENTS.length}`;
+}
+let toastT = 0;
+function toast(msg, d) { const t = $("toast"); t.textContent = msg; t.style.opacity = 1; toastT = d || 2; if (BOT) console.log(`[toast] ${msg.replace(/\n/g, " / ")}`); }
+function renderClock() {
+  const h = CLOCK.hour, a = (h - 12) / 12 * Math.PI * 2;
+  const day = h > 6.5 && h < 19.5, sx = Math.sin(a) * 9, sy = -Math.cos(a) * 9;
+  $("clockSvg").innerHTML = `<circle r="14" fill="${["#f2d6e0", "#cfe3f2", "#f2dcc0", "#e6e8f2"][CLOCK.season]}"/><path d="M-14,4 A14,14 0 0 0 14,4 Z" fill="${["#9fcf8f", "#8fbf6a", "#d9a45a", "#f4f4fa"][CLOCK.season]}"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.6" fill="${day ? "#f2c14e" : "#f4efe2"}" stroke="#c9637f" stroke-width=".8"/>`;
+  $("clockTxt").textContent = `${fmtHour(h)} · ${SEASON_NAME[CLOCK.season]}`;
+}
+function nearestStation(p, any) { let best = null, bd = 1e9; for (const s of STATIONS) if (!s.got || any) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; best = s; } } return best; }
+let target = null;
+function updateCompass() {
+  const s = (target && !target.got) ? target : nearestStation(P.pos); if (!s) { $("compass").hidden = true; $("cdist").textContent = ""; return; }
+  $("compass").hidden = false;
+  const ang = wrapA(Math.atan2(s.x - P.pos.x, s.z - P.pos.z) - P.yaw);
+  $("compass").style.transform = `rotate(${-ang}rad)`;
+  $("cdist").textContent = `${s.place} · ${Math.round(Math.hypot(s.x - P.pos.x, s.z - P.pos.z))} מ'` + (lightOK(s) ? "" : " · ⏳");
+}
+function togglePause() { if (state === "play") { state = "pause"; $("pauseScr").hidden = false; music.duck(true); } else if (state === "pause") { state = "play"; $("pauseScr").hidden = true; music.duck(false); } }
+function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; $("muteBtn").textContent = muted ? "✕" : "♪"; }
+$("pauseBtn").onclick = togglePause; $("resumeBtn").onclick = togglePause; $("muteBtn").onclick = toggleMute; $("mapBtn").onclick = toggleMap;
+$("albumHudBtn").onclick = () => { if (state === "play") { state = "album"; showAlbum(); } };
+$("pauseAlbum").onclick = () => { $("pauseScr").hidden = true; state = "album"; showAlbum(); };
+$("clock").onclick = () => openTime();
+/* time and season panel */
+function openTime() {
+  if (state !== "play") return; state = "time"; $("timeScr").hidden = false;
+  $("tsRange").value = CLOCK.hour; $("tsHour").textContent = "השעה: " + fmtHour(CLOCK.hour); $("tsFast").checked = CLOCK.fast;
+  [...$("tsSeasons").children].forEach(b => b.classList.toggle("on", +b.dataset.s === CLOCK.season));
+  GUIDE.note("time");
+}
+function closeTime() { $("timeScr").hidden = true; state = "play"; writeSave(SAVE); }
+$("tsRange").oninput = e => { CLOCK.hour = +e.target.value; $("tsHour").textContent = "השעה: " + fmtHour(CLOCK.hour); renderClock(); };
+[...$("tsSeasons").children].forEach(b => b.onclick = () => { setSeason(+b.dataset.s); [...$("tsSeasons").children].forEach(q => q.classList.toggle("on", q === b)); });
+$("tsFast").onchange = e => { CLOCK.fast = e.target.checked; };
+$("tsClose").onclick = closeTime;
+
+/* ---------- the map: painted like a watercolour sketch ---------- */
+let mapImg = null;
+const toMap = (x, z, W, H) => [(x - MAP.x0) / (MAP.x1 - MAP.x0) * W, (z - MAP.z0) / (MAP.z1 - MAP.z0) * H];
+function drawMapBase() {
+  const N = 320, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); const id = g.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = MAP.x0 + (i / N) * (MAP.x1 - MAP.x0), z = MAP.z0 + (j / N) * (MAP.z1 - MAP.z0), h = landH(x, z), o = (j * N + i) * 4, n = Math.random() * 14;
+    let r, gg, b; if (h < 0) { r = 130 + n; gg = 175 + n; b = 205; } else if (h > 12) { r = 225 + n; gg = 220 + n; b = 200; } else { r = 175 - h * 2 + n; gg = 200 - h + n; b = 140 + n; }
+    if (x > -340 && x < -100 && z > -150 && z < 35 && h > 0) { r = 230; gg = 205; b = 140; }
+    if (x > -330 && x < -95 && z > 95 && z < 255 && h > 0 && Math.random() < .3) { r = 220; gg = 90; b = 80; }
+    if (roadDist(x, z) < 3.5 && h > 0) { r = 238; gg = 226; b = 200; }
+    id.data[o] = r; id.data[o + 1] = gg; id.data[o + 2] = b; id.data[o + 3] = 255;
+  }
+  g.putImageData(id, 0, 0); mapImg = c;
+}
+function toggleMap() {
+  if (state === "map") { state = "play"; $("mapScr").hidden = true; return; }
+  if (state !== "play") return;
+  state = "map"; $("mapScr").hidden = false; renderMap(); GUIDE.note("map");
+}
+const MAP_THUMB = {};
+const MAP_LABELS = [["ז'יברני", 0, -60], ["הנהר", 200, -320], ["שדה הערמות", -220, -120], ["הפרגים", -215, 205], ["רואן", -230, -380], ["סן־לזאר", 40, -490], ["אטרטה", -80, coastZ(-80) + 40], ["וטיי", 330, -230], ["ארז'נטיי", 255, 250], ["בל־איל", -470, coastZ(-470) + 60]];
+function renderMap() {
+  if (!mapImg) drawMapBase();
+  const cv = $("mapCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.imageSmoothingEnabled = true; g.filter = "blur(1.2px)"; g.drawImage(mapImg, 0, 0, W, H); g.filter = "none";
+  g.font = "bold 15px Assistant, Arial"; g.textAlign = "center"; g.fillStyle = "rgba(45,58,92,.75)";
+  for (const [t, x, z] of MAP_LABELS) { const [mx, my] = toMap(x, z, W, H); g.fillText(t, mx, my); }
+  for (const s of STATIONS) { const [x, y] = toMap(s.x, s.z, W, H);
+    const im = MAP_THUMB[s.key] || (MAP_THUMB[s.key] = Object.assign(new Image(), { src: imgURL(s.key), onload: () => { if (state === "map") renderMap(); } }));
+    g.save(); g.globalAlpha = s.got ? 1 : .55; g.fillStyle = "#fffaf0"; g.fillRect(x - 12, y - 9, 24, 18); if (im.complete && im.naturalWidth) { if (!s.got) g.filter = "grayscale(1) blur(1px)"; g.drawImage(im, x - 11, y - 8, 22, 16); } g.restore();
+    g.strokeStyle = s === target ? "#c9637f" : lightOK(s) ? "#3561a4" : "#9a9380"; g.lineWidth = s === target ? 3 : 1.2; g.strokeRect(x - 12, y - 9, 24, 18); }
+  for (let i = 0; i < MOMENTS.length; i++) { const m = MOMENTS[i]; if (m.got) { const [x, y] = toMap(m.x, m.z, W, H); g.fillStyle = "#e9c54c"; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); } }
+  const [px, py] = toMap(P.pos.x, P.pos.z, W, H);
+  g.save(); g.translate(px, py); g.rotate(-P.yaw + Math.PI); g.fillStyle = "#c9637f"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.stroke(); g.fill(); g.restore();
+}
+$("mapCv").addEventListener("click", e => {
+  const r = e.target.getBoundingClientRect(); const mx = (e.clientX - r.left) / r.width * e.target.width, my = (e.clientY - r.top) / r.height * e.target.height;
+  let best = null, bd = 22; for (const s of STATIONS) { const [x, y] = toMap(s.x, s.z, e.target.width, e.target.height); const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = s; } }
+  if (best) { target = best; $("mapInfo").textContent = (best.got ? "✔ " : "🎯 ") + PAINT[best.key][0] + " · " + best.place + (best.light ? " · " + best.light.txt : ""); renderMap(); }
+});
+$("mapClose").onclick = toggleMap;
+
+/* ---------- menu, album, credits ---------- */
+function showAlbum() {
+  $("albumScr").querySelector("h1").textContent = "האלבום"; $("albumBack").textContent = "חזרה";
+  $("albumSub").textContent = `${STATIONS.filter(s => s.got).length} מתוך ${STATIONS.length} ציורים. כל ציור נכנס לכאן כשמגיעים למקום שבו צויר, באור הנכון.`;
+  const a = $("album"); a.innerHTML = "";
+  for (const s of STATIONS) { const p = PAINT[s.key], f = document.createElement("figure"); if (!s.got) f.className = "no";
+    f.innerHTML = `<img src="${imgURL(s.key)}" alt="" loading="lazy"><figcaption>${s.got ? `<b>${p[0]}</b><small>${p[1]} · ${museumOf(s.key)}</small>` : `${s.place}<small>${s.light ? s.light.txt : "בכל שעה"}</small>`}</figcaption>`;
+    if (s.got) f.querySelector("img").onclick = () => openViewer(s.key); a.appendChild(f); }
+  for (const u of (SAVE.mine || [])) { const f = document.createElement("figure"); f.innerHTML = `<img src="${u}" alt=""><figcaption><b>הציור שלכם</b><small>מהכן שבשוק</small></figcaption>`; a.appendChild(f); }
+  $("startScr").hidden = true; $("albumScr").hidden = false;
+}
+let viewerBack = null;
+function openViewer(key) { viewerBack = state; state = "viewer"; const p = PAINT[key]; $("viewImg").src = imgURL(key); $("viewTxt").innerHTML = `<b>${p[0]}</b> · ${p[1]} · קלוד מונה<br><small>${museumOf(key)}</small>`; $("viewer").hidden = false; }
+function closeViewer() { $("viewer").hidden = true; state = viewerBack || "menu"; }
+$("viewer").onclick = closeViewer;
+$("albumBtn").onclick = () => { state = "album"; showAlbum(); };
+$("albumBack").onclick = () => { $("albumScr").hidden = true; if (state === "shop" || (state === "album" && $("hud").hidden === false)) { state = "play"; } else { state = "menu"; $("startScr").hidden = false; } };
+$("creditsBtn").onclick = () => {
+  const L = $("creditList"); L.innerHTML = "";
+  for (const k in PAINT) { const p = PAINT[k]; const li = document.createElement("li"); li.innerHTML = `<b>${p[0]}</b> (${p[1]}). ${museumOf(k)}: <a href="${p[2]}" target="_blank" rel="noopener">דף היצירה</a>`; L.appendChild(li); }
+  $("startScr").hidden = true; $("creditsScr").hidden = false;
+};
+$("creditsBack").onclick = () => { $("creditsScr").hidden = true; $("startScr").hidden = false; };
+function buildMenu() {
+  $("albumCount").textContent = `(${STATIONS.filter(s => s.got).length}/${STATIONS.length})`;
+  $("helpTxt").innerHTML = isTouch ? "גוררים אצבע כדי ללכת · ≫ מהר יותר · 🚲 אופניים · 🎈 כדור פורח (או שלוש נגיעות מהירות) · נכנסים למים כדי לחתור · השעון למעלה משנה את האור" :
+    "חיצים / WASD ללכת · Shift מהר · <b>B</b> אופניים · <b>רווח ×3</b> או F כדור פורח · נכנסים למים כדי לחתור · <b>T</b> השעה והעונה · E פעולה · M מפה · K ציור משלכם · P הפסקה";
+}
+$("startBtn").onclick = () => enterWorld();
+const START = { x: 6, z: -34, yaw: -.25 };
+function enterWorld() {
+  audioInit();
+  $("startScr").hidden = true; $("hud").hidden = false; $("touch").hidden = !isTouch;
+  P.pos.set(START.x, 0, START.z); P.yaw = START.yaw; P.fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
+  setMode("walk"); applyItems(); walker.position.copy(P.pos); walker.rotation.set(0, P.yaw, 0);
+  // open on the painting of the bridge, then let the world paint itself in around it
+  const s0 = STATIONS[0], v = stationView(s0); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix();
+  post.uniforms.tP.value = getPaintTex(s0.key); post.uniforms.pAsp.value = getPaintTex(s0.key).userData.asp || 1.12; post.uniforms.pMix.value = 1;
+  state = "intro"; introT = 0; renderHUD(); renderClock();
+}
+let introT = 0;
+function skipIntro() { if (state === "intro" && introT > .3 && introT < 7) introT = 7; }
+addEventListener("keydown", skipIntro, true); addEventListener("pointerdown", skipIntro, true);
+function updateIntro(dt) {
+  introT += dt; post.uniforms.pMix.value = clamp(1 - (introT - 1) / 3.6, 0, 1);
+  const v = stationView(STATIONS[0]);
+  if (introT > 5) {
+    const u = smooth(clamp((introT - 5) / 2.6, 0, 1));
+    tmp3.copy(P.pos).addScaledVector(P.fwd, -9); tmp3.y += 4.4;
+    camera.position.lerpVectors(v.pos, tmp3, u);
+    camera.lookAt(tmp.copy(v.look).lerp(tmp2.copy(P.pos).addScaledVector(P.fwd, 9).add(tmp3.set(0, 2.4, 0)), u)); camera.fov = lerp(v.fov, 58, u); camera.updateProjectionMatrix();
+  } else { camera.position.copy(v.pos); camera.lookAt(v.look); }
+  walker.position.copy(P.pos); walker.rotation.set(0, P.yaw, 0);
+  if (introT > 7.7) { state = "play"; GUIDE.start(); }
+}
+
+/* ---------- the first minutes: one small step at a time ---------- */
+const GUIDE = (() => {
+  const steps = [
+    { id: "move", txt: isTouch ? "גוררים אצבע על המסך כדי ללכת" : "ללכת עם החיצים או WASD" },
+    { id: "painting", txt: "המצפן הוורוד מצביע על כן ציור עם קרן אור. שם מונה עמד: הולכים אליו" },
+    { id: "time", txt: isTouch ? "נוגעים בשעון למעלה כדי לשנות את השעה והעונה" : "השעון למעלה (או T) משנה את השעה והעונה. יש ציורים שמחכים לאור מסוים" },
+    { id: "drop", txt: "טיפות צבע מרחפות לאורך השבילים. אוספים אותן וקונים בשוק של רואן" },
+    { id: "bike", txt: isTouch ? "🚲 לרכוב על אופניים, מהר יותר" : "B: לרכוב על אופניים, מהר יותר" },
+    { id: "balloon", txt: isTouch ? "🎈 או שלוש נגיעות מהירות: כדור פורח, לראות הכול מלמעלה" : "רווח שלוש פעמים: כדור פורח, לראות הכול מלמעלה" }
+  ];
+  const done = new Set(SAVE.guide || []); let on = false, cur = null, wait = 0;
+  function show() { cur = steps.find(s => !done.has(s.id)); const el = $("guide"); if (!cur || !on) { el.hidden = true; return; } el.hidden = false; el.innerHTML = `${cur.txt}<small>צעד ${steps.indexOf(cur) + 1} מתוך ${steps.length}</small>`; }
+  return { start() { on = true; show(); }, note(id) { if (done.has(id)) return; done.add(id); SAVE.guide = [...done]; writeSave(SAVE); if (cur && cur.id === id) { $("guide").hidden = true; wait = 1.6; } },
+    tick(dt) { if (!on) return; if (wait > 0) { wait -= dt; if (wait <= 0) show(); } else if (cur && done.has(cur.id)) show(); } };
+})();
+
+/* ---------- living world ---------- */
+function updateWorld(dt, t) {
+  updatePeople(dt, t);
+  // sailboats tack up and down the broad river
+  for (const b of SAILBOATS) { b.u += b.v * dt; if (b.u > .82 || b.u < .48) b.v *= -1; const [x, z, a] = riverPoint(b.u, b.side, 0); b.m.position.set(x, Math.sin(t * 1.3 + b.ph) * .1, z); b.m.rotation.set(0, a + (b.v < 0 ? Math.PI : 0), Math.sin(t * .8 + b.ph) * .06 + .08); }
+  for (const b of SEABOATS) { b.m.position.set(b.x + Math.sin(t * .05 + b.ph) * 30, Math.sin(t * 1.1 + b.ph) * .3, b.z); b.m.rotation.z = Math.sin(t * 1.3 + b.ph) * .08; }
+  // the train: waits under the glass, steams out to the coast and back
+  if (TRAIN.wait > 0) { TRAIN.wait -= dt; if (TRAIN.wait <= 0) { TRAIN.dir *= -1; if (Math.hypot(P.pos.x - GARE.x, P.pos.z - GARE.z) < 160) sfx.whistle(); } }
+  else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 6) { TRAIN.u = clamp(TRAIN.u, 6, TRAIN.len - 4); TRAIN.wait = 14; } }
+  TRAIN.cars.forEach((c, i) => { const [x, z, a] = trainAt(TRAIN.u - i * 8); c.position.set(x, landH(x, z) + .25, z); c.rotation.y = a; });
+  { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 2.5 : 9; if (Math.random() < dt * steam && camera.position.distanceTo(TRAIN.cars[0].position) < 400) puffs.spawn(x + Math.sin(a) * 2.4, landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-.6, .6), vy: rand(2, 3.4), vz: rand(-.6, .6), life: rand(2.5, 4), s0: 2, s1: 7, r: .94, gg: .93, b: .97, a: .85 }); }
+  // the market: are we close?
+  SHOP.near = state === "play" && G.mode === "walk" && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
+}
+
+/* ---------- loop ---------- */
+let _hudMoment = false;
+function step(dt) {
+  T += dt; TIME.value = T; post.uniforms.time.value = T;
+  advanceClock(dt); updateLight(dt);
+  if (state === "play") updatePlay(dt);
+  else if (state === "moment") updateMoment(dt);
+  else if (state === "intro") updateIntro(dt);
+  else if (state === "menu") { const v = stationView(STATIONS[0]); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); post.uniforms.tP.value = getPaintTex(STATIONS[0].key); post.uniforms.pAsp.value = getPaintTex(STATIONS[0].key).userData.asp || 1.12; post.uniforms.pMix.value = .9; const sa = innerWidth / innerHeight, pa = post.uniforms.pAsp.value; post.uniforms.pFit.value = Math.max(sa / pa, pa / sa) * 1.02; }
+  else post.uniforms.pFit.value = .9;
+  { const mo = state === "moment" || state === "intro"; if (mo !== _hudMoment) { _hudMoment = mo; $("hud").style.opacity = mo ? "0" : ""; $("touch").style.visibility = mo ? "hidden" : ""; $("guide").style.visibility = mo ? "hidden" : ""; } }
+  LIGHT.nearCut.value = state === "play" ? (G.mode === "balloon" ? 10 : 4.5) : 0;
+  updateWorld(dt, T);
+  if (Math.floor(T * 2) !== Math.floor((T - dt) * 2)) renderClock();
+  post.uniforms.flash.value = Math.max(0, post.uniforms.flash.value - dt * 2);
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").style.opacity = 0; }
+  puffs.update(dt); sparks.update(dt); GUIDE.tick(dt);
+}
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (BOT && state !== "menu") { cullChunks(); renderPainted(); return; }
+  if (state !== "pause" && state !== "map" && state !== "time" && state !== "album" && state !== "shop" && state !== "viewer") step(dt);
+  else if (state === "time") { advanceClock(0); updateLight(dt); }
+  cullChunks(); renderPainted();
+}
+addEventListener("resize", resize);
+resize();
+defineStations();
+buildWorld(); buildMarkers(); buildDrops(); buildMoments(); populate(); Math.random = NATIVE_RANDOM;
+buildMenu(); renderHUD(); renderClock(); updateLight(10);
+requestAnimationFrame(frame);
+// write the img/meta.json equivalent for the curious: window.MONET_META
+window.MONET_META = PAINT;
+/* ---------- test hooks (URL hash) ----------
+   #view<i> / #st<i>   station i's camera (st: half-dissolved into the painting)
+   #walk #bike #boat #balloon   enter the world in that mode and move a little
+   h=<hour> s=<season>  set the clock · cam=x,y,z,lx,ly,lz[,fov] · stats · at=x,z[,yaw] */
+{
+  const mh = HASH.match(/h=([\d.]+)/), ms = HASH.match(/s=(\d)/);
+  if (mh) CLOCK.hour = +mh[1]; if (ms) { CLOCK.season = +ms[1]; CLOCK.sw.set(0, 0, 0, 0); CLOCK.sw.setComponent(CLOCK.season, 1); }
+  if (mh || ms) updateLight(10);
+}
+const mS = HASH.match(/^#(view|st)(\d+)/);
+if (mS) setTimeout(() => {
+  const s = STATIONS[+mS[2]]; enterWorld(); state = "viewtest"; post.uniforms.pMix.value = 0; $("hud").hidden = true;
+  P.pos.copy(s.pos); s.marker.visible = false; walker.visible = false;
+  const v = stationView(s); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix();
+  console.log(`[view] ${mS[2]} ${s.key} ${s.place} ok=${lightOK(s)}`);
+  if (mS[1] === "st") { const tx = getPaintTex(s.key); post.uniforms.tP.value = tx; setTimeout(() => { post.uniforms.pAsp.value = tx.image && tx.image.width ? tx.image.width / tx.image.height : 1.3; }, 900); post.uniforms.pMix.value = .5; }
+}, 400);
+const mC = HASH.match(/cam=([-\d.,]+)/);
+if (mC) { const v = mC[1].split(",").map(Number); setTimeout(() => { enterWorld(); state = "viewtest"; post.uniforms.pMix.value = 0; $("hud").hidden = true; camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); camera.fov = v[6] || 60; camera.updateProjectionMatrix(); }, 400); }
+const mP = HASH.match(/^#(walk|bike|boat|balloon|play)/);
+if (mP) setTimeout(() => {
+  enterWorld(); introT = 7.6; step(.05); state = "play"; const m = mP[1];
+  const mA = HASH.match(/at=(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?/); if (mA) { P.pos.set(+mA[1], 0, +mA[2]); if (mA[3]) P.yaw = +mA[3]; P.fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); }
+  if (m === "bike") setMode("bike"); else if (m === "boat") { setMode("boat"); } else if (m === "balloon") { setMode("balloon"); G.alt = 1; P.pos.y = floorAt(P.pos.x, P.pos.z) + 36; } else setMode("walk");
+  keys.up = !/still/.test(HASH);
+  for (let i = 0; i < 60; i++) step(1 / 30);
+  keys.up = false; for (let i = 0; i < 30; i++) step(1 / 30);
+  if (/side/.test(HASH)) { state = "viewtest"; const sd = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); camera.position.copy(P.pos).addScaledVector(sd, 7).add(new V3(0, 2.5, 0)); camera.lookAt(P.pos.x, P.pos.y + 1.8, P.pos.z); }
+  console.log(`[play] ${m} pos=${P.pos.toArray().map(v => v.toFixed(1))} mode=${G.mode}`);
+}, 400);
+if (/stats/.test(HASH)) setInterval(() => console.log("[stats] calls=" + renderer.info.render.calls + " tris=" + renderer.info.render.triangles + " progs=" + renderer.info.programs.length + " state=" + state), 2500);
+window.__dbg = { get state() { return state; }, P, STATIONS, camera, CLOCK, step };
+// #mom<i>=<seconds>: run station i's moment for that long, then freeze
+const mM = HASH.match(/^#mom(\d+)=([\d.]+)/);
+if (mM) setTimeout(() => {
+  const s = STATIONS[+mM[1]]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x, 0, s.z + 6); P.yaw = Math.PI; setMode("walk");
+  for (let i = 0; i < 20; i++) step(1 / 30);
+  getPaintTex(s.key);
+  setTimeout(() => { startMoment(s); const n = Math.round(+mM[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[mom] ${s.key} t=${MOMENT.t.toFixed(1)} pMix=${post.uniforms.pMix.value.toFixed(2)}`); }, 1500);
+}, 400);
+})();
+</script>
+</body>
+</html>
