@@ -1613,6 +1613,7 @@ let ACT = null;
 function updateAct() {
   let a = null;
   if (lightCard && !CLOCK.lapse) a = { label: "⏳ לחכות לאור הנכון", act: () => { const s = lightCard; toast("הזמן זורם…", 1.5); lapseTo(s.light, () => { if (Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 8) startMoment(s); }); } };
+  else if (G.mode !== "balloon" && (() => { const s = nearestStation(P.pos, true); return s && s.got && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 5; })()) { const s = nearestStation(P.pos, true); a = { label: "🖼️ לראות שוב את הציור", act: () => { MOMENT.revisit = true; startMoment(s); } }; }
   else if (SHOP.near && state === "play") a = { label: "🛍️ לשוק של רואן", act: openShop };
   else if (G.mode === "walk" && Math.hypot(P.pos.x - STUDIO.x, P.pos.z - STUDIO.z) < 9) a = { label: "🚣 לעלות על הסירה", act: () => { setMode("boat"); P.pos.x = STUDIO.x; P.pos.z = STUDIO.z; } };
   ACT = a; const b = $("actBtn"); if (a) { b.hidden = false; b.textContent = a.label + (isTouch ? "" : "  (E)"); } else b.hidden = true;
@@ -1651,6 +1652,7 @@ function updateMoment(dt) {
     M_.s.col.visible = false; renderHUD(); sfx.finale();
     if (BOT) console.log(`[moment] ${M_.s.key} have=${SAVE.have.length}`);
   }
+  if (M_.t > holdEnd + 2.3 && MOMENT.revisit) { MOMENT.revisit = false; state = "play"; post.uniforms.pMix.value = 0; $("cap").classList.remove("on"); walker.visible = true; bike.visible = G.mode === "bike"; rowboat.visible = G.mode === "boat"; return; }
   if (M_.t > holdEnd + 2.3) {
     state = "play"; M_.s.marker.visible = true; post.uniforms.pMix.value = 0; $("cap").classList.remove("on");
     walker.visible = true; bike.visible = G.mode === "bike"; rowboat.visible = G.mode === "boat";
@@ -2163,6 +2165,7 @@ if (mFu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play
     step(1 / 30);
   }
   console.log(`[full] have=${SAVE.have.length}/${STATIONS.length} teleports=${tele} missing=${STATIONS.filter(s => !s.got).map(s => s.key).join(",")} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); state = "viewtest"; }, 600);
+if (/revisit/.test(HASH)) setTimeout(() => { const s = STATIONS[0]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 2, 0, s.z + 2); setMode("walk"); for (let i = 0; i < 10; i++) step(1 / 30); console.log("[revisit] act=" + (ACT && ACT.label)); doAct(); for (let i = 0; i < 13 * 30; i++) step(1 / 30); console.log("[revisit] state=" + state + " have=" + SAVE.have.length); }, 600);
 })();
 </script>
 </body>
