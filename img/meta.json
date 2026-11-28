@@ -268,5 +268,77 @@
   "museum": "Cleveland Museum of Art",
   "object_url": "https://clevelandart.org/art/1953.155",
   "license": "CC0"
+ },
+ {
+  "file": "img/nga74796.jpg",
+  "title": "The Japanese Footbridge",
+  "artist": "Claude Monet",
+  "date": "1899",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.74796.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga61379.jpg",
+  "title": "Woman with a Parasol - Madame Monet and Her Son",
+  "artist": "Claude Monet",
+  "date": "1875",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.61379.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga46524.jpg",
+  "title": "Rouen Cathedral, West Façade",
+  "artist": "Claude Monet",
+  "date": "1894",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.46524.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga46654.jpg",
+  "title": "Rouen Cathedral, West Façade, Sunlight",
+  "artist": "Claude Monet",
+  "date": "1894",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.46654.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga61374.jpg",
+  "title": "The Bridge at Argenteuil",
+  "artist": "Claude Monet",
+  "date": "1874",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.61374.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga46655.jpg",
+  "title": "The Seine at Giverny",
+  "artist": "Claude Monet",
+  "date": "1897",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.46655.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga52187.jpg",
+  "title": "Ships Riding on the Seine at Rouen",
+  "artist": "Claude Monet",
+  "date": "1872/1873",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.52187.html",
+  "license": "CC0 (NGA Open Access)"
+ },
+ {
+  "file": "img/nga45872.jpg",
+  "title": "Morning Haze",
+  "artist": "Claude Monet",
+  "date": "1888",
+  "museum": "National Gallery of Art, Washington",
+  "object_url": "https://www.nga.gov/collection/art-object-page.45872.html",
+  "license": "CC0 (NGA Open Access)"
  }
 ]
