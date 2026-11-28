@@ -1666,7 +1666,7 @@ function dropGeo() { // a single fat brushstroke: a tapered, slightly bent ribbo
   const geo = new THREE.ExtrudeGeometry(shape, { depth: .18, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2, curveSegments: 8 }); geo.translate(0, 0, -.09); geo.computeVertexNormals(); return geo;
 }
 function buildDrops() {
-  const L = [], add = (x, z, y) => { if (landH(x, z) < -.2 && y === undefined) return; L.push({ x, y: (y === undefined ? floorAt(x, z) : y) + 1.3, z, id: L.length, got: false }); };
+  const L = [], add = (x, z, y) => { if (landH(x, z) < -.2 && y === undefined) return; L.push({ x, y: (y === undefined ? floorAt(x, z) : y) + 1.7, z, id: L.length, got: false }); };
   for (const R of ROADS) for (let i = 0; i < R.length - 1; i++) { const [ax, az] = R[i], [bx, bz] = R[i + 1]; const len = Math.hypot(bx - ax, bz - az); const nx = -(bz - az) / len, nz = (bx - ax) / len; for (let d = 14; d < len; d += 32) { const u = d / len, sd = Math.sin(d * .07 + i) * 2.2; add(lerp(ax, bx, u) + nx * sd, lerp(az, bz, u) + nz * sd); } }
   for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; add(8 + Math.cos(a) * 50, 4 + Math.sin(a) * 34); }
   for (let k = 0; k < 6; k++) { const [x, z] = riverPoint(.1 + k * .13, 0, 0); add(x, z, .2); }         // on the river (row to them)
@@ -1681,20 +1681,27 @@ function buildDrops() {
   L.forEach((c, i) => mesh.setColorAt(i, new THREE.Color(DROP_COLS[i % DROP_COLS.length])));
   mesh.frustumCulled = false; scene.add(mesh); DROPS.mesh = mesh; REFL.hide.push(mesh);
   const got = new Set(SAVE.drops); L.forEach(c => { c.got = got.has(c.id); }); DROPS.n = got.size;
+  // a soft halo of its own colour around each drop, so they read from afar through the brushwork
+  const gp = new Float32Array(L.length * 3), gc = new Float32Array(L.length * 3), gs = new Float32Array(L.length);
+  L.forEach((c, i) => { gp.set([c.x, c.y, c.z], i * 3); const col = new THREE.Color(DROP_COLS[i % DROP_COLS.length]); gc.set([col.r, col.g, col.b], i * 3); gs[i] = c.got ? 0 : 1; });
+  const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(gp, 3)); gg.setAttribute("color", new THREE.BufferAttribute(gc, 3)); gg.setAttribute("size", new THREE.BufferAttribute(gs, 1));
+  const gm = new THREE.ShaderMaterial({ uniforms: { scale: { value: 300 }, time: TIME }, vertexShader: `attribute float size; attribute vec3 color; uniform float scale,time; varying float vA; varying vec3 vC; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float d=-mv.z; vA=size*(1.-smoothstep(120.,200.,d)); vC=color; gl_PointSize=size*(7.+sin(time*3.+position.x)*1.2)*scale/d; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `varying float vA; varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(mix(vec3(1.),vC,.5)*smoothstep(.5,.0,d),vA*.85); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  PARTICLE_MATS.push(gm); DROPS.glow = new THREE.Points(gg, gm); DROPS.glow.frustumCulled = false; DROPS.glow.renderOrder = 4; scene.add(DROPS.glow); REFL.hide.push(DROPS.glow);
 }
 const _dm = new THREE.Matrix4(), _dq = new THREE.Quaternion(), _dv = new V3(), _ds = new V3(), _de = new THREE.Euler();
 function updateDrops(dt) {
-  const m = DROPS.mesh, R = G.mode === "balloon" ? 6 : 2.6;
+  const m = DROPS.mesh, R = G.mode === "balloon" ? 6 : 3.2;
   for (const c of DROPS.list) {
     if (c.got) { if (c.pop > 0) { c.pop -= dt; const k = Math.max(0, c.pop / .5); _ds.setScalar(c.pop <= 0 ? 0 : 1 + (1 - k) * 1.2); _dv.set(c.x, c.y + (1 - k) * 3, c.z); _de.set(0, T * 12, 0); m.setMatrixAt(c.id, _dm.compose(_dv, _dq.setFromEuler(_de), _ds)); } else if (!c.hidden) { c.hidden = true; m.setMatrixAt(c.id, _dm.makeScale(0, 0, 0)); } continue; }
-    _dv.set(c.x, c.y + Math.sin(T * 2 + c.id) * .25, c.z); _de.set(.3, T * 1.4 + c.id, Math.sin(T + c.id) * .3); _ds.setScalar(1);
+    _dv.set(c.x, c.y + Math.sin(T * 2 + c.id) * .25, c.z); _de.set(.3, T * 1.4 + c.id, Math.sin(T + c.id) * .3); _ds.setScalar(1.7);
     m.setMatrixAt(c.id, _dm.compose(_dv, _dq.setFromEuler(_de), _ds));
     if (state === "play") { const dx = c.x - P.pos.x, dy = c.y - (P.pos.y + 1.5), dz = c.z - P.pos.z; if (dx * dx + dy * dy + dz * dz < R * R) pickDrop(c); }
   }
   m.instanceMatrix.needsUpdate = true;
 }
 function pickDrop(c) {
-  c.got = true; c.pop = .5; DROPS.n++; SAVE.drops.push(c.id); writeSave(SAVE);
+  c.got = true; c.pop = .5; DROPS.n++; SAVE.drops.push(c.id); writeSave(SAVE); DROPS.glow.geometry.attributes.size.array[c.id] = 0; DROPS.glow.geometry.attributes.size.needsUpdate = true;
   const col = new THREE.Color(DROP_COLS[c.id % DROP_COLS.length]);
   for (let k = 0; k < 18; k++) { const a = rand(0, 6.28), v = rand(2, 6); sparks.spawn(c.x, c.y, c.z, { vx: Math.cos(a) * v, vy: rand(0, 5), vz: Math.sin(a) * v, life: rand(.4, .8), s0: rand(.5, 1), s1: 0, r: col.r, gg: col.g, b: col.b }); }
   sfx.drop(DROPS.n); renderHUD(); const el = $("sDrops"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
@@ -2056,7 +2063,7 @@ addEventListener("resize", resize);
 resize();
 defineStations();
 buildWorld(); buildMarkers(); buildDrops(); buildMoments(); populate(); Math.random = NATIVE_RANDOM;
-buildMenu(); renderHUD(); renderClock(); updateLight(10);
+buildMenu(); renderHUD(); renderClock(); updateLight(10); resize();
 requestAnimationFrame(frame);
 // write the img/meta.json equivalent for the curious: window.MONET_META
 window.MONET_META = PAINT;
@@ -2125,6 +2132,17 @@ const mI = HASH.match(/introat=([\d.]+)/);
 if (mI) setTimeout(() => { enterWorld(); setTimeout(() => { for (let i = 0; i < +mI[1] * 30; i++) step(1 / 30); state = "viewtest"; }, 1200); }, 500);
 if (/snaptest/.test(HASH)) setTimeout(() => { SAVE.items = ["easel", "hat", "parasol"]; applyItems(); snapshot(); setTimeout(() => { console.log("[snap] mine=" + (SAVE.mine || []).length + " len=" + ((SAVE.mine || [])[0] || "").length); state = "album"; showAlbum(); }, 800); }, 2500);
 if (/warm=(\d+)/.test(HASH)) setTimeout(() => { const n = +HASH.match(/warm=(\d+)/)[1]; for (let i = 0; i < n * 30; i++) { advanceClock(0); updateWorld(1 / 30, T); puffs.update(1 / 30); T += 1 / 30; } }, 2200);
+// #auto=<sec>: steer toward the nearest open station (right light) and play; logs what happens
+const mAu = HASH.match(/auto=(\d+)/);
+if (mAu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play"; let got0 = SAVE.have.length, stuck = 0, lastP = P.pos.clone();
+  for (let i = 0; i < +mAu[1] * 30; i++) {
+    keys.left = keys.right = keys.up = false; lastKeyT = T;
+    if (state === "play") { let best = null, bd = 1e9; for (const s of STATIONS) if (!s.got && lightOK(s)) { const d = Math.hypot(s.x - P.pos.x, s.z - P.pos.z); if (d < bd) { bd = d; best = s; } }
+      if (best) { const diff = wrapA(Math.atan2(best.x - P.pos.x, best.z - P.pos.z) - P.yaw); if (diff > .08) keys.left = true; else if (diff < -.08) keys.right = true; keys.up = Math.abs(diff) < 1.2; } }
+    step(1 / 30);
+    if (i % 90 === 0) { if (state === "play" && P.pos.distanceTo(lastP) < .5) stuck++; lastP.copy(P.pos); }
+  }
+  console.log(`[auto] got ${SAVE.have.length - got0} paintings: ${SAVE.have.join(",")} mode=${G.mode} pos=${P.pos.toArray().map(v => v.toFixed(0))} stuckChecks=${stuck} drops=${DROPS.n}`); state = "viewtest"; }, 600);
 })();
 </script>
 </body>
