@@ -2266,6 +2266,7 @@ if (/revisit/.test(HASH)) setTimeout(() => { const s = STATIONS[0]; s.got = true
 if (/flytest/.test(HASH)) setTimeout(() => { const s = STATIONS[22]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; setMode("walk"); FLY.to = s; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; for (let i = 0; i < 4 * 30; i++) step(1 / 30); console.log("[fly] mid " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode); for (let i = 0; i < 8 * 30; i++) step(1 / 30); console.log("[fly] end " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode + " target=" + s.x.toFixed(0) + "," + s.z.toFixed(0)); }, 600);
 { const mc = HASH.match(/cover=([\d.]+)/); if (mc) CLOCK.coverSet = +mc[1]; }
 if (/bubdbg/.test(HASH)) setTimeout(() => { const r = $("bubble").getBoundingClientRect(); console.log(`[bub] iw=${innerWidth} left=${$("bubble").style.left} rect=${r.left.toFixed(0)},${r.right.toFixed(0)} w=${$("bubble").offsetWidth} hidden=${$("bubble").hidden}`); }, 9000);
+if (/esctest/.test(HASH)) setTimeout(() => { state = "album"; showAlbum(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] album hidden=" + $("albumScr").hidden + " state=" + state); openTime(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] time hidden=" + $("timeScr").hidden + " state=" + state); }, 2500);
 })();
 </script>
 </body>
