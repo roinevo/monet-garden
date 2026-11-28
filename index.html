@@ -2018,8 +2018,8 @@ if (/^#sheet/.test(HASH)) setTimeout(() => {
   const cols = 6, tw = 320, th = 200, n = STATIONS.length, sh = document.createElement("canvas"); sh.width = cols * tw; sh.height = Math.ceil(n / cols) * th; const g = sh.getContext("2d");
   g.font = "bold 15px Arial"; g.fillStyle = "#fff";
   const lit = !/plain/.test(HASH);
-  STATIONS.forEach((s, i) => { STATIONS.forEach(q => q.marker.visible = q !== s);
-    if (lit && s.light) { CLOCK.hour = s.light.h[1] - s.light.h[0] > 6 ? 11 : (s.light.h[0] + s.light.h[1]) / 2; CLOCK.season = s.light.s.includes(1) ? 1 : s.light.s[0]; } else { CLOCK.hour = 11; CLOCK.season = 1; } CLOCK.sw.set(0, 0, 0, 0); CLOCK.sw.setComponent(CLOCK.season, 1); updateLight(10); const v = stationView(s); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); cullChunks(); renderPainted();
+  REFL.force = true; STATIONS.forEach((s, i) => { STATIONS.forEach(q => q.marker.visible = q !== s);
+    if (lit && s.light) { CLOCK.hour = s.light.h[1] - s.light.h[0] > 6 ? 11 : (s.light.h[0] + s.light.h[1]) / 2; CLOCK.season = s.light.s.includes(1) ? 1 : s.light.s[0]; } else { CLOCK.hour = 11; CLOCK.season = 1; } CLOCK.sw.set(0, 0, 0, 0); CLOCK.sw.setComponent(CLOCK.season, 1); updateLight(10); const v = stationView(s); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); updatePeople(0, T); cullChunks(); renderPainted();
     const x = (i % cols) * tw, y = Math.floor(i / cols) * th; g.drawImage(canvas, x, y, tw, th); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(x, y, 120, 20); g.fillStyle = "#fff"; g.fillText(i + " " + s.key, x + 4, y + 15); });
   const im = new Image(); im.src = sh.toDataURL(); im.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:99;object-fit:contain;background:#000"; document.body.appendChild(im);
 }, 1200);
