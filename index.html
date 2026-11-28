@@ -1893,6 +1893,35 @@ function updateWorld(dt, t) {
   SHOP.near = state === "play" && G.mode === "walk" && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
 }
 
+/* ---------- passers-by talk to each other ---------- */
+const CHATS = [
+  ["ראית את מונה הבוקר? עמד בשדה מחמש", "עם ארבעה בדים! אחד לכל שעה"],
+  ["השמיים ורודים היום", "לא ורודים. סגולים. טוב, גם וגם"],
+  ["קנית שוב שמשייה?", "זאת ירוקה. היא מתאימה לגשר"],
+  ["שמעת? בפריז צחקו על התערוכה", "שיצחקו. בעוד מאה שנה יעמדו בתור לראות אותה"],
+  ["המים בבריכה נראים כמו שמיים", "כי הגננים מנקים אותם כל בוקר"],
+  ["למה הוא מצייר את אותה ערמה שוב?", "כי האור עליה אף פעם לא אותו דבר"],
+  ["הרכבת הגיעה בזמן היום!", "והביאה איתה חצי פריז עם כובעי קש"],
+  ["בוא נשוט בנהר", "רק אם אני חותר. בפעם הקודמת הסתובבנו במעגל"],
+  ["איזה צבע זה, הצל של העץ?", "כחול. אצל מונה הצל תמיד כחול"],
+  ["אני רעבה", "יש פיקניק ליד הפרגים. יש שם גם עוגה"],
+  ["הגשם הפסיק?", "כן, ועכשיו הכול נוצץ. זה הזמן לצייר"],
+  ["ראיתם את הקתדרלה בשקיעה?", "היא נהיית כתומה, כאילו היא בוערת"]
+];
+const B2 = $("bubble2"), CHAT = { t: 6, pair: null, i: 0, lt: 0, last: -1 };
+function updateChats(dt) {
+  if (state !== "play") { B2.hidden = true; return; }
+  if (!CHAT.pair) { CHAT.t -= dt; if (CHAT.t > 0) return; CHAT.t = rand(6, 11);
+    const near = PEOPLE.filter(p => p.mesh.visible && p !== talkP && p.mesh.position.distanceTo(P.pos) < 45);
+    for (let a = 0; a < near.length && !CHAT.pair; a++) for (let b = a + 1; b < near.length; b++) if (near[a].mesh.position.distanceTo(near[b].mesh.position) < 9) { let k; do { k = (Math.random() * CHATS.length) | 0; } while (k === CHAT.last && CHATS.length > 1); CHAT.last = k; CHAT.pair = [near[a], near[b], CHATS[k]]; CHAT.i = 0; CHAT.lt = 0; break; }
+    if (!CHAT.pair) return; }
+  CHAT.lt += dt; if (CHAT.lt > 3.4) { CHAT.i++; CHAT.lt = 0; if (CHAT.i > 1) { CHAT.pair = null; B2.hidden = true; return; } }
+  const p = CHAT.pair[CHAT.i], v = tmp2.copy(p.mesh.position); v.y += 4; v.project(camera);
+  if (v.z > 1 || Math.abs(v.x) > 1.1) { B2.hidden = true; return; }
+  B2.innerHTML = `<b>${p.name || KIND_NAME[p.type] || "עוברת אורח"}</b>${CHAT.pair[2][CHAT.i]}`; B2.hidden = false;
+  B2.style.left = clamp((v.x * .5 + .5) * innerWidth, 130, innerWidth - 130) + "px"; B2.style.top = clamp((-v.y * .5 + .5) * innerHeight - 10, 120, innerHeight - 60) + "px";
+}
+
 /* ---------- loop ---------- */
 let _hudMoment = false;
 function step(dt) {
@@ -1909,7 +1938,7 @@ function step(dt) {
   if (Math.floor(T * 2) !== Math.floor((T - dt) * 2)) renderClock();
   post.uniforms.flash.value = Math.max(0, post.uniforms.flash.value - dt * 2);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").style.opacity = 0; }
-  puffs.update(dt); sparks.update(dt); GUIDE.tick(dt);
+  puffs.update(dt); sparks.update(dt); GUIDE.tick(dt); updateChats(dt);
 }
 let last = performance.now(); const AQ = { t: 0, n: 0, last: performance.now() };
 function frame(now) {
@@ -1990,6 +2019,7 @@ const mL = HASH.match(/^#lapse(\d+)=([\d.]+)/);
 if (mL) setTimeout(() => { const s = STATIONS[+mL[1]]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 1, 0, s.z + 1); setMode("walk");
   for (let i = 0; i < 10; i++) step(1 / 30); console.log(`[lapse] act=${ACT && ACT.label} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); doAct();
   const n = Math.round(+mL[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[lapse] t=${mL[2]} state hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season} have=${SAVE.have.length} moment=${MOMENT.s && MOMENT.s.key}`); }, 600);
+if (/chatlog/.test(HASH)) setTimeout(() => { for (let i = 0; i < 270; i++) step(1 / 30); console.log("[chat] b2=" + (B2.hidden ? "hidden" : B2.textContent) + " | b1=" + ($("bubble").hidden ? "hidden" : $("bubble").textContent)); }, 2500);
 })();
 </script>
 </body>
