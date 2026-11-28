@@ -2161,6 +2161,7 @@ function frame(now) {
   if (BOT && state !== "menu") { cullChunks(); renderPainted(); return; }
   if (state !== "pause" && state !== "map" && state !== "time" && state !== "album" && state !== "shop" && state !== "viewer") step(dt);
   else if (state === "time") { advanceClock(0); updateLight(dt); }
+  if (state !== "play" && state !== "moment") { $("bubble").hidden = true; $("bubble2").hidden = true; }
   cullChunks(); renderPainted();
 }
 addEventListener("resize", resize);
