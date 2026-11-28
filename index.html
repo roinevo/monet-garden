@@ -867,7 +867,7 @@ function buildGiverny() {
   instances(KIT.willow(), willows);
   const iris = [], aga = [];
   for (let k = 0; k < 400 && (iris.length < 70 || aga.length < 30); k++) { const a = rand(0, 6.28), e = POND[k % 2 ? 0 : 0]; const x = e.x + Math.cos(a) * (e.rx + rand(1.5, 3.5)) + rand(-8, 8), z = e.z + Math.sin(a) * (e.rz + rand(1.5, 3.5)); const pd = pondD(x, z); if (pd < .8 || pd > 4 || Math.abs(z + 38) < 4) continue; (k % 3 ? iris : aga).push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.2)]); }
-  const irisGeo = (() => { const p = []; for (let k = 0; k < 9; k++) p.push({ g: G_.cone(.12, rand(1.2, 1.9), 3), c: 0x5f9a62, f: 1, m: M4(rand(-.5, .5), .8, rand(-.5, .5), rand(-.2, .2), 0, rand(-.25, .25)) }); for (let k = 0; k < 5; k++) { const x = rand(-.5, .5), z = rand(-.5, .5), y = rand(1.5, 1.9); p.push({ g: G_.cyl(.02, .02, y, 3), c: 0x5f9a62, m: M4(x, y / 2, z) }, { g: G_.cone(.13, .3, 4), c: k % 2 ? 0x7a62b8 : 0x9a86d6, m: M4(x, y + .05, z, Math.PI, 0, 0) }, { g: G_.cone(.09, .22, 4), c: 0xb8a8e6, m: M4(x, y + .18, z) }); } return partsGeo(p); })();
+  const irisGeo = (() => { const p = []; for (let k = 0; k < 7; k++) p.push({ g: G_.cone(.12, rand(1, 1.5), 3), c: 0x5f9a62, f: 1, m: M4(rand(-.5, .5), .8, rand(-.5, .5), rand(-.2, .2), 0, rand(-.25, .25)) }); for (let k = 0; k < 8; k++) { const x = rand(-.6, .6), z = rand(-.6, .6), y = rand(1.3, 1.8); p.push({ g: G_.cyl(.02, .02, y, 3), c: 0x5f9a62, m: M4(x, y / 2, z) }, { g: G_.cone(.13, .3, 4), c: k % 2 ? 0x7a62b8 : 0x9a86d6, m: M4(x, y + .05, z, Math.PI, 0, 0) }, { g: G_.cone(.09, .22, 4), c: 0xb8a8e6, m: M4(x, y + .18, z) }); } return partsGeo(p); })();
   for (let k = 0; k < 46; k++) { const x = 36 + rand(-7, 7), z = -19 + rand(-5, 4); if (pondD(x, z) < .3) continue; iris.push([x, landH(x, z), z, rand(0, 6), rand(.9, 1.4)]); }
   const bloomMat = paintMat(STD_FS.replace("void main(){ nearCutIt();", "varying vec2 vO; void main(){ nearCutIt(); if(vC.b>vC.g+.08 && h21(floor(vO*2.))>season.x+season.y*.95) discard;"), INST_VS, { uCol: { value: new THREE.Color(1, 1, 1) } }, { vertexColors: true });
   instances(irisGeo, iris, bloomMat);
@@ -1131,7 +1131,7 @@ function defineStations() {
   station("aic16568", "בריכת החבצלות", 50, -8, { cam: [44, 5, 2], look: [26, -3.5, 5], fov: 54 }, LT.day);
   station("aic97933", "פינת הבריכה בערב", 22, 32, { cam: [20, 2.6, 26], look: [8, -4, 8], fov: 52 }, LT.evening);
   station("cma136510", "חבצלות ואגפנתוס", -44, 16, { cam: [-20, 2.2, 10], look: [40, -1, 4], fov: 40 }, LT.summerDay);
-  station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [34, 1.8, -28], look: [37, .6, -18], fov: 56 }, LT.bloom);
+  station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [34, 2.6, -27.5], look: [37.5, .6, -15], fov: 54 }, LT.bloom);
   station("cma130391", "ערוגות הקלו נורמן", 14, -66, { cam: [12, 3, -68], look: [17, 1.6, -78], fov: 50 }, LT.spring);
   station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [0, 2.8, -81], look: [-1, 2.6, -104], fov: 44 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
   // --- the river ---
