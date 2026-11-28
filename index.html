@@ -85,6 +85,7 @@ input[type=range]{width:100%;accent-color:#c9637f}
 #viewer p{margin:14px 0 0;font-size:17px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .5s}
 @media (max-width:560px){
+  #cap{width:86vw;box-sizing:border-box;font-size:16px;bottom:10%}
   #clock{top:58px;font-size:14px;padding:3px 10px 3px 6px}#clock svg{width:24px;height:24px}
   #compass{top:96px;width:34px;height:34px;margin-left:-17px}#cdist{top:130px;font-size:12px}
   .tbtns button{width:36px;height:36px;font-size:16px}.stats{font-size:14.5px}
@@ -1630,7 +1631,7 @@ function startMoment(s) {
   const p = PAINT[s.key]; $("cap").innerHTML = `<b>${p[0]}</b> · ${p[1]}<br><small>קלוד מונה · ${museumOf(s.key)}</small>`;
 }
 function updateMoment(dt) {
-  const M_ = MOMENT; M_.t += dt; const v = M_.view;
+  const M_ = MOMENT; if (M_.freeze) dt = 0; M_.t += dt; const v = M_.view;
   const u = smooth(clamp(M_.t / 2.4, 0, 1));
   camera.position.lerpVectors(M_.from.pos, v.pos, u);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(v.pos, v.look, new V3(0, 1, 0)));
@@ -2027,7 +2028,7 @@ function step(dt) {
   else if (state === "moment") updateMoment(dt);
   else if (state === "intro") updateIntro(dt);
   else if (state === "menu") { const v = stationView(STATIONS[0]); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); post.uniforms.tP.value = getPaintTex(STATIONS[0].key); post.uniforms.pAsp.value = getPaintTex(STATIONS[0].key).userData.asp || 1.12; post.uniforms.pMix.value = .9; const sa = innerWidth / innerHeight, pa = post.uniforms.pAsp.value; post.uniforms.pFit.value = Math.max(sa / pa, pa / sa) * 1.02; }
-  else post.uniforms.pFit.value = .9;
+  if (state !== "menu") post.uniforms.pFit.value = .9;
   { const mo = state === "moment" || state === "intro"; if (mo !== _hudMoment) { _hudMoment = mo; $("hud").style.opacity = mo ? "0" : ""; $("touch").style.visibility = mo ? "hidden" : ""; $("guide").style.visibility = mo ? "hidden" : ""; } }
   LIGHT.nearCut.value = state === "play" ? (G.mode === "balloon" ? 10 : 4.5) : state === "moment" || state === "viewtest" ? 4 : 0;
   updateWorld(dt, T);
@@ -2095,7 +2096,7 @@ if (mM) setTimeout(() => {
   const s = STATIONS[+mM[1]]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x, 0, s.z + 6); P.yaw = Math.PI; setMode("walk");
   for (let i = 0; i < 20; i++) step(1 / 30);
   getPaintTex(s.key);
-  setTimeout(() => { startMoment(s); const n = Math.round(+mM[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[mom] ${s.key} t=${MOMENT.t.toFixed(1)} pMix=${post.uniforms.pMix.value.toFixed(2)}`); }, 1500);
+  setTimeout(() => { startMoment(s); const n = Math.round(+mM[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); MOMENT.t -= 1e-3; const _st = step; window.step = () => {}; state = "moment"; MOMENT.freeze = true; console.log(`[mom] ${s.key} t=${MOMENT.t.toFixed(1)} pMix=${post.uniforms.pMix.value.toFixed(2)}`); }, 1500);
 }, 400);
 // #sheet: every station's view in one contact sheet (one headless run)
 if (/^#sheet/.test(HASH)) setTimeout(() => {
