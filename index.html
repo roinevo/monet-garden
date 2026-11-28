@@ -1961,7 +1961,9 @@ function showEnding() {
 /* ---------- menu, album, credits ---------- */
 function showAlbum() {
   $("albumScr").querySelector("h1").textContent = "האלבום"; $("albumBack").textContent = "חזרה";
-  $("albumSub").textContent = `${STATIONS.filter(s => s.got).length} מתוך ${STATIONS.length} ציורים. כל ציור נכנס לכאן כשמגיעים למקום שבו צויר, באור הנכון.`;
+  const ser = (keys) => keys.filter(k => SAVE.have.includes(k)).length;
+  const stacks = ["aic64818", "aic14624", "aic81545", "aic100191", "aic16560", "aic111318"], rouen = ["nga46524", "nga46654"];
+  $("albumSub").innerHTML = `${STATIONS.filter(s => s.got).length} מתוך ${STATIONS.length} ציורים. כל ציור נכנס לכאן כשמגיעים למקום שבו צויר, באור הנכון.<br><small>🌾 סדרת ערמות החיטה: ${ser(stacks)}/6 אורות · ⛪ קתדרלת רואן: ${ser(rouen)}/2 שעות${ser(stacks) === 6 ? " · ✨ כל הסדרה!" : ""}</small>`;
   const a = $("album"); a.innerHTML = "";
   for (const s of STATIONS) { const p = PAINT[s.key], f = document.createElement("figure"); if (!s.got) f.className = "no";
     f.innerHTML = `<img src="img/thumb/${s.key}.jpg" alt="" loading="lazy"><figcaption>${s.got ? `<b>${p[0]}</b><small>${p[1]} · ${museumOf(s.key)}</small>` : `${s.place}<small>${s.light ? s.light.txt : "בכל שעה"}</small>`}</figcaption>`;
