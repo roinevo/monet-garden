@@ -1953,6 +1953,8 @@ const FAUNA = (() => {
 
 /* ---------- the season in the air: snowflakes, falling leaves, blossom petals ---------- */
 function updateWeather(dt) {
+  // morning mist breathing over the water
+  if (LIGHT.mist.value > .25) for (let k = 0; k < 2; k++) if (Math.random() < dt * 8 * LIGHT.mist.value) { const x = camera.position.x + rand(-70, 70), z = camera.position.z + rand(-70, 70); if (landH(x, z) < .5) { const f = LIGHT.fogCol.value; puffs.spawn(x, rand(.5, 2.5), z, { vx: rand(.3, .9), vy: rand(.02, .12), vz: rand(-.2, .2), life: rand(6, 10), s0: rand(4, 6), s1: rand(10, 16), r: f.r * 1.04, gg: f.g * 1.03, b: f.b * 1.05, a: .45 }); } }
   if (G.mode === "balloon" && false) return;
   const sw = CLOCK.sw, n = dt * 60;
   const cp = camera.position;
@@ -2117,6 +2119,7 @@ if (/endtest/.test(HASH)) setTimeout(() => { STATIONS.forEach((s, i) => { if (i)
 const mI = HASH.match(/introat=([\d.]+)/);
 if (mI) setTimeout(() => { enterWorld(); setTimeout(() => { for (let i = 0; i < +mI[1] * 30; i++) step(1 / 30); state = "viewtest"; }, 1200); }, 500);
 if (/snaptest/.test(HASH)) setTimeout(() => { SAVE.items = ["easel", "hat", "parasol"]; applyItems(); snapshot(); setTimeout(() => { console.log("[snap] mine=" + (SAVE.mine || []).length + " len=" + ((SAVE.mine || [])[0] || "").length); state = "album"; showAlbum(); }, 800); }, 2500);
+if (/warm=(\d+)/.test(HASH)) setTimeout(() => { const n = +HASH.match(/warm=(\d+)/)[1]; for (let i = 0; i < n * 30; i++) { advanceClock(0); updateWorld(1 / 30, T); puffs.update(1 / 30); T += 1 / 30; } }, 2200);
 })();
 </script>
 </body>
