@@ -1066,6 +1066,7 @@ function buildCoast() {
   instances(clearGeo(partsGeo([{ g: G_.box(4, 2.4, 8), c: 0x7a7088, m: M4(0, 1.2, 0) }, { g: prism(5, 3.4, 8.6), c: 0x8a8670, m: M4(0, 2.4, 0, 0, 0, 0) }, { g: G_.box(1.2, 1.8, .2), c: 0x8a7a5a, m: M4(0, .9, 4.05) }])), huts);
   // boats out at sea, and the harbour mouth to the east with its masts
   const sa = []; for (let k = 0; k < 6; k++) { const x = rand(250, 320), z = coastZ(x) - rand(6, 16); sa.push([x, landH(x, z), z, rand(-.5, .5) + Math.PI / 2, rand(.9, 1.1)]); } instances(boats, sa, VCD);
+  for (let k = 0; k < 8; k++) { const x = -110 + k * 13 + rand(-4, 4), z = coastZ(x) + 14 + k * 7 + rand(-4, 4); const m = addMesh(boats, x, z, Math.PI + rand(-.3, .3), rand(.9, 1.15), 0, VCD); SEABOATS.push({ m, x, z, ph: rand(0, 6) }); } // the fleet putting out ('The Departure of the Boats')
   for (let k = 0; k < 6; k++) { const x = rand(-200, 300), z = coastZ(x) + rand(40, 160); const m = addMesh(boats, x, z, rand(0, 6), rand(.9, 1.3), 0, VCD); SEABOATS.push({ m, x, z, ph: rand(0, 6) }); }
   // Le Havre's harbour at the eastern end: a jetty, a forest of masts, smoking chimneys, little rowboats (the place of "Impression, soleil levant")
   { const hx = 370, hz = coastZ(370) + 30, p = [];
