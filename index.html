@@ -889,9 +889,9 @@ function buildGiverny() {
   for (let row = 0; row < 7; row++) for (const sd of [-1, 1]) for (let col = 0; col < 3; col++) {
     const x = sd * (5 + col * 9.5 + 4), z = -112 + row * 9.5; beds.push([x, 1.4, z, 0, 1]);
     const fc = FLOWERS[(row * 3 + col + (sd > 0 ? 4 : 0)) % FLOWERS.length], fc2 = FLOWERS[(row + col * 2 + 1) % FLOWERS.length];
-    for (let k = 0; k < 55; k++) blooms.push([x + rand(-3.7, 3.7), 1.7 + rand(0, .8), z + rand(-1.7, 1.7), rand(0, 6), rand(.6, 1.1), 0, k % 3 ? fc : fc2]);
+    for (let k = 0; k < 55; k++) blooms.push([x + rand(-3.7, 3.7), 1.85 + rand(0, .45), z + rand(-1.7, 1.7), rand(0, 6), rand(.6, 1.1), 0, k % 3 ? fc : fc2]);
   }
-  instances(partsGeo([{ g: G_.box(8, .5, 3.6), c: 0x6a7a4a, m: M4(0, 0, 0) }, { g: G_.ico(.9, 0), c: 0x5f9a5a, f: 1, m: M4(-2.5, .5, 0, 0, 0, 0, 1.6, .6, 1.4) }, { g: G_.ico(.9, 0), c: 0x6f9a4e, f: 1, m: M4(2.4, .5, .2, 0, 0, 0, 1.6, .6, 1.4) }]), beds);
+  instances(partsGeo([{ g: G_.box(8, .22, 3.6), c: 0x9a7a62, m: M4(0, -.08, 0) }, { g: G_.ico(.9, 1), c: 0x6f9a4e, f: 1, m: M4(-2.4, .3, 0, 0, 0, 0, 1.7, .45, 1.5) }, { g: G_.ico(.9, 1), c: 0x7aa65a, f: 1, m: M4(0, .3, .1, 0, 0, 0, 1.6, .45, 1.5) }, { g: G_.ico(.9, 1), c: 0x6f9a4e, f: 1, m: M4(2.4, .3, -.1, 0, 0, 0, 1.7, .45, 1.5) }]), beds);
   const flowerMat = paintMat(`uniform vec3 uCol; varying vec3 vC; varying float vF; void main(){ nearCutIt(); if(h21(floor(vP.xz*2.)+floor(vP.y*3.))<season.w*.92) discard; vec3 n=normalize(vN); vec3 c=vC;
       c=mix(c,vec3(.55,.45,.42),season.w*.85); c=mix(c,c*vec3(.95,.75,.6),season.z*.4);
       c=mix(c,vec3(.95,.95,1.),snow*.8); gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`, STD_VS, { uCol: { value: new THREE.Color(1, 1, 1) } });
