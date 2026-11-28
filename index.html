@@ -1890,9 +1890,31 @@ const GUIDE = (() => {
     tick(dt) { if (!on) return; if (wait > 0) { wait -= dt; if (wait <= 0) show(); } else if (cur && done.has(cur.id)) show(); } };
 })();
 
+/* ---------- ducks on the water, birds over the fields ---------- */
+const FAUNA = (() => {
+  const duckGeo = partsGeo([{ g: G_.sph(.32, 6, 4), c: 0xf2efe6, m: M4(0, .12, 0, 0, 0, 0, 1, .7, 1.5) }, { g: G_.sph(.15, 5, 4), c: 0x3f7a5a, m: M4(0, .38, .38) }, { g: G_.cone(.06, .18, 4), c: 0xe9a83c, m: M4(0, .36, .58, Math.PI / 2, 0, 0) }]);
+  const ducks = []; for (let k = 0; k < 14; k++) { if (k < 9) ducks.push({ pond: true, a: rand(0, 6.28), r: rand(.4, .85), sp: rand(.03, .07) * (k % 2 ? 1 : -1), ph: rand(0, 6) }); else ducks.push({ pond: false, u: rand(.1, .8), off: rand(-.6, .6), sp: rand(.0006, .0012) * (k % 2 ? 1 : -1), ph: rand(0, 6) }); }
+  const dm = new THREE.InstancedMesh(duckGeo, VC, ducks.length); dm.frustumCulled = false; for (let i = 0; i < ducks.length; i++) dm.setColorAt(i, new THREE.Color(i % 3 ? 0xffffff : 0xb8a080)); scene.add(dm);
+  const birdGeo = (() => { const s = new THREE.Shape(); s.moveTo(-1, .25); s.quadraticCurveTo(-.5, .05, 0, 0); s.quadraticCurveTo(.5, .05, 1, .25); s.quadraticCurveTo(.5, -.05, 0, -.12); s.quadraticCurveTo(-.5, -.05, -1, .25); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return partsGeo([{ g, c: 0x4a4a62 }]); })();
+  const flocks = [[-220, -60], [-210, 180], [160, -200], [0, 300], [-300, 380]], birds = [];
+  flocks.forEach(([x, z], f) => { for (let k = 0; k < 7; k++) birds.push({ x, z, f, r: rand(20, 45), a: rand(0, 6.28), y: rand(22, 38), sp: rand(.25, .4) * (f % 2 ? 1 : -1), ph: rand(0, 6) }); });
+  const bm = new THREE.InstancedMesh(birdGeo, VCD, birds.length); bm.frustumCulled = false; for (let i = 0; i < birds.length; i++) bm.setColorAt(i, new THREE.Color(1, 1, 1)); scene.add(bm);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new V3(), sc = new V3();
+  return { update(dt, t) {
+    ducks.forEach((d, i) => { let x, z, yaw;
+      if (d.pond) { d.a += d.sp * dt; const E = POND[0]; x = E.x + Math.cos(d.a) * E.rx * d.r; z = E.z + Math.sin(d.a) * E.rz * d.r; yaw = Math.atan2(-Math.sin(d.a) * E.rx * Math.sign(d.sp), Math.cos(d.a) * E.rz * Math.sign(d.sp)); }
+      else { d.u += d.sp * dt; if (d.u > .85 || d.u < .05) d.sp *= -1; const r = riverPoint(d.u, d.off, 0); x = r[0]; z = r[1]; yaw = r[2] + (d.sp < 0 ? Math.PI : 0); }
+      m.compose(v.set(x, Math.sin(t * 2 + d.ph) * .03, z), q.setFromEuler(e.set(0, yaw, Math.sin(t * 1.7 + d.ph) * .06)), sc.setScalar(1.6)); dm.setMatrixAt(i, m); });
+    dm.instanceMatrix.needsUpdate = true;
+    birds.forEach((b, i) => { b.a += b.sp * dt; const x = b.x + Math.cos(b.a) * b.r, z = b.z + Math.sin(b.a) * b.r; const flap = Math.sin(t * 9 + b.ph);
+      m.compose(v.set(x, floorAt(b.x, b.z) + b.y + Math.sin(t * .7 + b.ph) * 2, z), q.setFromEuler(e.set(0, -b.a + (b.sp > 0 ? 0 : Math.PI), flap * .15)), sc.set(1.1, 1, 1 + flap * .25)); bm.setMatrixAt(i, m); });
+    bm.instanceMatrix.needsUpdate = true;
+  } };
+})();
+
 /* ---------- living world ---------- */
 function updateWorld(dt, t) {
-  updatePeople(dt, t);
+  updatePeople(dt, t); FAUNA.update(dt, t);
   // sailboats tack up and down the broad river
   for (const b of SAILBOATS) { b.u += b.v * dt; if (b.u > .82 || b.u < .48) b.v *= -1; const [x, z, a] = riverPoint(b.u, b.side, 0); b.m.position.set(x, Math.sin(t * 1.3 + b.ph) * .1, z); b.m.rotation.set(0, a + (b.v < 0 ? Math.PI : 0), Math.sin(t * .8 + b.ph) * .06 + .08); }
   for (const b of SEABOATS) { b.m.position.set(b.x + Math.sin(t * .05 + b.ph) * 30, Math.sin(t * 1.1 + b.ph) * .3, b.z); b.m.rotation.z = Math.sin(t * 1.3 + b.ph) * .08; }
