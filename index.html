@@ -437,7 +437,7 @@ function renderPainted() {
     rc.position.set(cp.x, -cp.y, cp.z); rc.up.set(0, 1, 0); rc.lookAt(cp.x + f.x, -cp.y - f.y, cp.z + f.z);
     const nc = LIGHT.nearCut.value; LIGHT.nearCut.value = 0; LIGHT.clipY.value = -.02;
     for (const o of REFL.hide) o.visible_ = o.visible, o.visible = false;
-    const _rh = []; if (typeof CHUNKS !== "undefined") for (const im of CHUNKS) if (im.visible && im.userData.sphere.center.distanceTo(cp) - im.userData.sphere.radius > 260) { im.visible = false; _rh.push(im); }
+    const _rh = []; if (typeof CHUNKS !== "undefined") for (const im of CHUNKS) if (im.visible && (im.userData.maxD === 260 || im.userData.sphere.center.distanceTo(cp) - im.userData.sphere.radius > 260)) { im.visible = false; _rh.push(im); }
     if (typeof PEOPLE !== "undefined") for (const p of PEOPLE) if (p.mesh.visible) { p.mesh.visible = false; _rh.push(p.mesh); }
     renderer.setRenderTarget(rtR); renderer.setClearColor(0xc8d4dc, 1); renderer.clear(); renderer.render(scene, rc);
     for (const o of REFL.hide) o.visible = o.visible_; for (const o of _rh) o.visible = true;
@@ -2327,6 +2327,7 @@ if (/viewnav/.test(HASH)) setTimeout(() => { STATIONS.slice(0, 3).forEach(s => s
 if (/viewtap/.test(HASH)) setTimeout(() => { STATIONS.slice(0, 3).forEach(s => s.got = true); state = "album"; showAlbum(); openViewer(STATIONS[0].key); const v = $("viewer"), ck = x => v.dispatchEvent(new MouseEvent("click", { clientX: x, clientY: 300, bubbles: true }));
   ck(innerWidth * .1); const a = viewKey; ck(innerWidth * .9); const b = viewKey; ck(innerWidth * .5); console.log(`[vt] left->${a} right->${b} mid: state=${state} hidden=${v.hidden}`); }, 2500);
 if (/camdbg/.test(HASH)) setTimeout(() => { const c = PEOPLE.find(p => p.name === "קמיל" && p.type === "lady"); const v = c.mesh.position.clone().project(camera); console.log(`[cd] cam=${camera.position.toArray().map(q => q.toFixed(1))} camille=${c.mesh.position.toArray().map(q => q.toFixed(1))} ndc=${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(3)} vis=${c.mesh.visible}`); }, 3000);
+if (/reflon/.test(HASH)) REFL.force = true;
 })();
 </script>
 </body>
