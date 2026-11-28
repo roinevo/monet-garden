@@ -1211,7 +1211,7 @@ function updateLight(dt) {
   LIGHT.ambTop.value.multiplyScalar(1 + cv * .15);
   const mist = (1 - sstep(6.8, 9.2, h)) * (1 - win * .5);
   LIGHT.mist.value = mist;
-  LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4);
+  LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4).lerp(_c1.setRGB(.7, .74, .88), mist * .45);
   LIGHT.fogNear.value = lerp(60, 14, mist); LIGHT.fogFar.value = lerp(900, 300, mist);
   post.uniforms.shadowC.value.setRGB(.36, .3, .52).lerp(_c1.setRGB(.42, .3, .5), gold);
   post.uniforms.warm.value.setRGB(1, .97, .9).lerp(_c1.setRGB(1.06, .9, .8), gold * day);
