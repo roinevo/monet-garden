@@ -1211,9 +1211,10 @@ function personGeo(type, col) {
   const p = [];
   const legC = type === "boater" ? 0xf2efe6 : 0x4a4a6a;
   if (!long) p.push({ g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(-.17, .55, 0), tag: 1 }, { g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(.17, .55, 0), tag: 2 });
-  if (long) p.push({ g: G_.cone(.78, 2.1, 10), c: col, m: M4(0, 1.05, 0) });
+  if (long) { const sk = new THREE.LatheGeometry([[0, 0], [.82, 0], [.86, .12], [.7, .5], [.5, 1.1], [.33, 1.75], [.24, 2.05], [0, 2.05]].map(q => new THREE.Vector2(q[0], q[1])), 12); p.push({ g: sk, c: col }, { g: G_.cyl(.88, .86, .12, 12), c: 0xffffff, m: M4(0, .1, 0) }); }
   else p.push({ g: G_.cyl(.32, .36, .9, 8), c: col, m: M4(0, 1.5, 0) });
-  p.push({ g: G_.cyl(.27, .34, .75, 8), c: type === "boater" ? 0xdfe8f4 : col, m: M4(0, 2.25, 0) });
+  p.push({ g: G_.cyl(.3, long ? .22 : .34, .75, 8), c: type === "boater" ? 0xdfe8f4 : col, m: M4(0, 2.4, 0) });
+  if (long) for (const sd of [-1, 1]) p.push({ g: G_.sph(.17, 6, 5), c: col, m: M4(sd * .33, 2.66, 0) });
   if (type === "boater") for (const y of [2.0, 2.2, 2.4]) p.push({ g: G_.cyl(.345, .345, .07, 8), c: 0x3a62b0, m: M4(0, y, 0) });
   p.push({ g: G_.sph(.24, 8, 6), c: SK, m: M4(0, 2.88, 0) });
   p.push({ g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(-.38, 2.05, .05, .25, 0, .22), tag: 3 }, { g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(.38, 2.05, .05, .25, 0, -.22), tag: type === "parasol" ? 0 : 4 });
@@ -1221,7 +1222,7 @@ function personGeo(type, col) {
   if (type === "lady" || type === "parasol" || type === "child") p.push({ g: G_.cyl(.5, .5, .06, 12), c: 0xe8d6a0, m: M4(0, 3.08, 0) }, { g: G_.cyl(.22, .24, .22, 10), c: 0xe8d6a0, m: M4(0, 3.2, 0) }, { g: G_.cyl(.25, .25, .08, 10), c: 0x6a7ad0, m: M4(0, 3.14, 0) });
   else if (type === "gent") p.push({ g: G_.cyl(.36, .36, .05, 12), c: 0x3a3a5a, m: M4(0, 3.08, 0) }, { g: G_.cyl(.2, .21, .5, 10), c: 0x3a3a5a, m: M4(0, 3.32, 0) });
   else p.push({ g: G_.cyl(.55, .55, .05, 12), c: PCOL.hat, m: M4(0, 3.06, 0) }, { g: G_.cyl(.22, .24, .24, 10), c: PCOL.hat, m: M4(0, 3.2, 0) });
-  if (type === "parasol") p.push({ g: G_.cyl(.025, .025, 1.8, 4), c: 0x6a5a4a, m: M4(.36, 3.1, .25, .2, 0, -.15) }, { g: G_.cone(1.25, .55, 14), c: 0x5f9a6a, m: M4(.55, 4.05, .45, .2, 0, -.15) });
+  if (type === "parasol") p.push({ g: G_.cyl(.025, .025, 1.8, 4), c: 0x6a5a4a, m: M4(.36, 3.1, .25, .2, 0, -.15) }, { g: G_.cone(1.25, .55, 16), c: 0x5f9a6a, m: M4(.55, 4.05, .45, .2, 0, -.15) }, { g: G_.cone(1.28, .5, 8, ), c: 0x4e8a5a, m: M4(.55, 4.0, .45, .2, .2, -.15, 1, .9, 1) });
   if (type === "gardener") p.push({ g: G_.cyl(.3, .22, .45, 8), c: 0x6a8aa0, m: M4(.5, 1.2, .3) });
   if (type === "seller") p.push({ g: G_.box(.7, .9, .1), c: 0xf4f0e8, m: M4(0, 1.6, .36) });
   return partsGeo(p);
@@ -1243,7 +1244,7 @@ function addPerson(type, x, z, o) {
   const mesh = new THREE.Mesh(geo, o.path ? VCW : VC);
   mesh.position.set(x, o.y !== undefined ? o.y : landH(x, z), z); mesh.rotation.y = o.ry !== undefined ? o.ry : rand(0, 6.28); mesh.scale.setScalar(o.s || (type === "child" ? .72 : 1));
   scene.add(mesh);
-  const P_ = { mesh, type, path: o.path || null, seg: 0, u: Math.random(), dir: 1, speed: o.speed || rand(1, 1.6), line: o.line || null, ph: rand(0, 6), name: o.name };
+  const P_ = { mesh, type, path: o.path || null, seg: 0, u: Math.random(), dir: 1, speed: o.speed || rand(1, 1.6), line: o.line || null, ph: rand(0, 6), name: o.name, keep: o.keep };
   PEOPLE.push(P_); return P_;
 }
 function easelGeo(key) {
@@ -1251,7 +1252,7 @@ function easelGeo(key) {
 }
 function updatePeople(dt, t) {
   for (const p of PEOPLE) {
-    const m = p.mesh; const cdx = m.position.x - camera.position.x, cdz = m.position.z - camera.position.z; const cd2 = cdx * cdx + cdz * cdz; m.visible = cd2 < 240 * 240 && !((state === "moment" || state === "viewtest") && cd2 < 14 * 14); if (!m.visible) continue;
+    const m = p.mesh; const cdx = m.position.x - camera.position.x, cdz = m.position.z - camera.position.z; const cd2 = cdx * cdx + cdz * cdz; m.visible = cd2 < 240 * 240 && !((state === "moment" || state === "viewtest") && cd2 < 14 * 14 && !p.keep); if (!m.visible) continue;
     if (p.path && p.path.length > 1) {
       if (talkP === p && talkT > 0) { m.rotation.y = Math.atan2(P.pos.x - m.position.x, P.pos.z - m.position.z); continue; }
       const a = p.path[p.seg], b = p.path[p.seg + 1]; const Lg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -1288,10 +1289,10 @@ function populate() {
   addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
   for (const st of STALLS) addPerson("seller", st.x, st.z - 2.2, { ry: Math.PI, name: ["מוכרת הפירות", "מוכר הגבינות", "מוכרת הפרחים", "מוכר הכובעים", "מוכרת השמשיות", "מוכר כני הציור"][st.k] });
   // Camille on the riverbank at Bennecourt; Jean playing at Argenteuil
-  { const [x, z] = riverPoint(.45, 1, 3); addPerson("lady", x, z, { ry: -1.2, y: landH(x, z) - .6, col: 0xdfe8f4, name: "קמיל" }); }
+  { const [x, z] = riverPoint(.45, 1, 3); addPerson("lady", x, z, { ry: -1.2, y: landH(x, z) - .6, col: 0xdfe8f4, name: "קמיל", keep: true }); }
   addPerson("child", ARGENTEUIL.x + 6, ARGENTEUIL.z + 10, { ry: 2, name: "ז'אן" });
   // the woman with the parasol on her little hill above the poppies
-  addPerson("parasol", -250, 228, { ry: -.6, s: 1.08, name: "הגברת עם השמשייה" });
+  addPerson("parasol", -250, 228, { ry: 2.55, s: 1.08, name: "הגברת עם השמשייה", keep: true }); addPerson("child", -254, 233, { ry: 2.4, name: "ז'אן הקטן", keep: true });
 }
 
 /* ---------- what people say ---------- */
@@ -1336,7 +1337,7 @@ function npcLine(p) {
   if (p.line) return p.line[(Math.random() * p.line.length) | 0];
   const r = Math.random();
   // about one line in four is a hint
-  if (r < .25) { const s = nearestStation(p.mesh.position); if (s) { const dx = s.x - p.mesh.position.x, dz = s.z - p.mesh.position.z, d = Math.round(Math.hypot(dx, dz)); const lt = s.light ? ` רק צריך לבוא ${s.light.txt}.` : ""; if (d < 25) return `הכן של מונה ממש כאן, ${d} צעדים מכאן.${lt}`; return [`מונה עמד פעם ליד ${s.place}. זה ${DIR_TXT(dx, dz)}, בערך ${d} צעדים.${lt}`, `שווה ללכת ${DIR_TXT(dx, dz)} אל ${s.place}.${lt}`][(Math.random() * 2) | 0]; } }
+  if (r < .25) { const s = nearestStation(p.mesh.position); if (s) { const dx = s.x - p.mesh.position.x, dz = s.z - p.mesh.position.z, d = Math.round(Math.hypot(dx, dz)); const lt = s.light && !lightOK(s) ? ` רק צריך לבוא ${s.light.txt}.` : " והאור עכשיו בדיוק נכון!"; if (d < 25) return `הכן של מונה ממש כאן, ${d} צעדים מכאן.${lt}`; return [`מונה עמד פעם ליד ${s.place}. זה ${DIR_TXT(dx, dz)}, בערך ${d} צעדים.${lt}`, `שווה ללכת ${DIR_TXT(dx, dz)} אל ${s.place}.${lt}`][(Math.random() * 2) | 0]; } }
   // reactions to the player and the moment
   if (r < .4) { const R = [];
     if (G.mode === "bike") R.push("אופניים! ההמצאה הכי מהירה מאז הרכבת", "זהירות עם האופניים, יש כאן ברווזים");
