@@ -1740,6 +1740,8 @@ function updateMoment(dt) {
     state = "play"; M_.s.marker.visible = true; post.uniforms.pMix.value = 0; $("cap").classList.remove("on");
     walker.visible = true; bike.visible = G.mode === "bike"; rowboat.visible = G.mode === "boat";
     const n = STATIONS.filter(s => s.got).length;
+    const STK = ["aic64818", "aic14624", "aic81545", "aic100191", "aic16560", "aic111318"];
+    if (STK.includes(M_.s.key) && STK.every(k => SAVE.have.includes(k))) { SAVE.spent = (SAVE.spent || 0) - 6; writeSave(SAVE); renderHUD(); setTimeout(() => toast("🌾 כל ששת האורות של ערמות החיטה!\nבדיוק כמו מונה: אותו נושא, בכל שעה ובכל עונה · +6 טיפות", 4.5), 2600); }
     if (n === STATIONS.length) { setTimeout(showEnding, 2600); }
     else if (n % 5 === 0) { SAVE.spent = (SAVE.spent || 0) - 5; writeSave(SAVE); renderHUD(); setTimeout(() => toast(`🎨 ${n} ציורים! מונה משאיר לכם 5 טיפות צבע במתנה`, 3.2), 2600); }
     toast(n === STATIONS.length ? "כל הציורים באלבום! 🎉\nהעולם של מונה שלכם" : `🖼️ נוסף לאלבום · ${n}/${STATIONS.length}` + (n === 1 ? "\nהאלבום פתוח בכפתור 🖼️ למעלה" : ""), n === 1 ? 4 : 2.4);
@@ -2269,6 +2271,7 @@ if (/flytest/.test(HASH)) setTimeout(() => { const s = STATIONS[22]; s.got = tru
 { const mc = HASH.match(/cover=([\d.]+)/); if (mc) CLOCK.coverSet = +mc[1]; }
 if (/bubdbg/.test(HASH)) setTimeout(() => { const r = $("bubble").getBoundingClientRect(); console.log(`[bub] iw=${innerWidth} left=${$("bubble").style.left} rect=${r.left.toFixed(0)},${r.right.toFixed(0)} w=${$("bubble").offsetWidth} hidden=${$("bubble").hidden}`); }, 9000);
 if (/esctest/.test(HASH)) setTimeout(() => { state = "album"; showAlbum(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] album hidden=" + $("albumScr").hidden + " state=" + state); openTime(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] time hidden=" + $("timeScr").hidden + " state=" + state); }, 2500);
+if (/seriestest/.test(HASH)) setTimeout(() => { const K = ["aic64818", "aic14624", "aic81545", "aic100191", "aic16560"]; STATIONS.forEach(s => { if (K.includes(s.key)) { s.got = true; SAVE.have.push(s.key); } }); const s = STATIONS.find(q => q.key === "aic111318"); enterWorld(); introT = 7.6; step(.05); state = "play"; startMoment(s); for (let i = 0; i < 12 * 30; i++) step(1 / 30); }, 1500);
 })();
 </script>
 </body>
