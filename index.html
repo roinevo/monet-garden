@@ -633,7 +633,7 @@ const GREEN = [0x4f8a4a, 0x6a9a4e, 0x3f7a55, 0x7aa65a];
 const clearGeo = g => { g.userData.clear = true; return g; };
 const KIT = {
   tree: () => clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 12; k++) { const a = rand(0, 6.28), r = rand(0, 3.2), y = rand(5.5, 10.5); p.push({ g: G_.ico(rand(1.5, 2.5), 0), c: y > 9 ? 0x9ab868 : GREEN[k % 4], f: 1, m: M4(Math.cos(a) * r, y, Math.sin(a) * r, rand(0, 3), rand(0, 3), 0, 1.15, .8, 1.15) }); } for (const sd of [-1, 1]) p.push({ g: G_.cyl(.12, .2, 3.4, 4), c: 0x6a5a58, m: M4(sd * .9, 6, 0, 0, 0, -sd * .7) }); return partsGeo(p); })()),
-  poplar: () => clearGeo((() => { const p = [{ g: G_.cyl(.25, .4, 4, 5), c: 0x6a5a58, m: M4(0, 2, 0) }]; for (let k = 0; k < 5; k++) p.push({ g: G_.ico(1.8 - k * .18, 0), c: GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.3, .3), 5 + k * 3.2, rand(-.3, .3), rand(0, 3), 0, 0, 1, 1.9, 1) }); return partsGeo(p); })()),
+  poplar: () => clearGeo((() => { const p = [{ g: G_.cyl(.18, .32, 9, 5), c: 0x6a5a58, m: M4(0, 4.5, 0) }]; for (let k = 0; k < 9; k++) { const y = 5.5 + k * 1.9, w = 1.25 * Math.sin(Math.PI * (k + 1.4) / 10.5); p.push({ g: G_.ico(1, 0), c: k > 6 ? 0x9ab868 : GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.25, .25), y, rand(-.25, .25), rand(0, 3), rand(0, 3), 0, w + .35, 1.7, w + .35) }); } return partsGeo(p); })()),
   willow: () => {
     const p = [{ g: G_.cyl(.45, .8, 6, 6), c: 0x6a5f55, m: M4(.3, 3, 0, 0, 0, .1) }];
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; p.push({ g: G_.ico(rand(1.6, 2.4), 1), c: k % 2 ? 0x8fb35e : 0x6f9a4e, f: 1, m: M4(Math.cos(a) * 2 + .6, rand(6.6, 8), Math.sin(a) * 2, 0, 0, 0, 1.2, .55, 1.2) }); }
