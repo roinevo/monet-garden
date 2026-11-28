@@ -917,7 +917,7 @@ const CATHEDRAL = {}, STALLS = [];
 /* ---------- Paris: the Gare Saint-Lazare, its glass shed and a train in steam ---------- */
 const GARE = { x: 40, z: -430 }, TRAIN = { u: 0, dir: 1, wait: 6, pts: [] };
 function buildGare() {
-  const y0 = landH(GARE.x, GARE.z), p = [], IRON = 0x5a5a7a, GLASS = 0xaab4c6;
+  const y0 = landH(GARE.x, GARE.z), p = [], IRON = 0x5a5a7a, GLASS = 0xdfe6f0;
   for (let k = 0; k < 9; k++) { const z = -20 + k * 5; for (const sd of [-1, 1]) { p.push({ g: G_.box(.4, 9, .4), c: IRON, m: M4(sd * 14, 4.5, z) }); p.push({ g: G_.box(14.6, .35, .35), c: IRON, m: M4(sd * 7, 12.4, z, 0, 0, sd * -.38) }); } }
   for (const sd of [-1, 1]) p.push({ g: G_.box(15.4, .2, 41), c: GLASS, m: M4(sd * 7, 12.6, 0, 0, 0, sd * -.38) });
   p.push({ g: G_.box(36, 14, 4), c: 0xd8cbb8, m: M4(0, 7, -24) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(-6, .5, 0) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(6, .5, 0) });
@@ -929,7 +929,7 @@ function buildGare() {
     for (let d = 0; d < L; d += 1.6) { const x = lerp(ax, bx, d / L), z = lerp(az, bz, d / L); sleepers.push([x, landH(x, z) + .05, z, a, 1]); }
     for (const sd of [-1, 1]) { const nx = Math.cos(a) * .75 * sd, nz = -Math.sin(a) * .75 * sd; rails.push({ g: G_.box(.12, .14, L), c: 0x7a7488, m: M4((ax + bx) / 2 + nx, (landH(ax, az) + landH(bx, bz)) / 2 + .22, (az + bz) / 2 + nz, Math.atan2(landH(ax, az) - landH(bx, bz), L), a, 0) }); } }
   addMesh(partsGeo(rails), 0, 0, 0, 1, 0);
-  instances(G_.box(2.4, .12, .4), sleepers, mat(0x8a7464));
+  instances(G_.box(2, .08, .24), sleepers, mat(0x8a7464));
   // the engine and three carriages
   const eng = partsGeo([{ g: G_.cyl(1.1, 1.1, 5, 10), c: 0x4a4a6a, m: M4(0, 2.4, .6, Math.PI / 2, 0, 0) }, { g: G_.box(2.4, 2.8, 2.2), c: 0x3a3a5a, m: M4(0, 2.6, -2.6) }, { g: G_.cyl(.35, .45, 1.6, 8), c: 0x3a3a5a, m: M4(0, 4.1, 2.4) }, { g: G_.box(2.6, .6, 7), c: 0x5a3a3a, m: M4(0, .9, 0) }, ...[-2.2, 0, 2.2].map(z => ({ g: G_.cyl(.7, .7, 2.5, 10), c: 0x6a4a4a, m: M4(0, .8, z, 0, 0, Math.PI / 2) })), { g: G_.box(.8, .6, .3), c: 0xe9c54c, m: M4(0, 2.4, 3.15) }]);
   const car = partsGeo([{ g: G_.box(2.6, 2.6, 7.2), c: 0x6a7a5a, m: M4(0, 2.2, 0) }, { g: G_.box(2.8, .3, 7.4), c: 0x5a5a6a, m: M4(0, 3.6, 0) }, ...[-2, 0, 2].map(z => ({ g: G_.box(2.7, .9, 1.2), c: 0xe8dcc0, m: M4(0, 2.6, z) }))]);
@@ -1899,7 +1899,7 @@ function updateWorld(dt, t) {
   if (TRAIN.wait > 0) { TRAIN.wait -= dt; if (TRAIN.wait <= 0) { TRAIN.dir *= -1; if (Math.hypot(P.pos.x - GARE.x, P.pos.z - GARE.z) < 160) sfx.whistle(); } }
   else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 30) { TRAIN.u = clamp(TRAIN.u, 30, TRAIN.len - 4); TRAIN.wait = 14; } }
   TRAIN.cars.forEach((c, i) => { const [x, z, a] = trainAt(TRAIN.u - i * 8); c.position.set(x, landH(x, z) + .25, z); c.rotation.y = a; });
-  { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 2.5 : 9; if (Math.random() < dt * steam && camera.position.distanceTo(TRAIN.cars[0].position) < 400) puffs.spawn(x + Math.sin(a) * 2.4, landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-.6, .6), vy: rand(2, 3.4), vz: rand(-.6, .6), life: rand(2.5, 4), s0: 2, s1: 7, r: .94, gg: .93, b: .97, a: .85 }); }
+  { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 7 : 10; if (camera.position.distanceTo(TRAIN.cars[0].position) < 400) for (let q = 0; q < 3; q++) if (Math.random() < dt * steam) { const tint = Math.random(); puffs.spawn(x + Math.sin(a) * 2.4 + rand(-.5, .5), landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-1.2, 1.2), vy: rand(1.6, 3.2), vz: rand(-1.2, 1.2), life: rand(3, 5.5), s0: 2.5, s1: rand(8, 13), r: lerp(.82, .97, tint), gg: lerp(.84, .95, tint), b: .99, a: .8 }); } }
   // the market: are we close?
   SHOP.near = state === "play" && G.mode === "walk" && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
 }
