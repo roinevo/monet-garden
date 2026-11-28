@@ -2100,7 +2100,7 @@ const FAUNA = (() => {
     ducks.forEach((d, i) => { let x, z, yaw;
       if (d.pond) { d.a += d.sp * dt; const E = POND[0]; x = E.x + Math.cos(d.a) * E.rx * d.r; z = E.z + Math.sin(d.a) * E.rz * d.r; yaw = Math.atan2(-Math.sin(d.a) * E.rx * Math.sign(d.sp), Math.cos(d.a) * E.rz * Math.sign(d.sp)); }
       else { d.u += d.sp * dt; if (d.u > .85 || d.u < .05) d.sp *= -1; const r = riverPoint(d.u, d.off, 0); x = r[0]; z = r[1]; yaw = r[2] + (d.sp < 0 ? Math.PI : 0); }
-      const hide = (state === "moment" || state === "viewtest") && Math.hypot(x - camera.position.x, z - camera.position.z) < 12; m.compose(v.set(x, Math.sin(t * 2 + d.ph) * .03, z), q.setFromEuler(e.set(0, yaw, Math.sin(t * 1.7 + d.ph) * .06)), sc.setScalar(hide ? 0 : 1.6)); dm.setMatrixAt(i, m); });
+      const hide = (state === "moment" || state === "viewtest") && Math.hypot(x - camera.position.x, z - camera.position.z) < 40; m.compose(v.set(x, Math.sin(t * 2 + d.ph) * .03, z), q.setFromEuler(e.set(0, yaw, Math.sin(t * 1.7 + d.ph) * .06)), sc.setScalar(hide ? 0 : 1.6)); dm.setMatrixAt(i, m); });
     dm.instanceMatrix.needsUpdate = true;
     birds.forEach((b, i) => { b.a += b.sp * dt; const x = b.x + Math.cos(b.a) * b.r, z = b.z + Math.sin(b.a) * b.r; const flap = Math.sin(t * 9 + b.ph);
       m.compose(v.set(x, floorAt(b.x, b.z) + b.y + Math.sin(t * .7 + b.ph) * 2, z), q.setFromEuler(e.set(0, -b.a + (b.sp > 0 ? 0 : Math.PI), flap * .15)), sc.set(1.1, 1, 1 + flap * .25)); bm.setMatrixAt(i, m); });
