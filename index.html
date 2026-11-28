@@ -805,9 +805,10 @@ function buildGiverny() {
   for (let k = 0; k < 400 && (iris.length < 70 || aga.length < 30); k++) { const a = rand(0, 6.28), e = POND[k % 2 ? 0 : 0]; const x = e.x + Math.cos(a) * (e.rx + rand(1.5, 3.5)) + rand(-8, 8), z = e.z + Math.sin(a) * (e.rz + rand(1.5, 3.5)); const pd = pondD(x, z); if (pd < .8 || pd > 4 || Math.abs(z + 38) < 4) continue; (k % 3 ? iris : aga).push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.2)]); }
   const irisGeo = (() => { const p = []; for (let k = 0; k < 9; k++) p.push({ g: G_.cone(.12, rand(1.2, 1.9), 3), c: 0x5f9a62, f: 1, m: M4(rand(-.5, .5), .8, rand(-.5, .5), rand(-.2, .2), 0, rand(-.25, .25)) }); for (let k = 0; k < 5; k++) { const x = rand(-.5, .5), z = rand(-.5, .5), y = rand(1.5, 1.9); p.push({ g: G_.cyl(.02, .02, y, 3), c: 0x5f9a62, m: M4(x, y / 2, z) }, { g: G_.cone(.13, .3, 4), c: k % 2 ? 0x7a62b8 : 0x9a86d6, m: M4(x, y + .05, z, Math.PI, 0, 0) }, { g: G_.cone(.09, .22, 4), c: 0xb8a8e6, m: M4(x, y + .18, z) }); } return partsGeo(p); })();
   for (let k = 0; k < 46; k++) { const x = 36 + rand(-7, 7), z = -19 + rand(-5, 4); if (pondD(x, z) < .3) continue; iris.push([x, landH(x, z), z, rand(0, 6), rand(.9, 1.4)]); }
-  instances(irisGeo, iris);
+  const bloomMat = paintMat(STD_FS.replace("void main(){ nearCutIt();", "varying vec2 vO; void main(){ nearCutIt(); if(vC.b>vC.g+.08 && h21(floor(vO*2.))>season.x+season.y*.95) discard;"), INST_VS, { uCol: { value: new THREE.Color(1, 1, 1) } }, { vertexColors: true });
+  instances(irisGeo, iris, bloomMat);
   const agaGeo = (() => { const p = []; for (let k = 0; k < 8; k++) p.push({ g: G_.cone(.1, 1.1, 3), c: 0x5f9a62, f: 1, m: M4(rand(-.6, .6), .5, rand(-.6, .6), rand(-.4, .4), 0, rand(-.4, .4)) }); for (let k = 0; k < 4; k++) { const x = rand(-.6, .6), z = rand(-.6, .6); p.push({ g: G_.cyl(.03, .03, 1.6, 3), c: 0x6a9a4e, m: M4(x, .8, z) }, { g: G_.ico(.32, 0), c: 0x6f7fd0, m: M4(x, 1.7, z) }); } return partsGeo(p); })();
-  instances(agaGeo, aga);
+  instances(agaGeo, aga, bloomMat);
   // Monet's flat green punt, moored by the bridge
   const punt = partsGeo([{ g: G_.box(1.4, .4, 4.4), c: 0x4e8a6a, m: M4(0, .15, 0) }, { g: G_.box(1.1, .1, 4), c: 0xb8a078, m: M4(0, .35, 0) }]);
   addMesh(punt, -18, -8, .4, 1, 0); addMesh(punt, 30, -14, 2.1, 1, 0);
