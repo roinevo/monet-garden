@@ -447,6 +447,7 @@ const STD_FS = `uniform vec3 uCol; varying vec3 vC; varying float vF;
     return mix(c,s,isG);
   }
   void main(){ nearCutIt(); vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 c=vC*uCol;
+    if(vF>2.5){ c=mix(skyHor,vec3(1.),.35)*(.85+.25*sunCol); gl_FragColor=vec4(hazeIt(c),.85); return; }  // glass: lit by the sky
     if(vF>1.5){ c=lightIt(c,n); c=mix(c,vec3(1.,.78,.42)*1.25,dusk); gl_FragColor=vec4(hazeIt(c),.85); return; }
     if(vF>.5){ float hole=vn(vP.xz*2.3+vP.y*1.7)*.6+vn(vP.xy*5.1)*.4; if(hole<season.w*.78+season.z*.18) discard; c=seasonal(c); float bl=step(.86,vn(vP.xz*1.7+vP.y*.9))*season.x; c=mix(c,vec3(.97,.82,.86),bl); }  // spring blossom on the trees
     c=mix(c,vec3(.95,.95,1.),snow*smoothstep(.45,.8,n.y)*.9);
@@ -938,7 +939,7 @@ const GARE = { x: 40, z: -430 }, TRAIN = { u: 0, dir: 1, wait: 6, pts: [] };
 function buildGare() {
   const y0 = landH(GARE.x, GARE.z), p = [], IRON = 0x5a5a7a, GLASS = 0xdfe6f0;
   for (let k = 0; k < 9; k++) { const z = -20 + k * 5; for (const sd of [-1, 1]) { p.push({ g: G_.box(.4, 9, .4), c: IRON, m: M4(sd * 14, 4.5, z) }); p.push({ g: G_.box(14.6, .35, .35), c: IRON, m: M4(sd * 7, 12.4, z, 0, 0, sd * -.38) }); } }
-  for (const sd of [-1, 1]) p.push({ g: G_.box(15.4, .2, 41), c: GLASS, m: M4(sd * 7, 12.6, 0, 0, 0, sd * -.38) });
+  for (const sd of [-1, 1]) p.push({ g: G_.box(15.4, .2, 41), c: GLASS, f: 3, m: M4(sd * 7, 12.6, 0, 0, 0, sd * -.38) });
   p.push({ g: G_.box(36, 14, 4), c: 0xd8cbb8, m: M4(0, 7, -24) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(-6, .5, 0) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(6, .5, 0) });
   addMesh(partsGeo(p), GARE.x, GARE.z, 0, 1, y0 - .2); addSolid(GARE.x, GARE.z - 24, 18, 2.4); addSolid(GARE.x - 14, GARE.z, .5, 21); addSolid(GARE.x + 14, GARE.z, .5, 21);
   // the line runs south out of the shed and west across the country to the coast
@@ -1078,7 +1079,7 @@ function defineStations() {
   station("aic111318", "ערמת החיטה: בוקר של שלג", -222, -56, SV(-222, -56, -205, -72, 46), { h: [7, 11], s: [3], txt: "בבוקר של חורף" });
   station("aic4783", "שדה הפרגים", -205, 126, { cam: [-212, 2.4, 118], look: [-215, 6, 262], fov: 46 }, LT.bloom);
   // --- Paris ---
-  station("aic16571", "תחנת סן־לזאר", 40, -388, { cam: [37, 3.2, -398], look: [40, 7, -450], fov: 58 }, null);
+  station("aic16571", "תחנת סן־לזאר", 40, -388, { cam: [36, 3.2, -392], look: [41, 27, -450], fov: 62 }, null);
   // --- the coast ---
   const cz = coastZ;
   station("aic20535", "החוף של אטרטה", -40, cz(-40) - 20, { cam: [-60, 4, cz(-60) - 10], look: [100, 9, cz(100) + 4], fov: 46 }, LT.day);
@@ -1988,7 +1989,7 @@ function updateWorld(dt, t) {
   if (TRAIN.wait > 0) { TRAIN.wait -= dt; if (TRAIN.wait <= 0) { TRAIN.dir *= -1; if (Math.hypot(P.pos.x - GARE.x, P.pos.z - GARE.z) < 160) sfx.whistle(); } }
   else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 30) { TRAIN.u = clamp(TRAIN.u, 30, TRAIN.len - 4); TRAIN.wait = 14; } }
   TRAIN.cars.forEach((c, i) => { const [x, z, a] = trainAt(TRAIN.u - i * 8); c.position.set(x, landH(x, z) + .25, z); c.rotation.y = a; });
-  { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 7 : 10; if (camera.position.distanceTo(TRAIN.cars[0].position) < 400) for (let q = 0; q < 3; q++) if (Math.random() < dt * steam) { const tint = Math.random(); puffs.spawn(x + Math.sin(a) * 2.4 + rand(-.5, .5), landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-1.2, 1.2), vy: rand(1.6, 3.2), vz: rand(-1.2, 1.2), life: rand(3, 5.5), s0: 2.5, s1: rand(8, 13), r: lerp(.82, .97, tint), gg: lerp(.84, .95, tint), b: .99, a: .8 }); } }
+  { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 7 : 10; if (camera.position.distanceTo(TRAIN.cars[0].position) < 400) for (let q = 0; q < 3; q++) if (Math.random() < dt * steam) { const tint = Math.random(); puffs.spawn(x + Math.sin(a) * 2.4 + rand(-.5, .5), landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-1.2, 1.2), vy: rand(1.6, 3.2), vz: rand(-1.2, 1.2), life: rand(3, 5.5), s0: 2.5, s1: rand(8, 13), r: lerp(.6, .95, tint), gg: lerp(.66, .94, tint), b: lerp(.88, 1, tint), a: .85 }); } }
   // Le Havre's chimneys smoke into the dawn
   if (HAVRE.chim.length && camera.position.distanceTo(tmp.set(HAVRE.x, 10, HAVRE.z)) < 500) for (const c of HAVRE.chim) if (Math.random() < dt * 2) puffs.spawn(c[0], c[1], c[2], { vx: rand(.5, 1.5), vy: rand(1, 2), vz: rand(-.3, .3), life: rand(4, 6), s0: 2, s1: 8, r: .62, gg: .6, b: .72, a: .7 });
   // the market: are we close?
