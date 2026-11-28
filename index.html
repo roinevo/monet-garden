@@ -1394,11 +1394,11 @@ function updatePeople(dt, t) {
   }
 }
 // a dry spot that lands at (nx, ny) in a station's frame, between dMin and dMax metres from its camera
-function spotInView(st, nx, ny, dMin, dMax) {
+function spotInView(st, nx, ny, dMin, dMax, avoid, gap) {
   const v = st.view, cam = new THREE.PerspectiveCamera(v.fov, 1.6, .5, 3000);
   cam.position.set(v.cam[0], v.cam[1] + floorAt(v.cam[0], v.cam[2]), v.cam[2]); cam.lookAt(v.look[0], v.look[1], v.look[2]); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   let best = null, bs = 1e9;
-  for (let dx = -dMax; dx <= dMax; dx += 1) for (let dz = -dMax; dz <= dMax; dz += 1) { const x = cam.position.x + dx, z = cam.position.z + dz, d = Math.hypot(dx, dz); if (d < dMin || d > dMax) continue; const h = landH(x, z); if (h < 1) continue;
+  for (let dx = -dMax; dx <= dMax; dx += 1) for (let dz = -dMax; dz <= dMax; dz += 1) { const x = cam.position.x + dx, z = cam.position.z + dz, d = Math.hypot(dx, dz); if (d < dMin || d > dMax) continue; const h = landH(x, z); if (h < 1) continue; if (avoid && avoid.some(q => Math.hypot(q[0] - x, q[1] - z) < (gap || 5))) continue;
     const n = new V3(x, h + 1.4, z).project(cam); if (n.z > 1) continue; const sc = Math.abs(n.x - nx) + Math.abs(n.y - ny) * 1.5; if (sc < bs) { bs = sc; best = [x, z]; } }
   return best;
 }
@@ -1427,7 +1427,7 @@ function populate() {
     if (p2) addPerson("lady", p2[0], p2[1], { ry: Math.atan2(st.view.look[0] - p2[0], st.view.look[2] - p2[1]) - .4, col: 0xe8c8d0, keep: true }); }
   for (let k = 0; k < 4; k++) addPerson(["lady", "gent", "child", "parasol"][k], 262 + k * 9, coastZ(262 + k * 9) - 20, { ry: rand(0, 6) }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
   { const st = STATIONS.find(q => q.key === "aic14598"); // fishing boats drawn up on the sand, as in "The Beach at Sainte-Adresse"
-    [[-.55, -.55], [-.2, -.62], [.15, -.5]].forEach(([nx, ny], i) => { const p = spotInView(st, nx, ny, 10, 40); if (p) addMesh(COAST.boatGeo, p[0], p[1], 1.2 + i * .5, 1, landH(p[0], p[1]), VCD); }); }
+    const used = []; [[-.55, -.55], [-.2, -.62], [.15, -.5]].forEach(([nx, ny], i) => { const p = spotInView(st, nx, ny, 10, 40, used, 7); if (p) used.push(p); if (p) addMesh(COAST.boatGeo, p[0], p[1], 1.2 + i * .5, 1, landH(p[0], p[1]), VCD); }); }
   addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
   { const st = STATIONS.find(q => q.key === "aic16571"); // travellers on the platform under the glass, as in "Arrival of the Normandy Train"
     [[-.42, -.36, "gent"], [-.3, -.4, "lady"], [.36, -.38, "gent"], [.48, -.34, "parasol"]].forEach(([nx, ny, t]) => { const p = spotInView(st, nx, ny, 13, 24); if (p) addPerson(t, p[0], p[1], { ry: rand(2.6, 3.6), keep: true, s: .72 }); }); }
