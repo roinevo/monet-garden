@@ -121,6 +121,7 @@ input[type=range]{width:100%;accent-color:#c9637f}
     <h1>הגן של מונה<span class="sig">Claude Monet</span></h1>
     <p class="sub">לטייל בתוך הציורים של קלוד מונה: בריכת החבצלות והגשר הירוק בז'יברני, ערמות החציר בשדה, הפרגים, הנהר והצפצפות, תחנת הרכבת בפריז והצוקים של אטרטה. כל ציור אמיתי הוא מקום בעולם: מגיעים לנקודה שבה מונה עמד, והנוף נצבע מחדש, משיחה אחר משיחה, עד שהוא הופך לציור עצמו.</p>
     <p class="sub" style="font-size:15.5px">מונה צייר את אותה ערמת חציר שוב ושוב, בבוקר, בשקיעה ובשלג. גם כאן: יש ציורים שנפתחים רק באור הנכון. אפשר לשנות את השעה ואת העונה בשעון שלמעלה.</p>
+    <div id="teaser" style="display:flex;gap:6px;margin:6px 0 2px;overflow:hidden"></div>
     <div class="row"><button class="btn rose" id="startBtn">להיכנס לציור</button><button class="btn ghost" id="albumBtn">🖼️ האלבום <span id="albumCount"></span></button><button class="btn ghost" id="creditsBtn">על הציורים</button></div>
     <div class="help" id="helpTxt"></div>
   </div>
@@ -1905,6 +1906,7 @@ $("creditsBtn").onclick = () => {
 };
 $("creditsBack").onclick = () => { $("creditsScr").hidden = true; $("startScr").hidden = false; };
 function buildMenu() {
+  $("teaser").innerHTML = ["aic87088", "aic64818", "aic4783", "nga61379", "nga46524", "aic16571", "aic20535", "aic16564"].map(k => `<img src="img/thumb/${k}.jpg" alt="" style="height:64px;flex:0 0 auto;border-radius:2px;box-shadow:0 2px 5px rgba(40,50,80,.3)">`).join("");
   $("albumCount").textContent = `(${STATIONS.filter(s => s.got).length}/${STATIONS.length})`;
   $("helpTxt").innerHTML = isTouch ? "גוררים אצבע כדי ללכת · ≫ מהר יותר · 🚲 אופניים · 🎈 כדור פורח (או שלוש נגיעות מהירות) · נכנסים למים כדי לחתור · השעון למעלה משנה את האור" :
     "חיצים / WASD ללכת · Shift מהר · <b>B</b> אופניים · <b>רווח ×3</b> או F כדור פורח · נכנסים למים כדי לחתור · <b>T</b> השעה והעונה · E פעולה · M מפה · K ציור משלכם · P הפסקה";
