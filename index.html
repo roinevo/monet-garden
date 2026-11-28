@@ -676,6 +676,7 @@ function buildWorld() {
       vec3 g1=vec3(.45,.62,.32), g2=vec3(.62,.7,.36), g3=vec3(.38,.56,.42);
       vec3 c=mix(g1,g2,smoothstep(.35,.65,n)); c=mix(c,g3,smoothstep(.55,.8,n2)*.5);
       c=mix(c,c*vec3(1.1,1.05,.8),step(.82,n3)*.5);
+      c=mix(c,vec3(.66,.64,.36)+vec3(.08,.02,0.)*n2,season.z*.45); c=mix(c,c*vec3(.95,1.08,.9),season.x*.5);
       // wildflowers in the meadow
       vec2 fq=p*2.2; vec2 fcell=floor(fq); float fl=step(.95,h21(fcell))*step(.45,n)*step(length(fract(fq)-.5),.28);
       c=mix(c,mix(vec3(.95,.85,.4),vec3(.85,.6,.8),step(.5,h21(fcell+3.))),fl*(season.x+season.y)*.8);
@@ -1533,6 +1534,7 @@ function updatePlay(dt) {
   P.fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
   const nx = P.pos.x + P.fwd.x * G.spd * dt, nz = P.pos.z + P.fwd.z * G.spd * dt;
   const hN = landH(nx, nz);
+  if ((m === "walk" || m === "bike") && landH(P.pos.x, P.pos.z) < -.4 && bridgeAt(P.pos.x, P.pos.z) === null) { setMode("boat"); }
   if (m === "walk" || m === "bike") {
     if (hN > -.25 || bridgeAt(nx, nz) !== null) { P.pos.x = nx; P.pos.z = nz; }
     else if (m === "walk" && G.spd > .5) { // walking into water: Monet's punt is waiting
