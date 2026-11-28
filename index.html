@@ -1333,7 +1333,7 @@ function npcLine(p) {
   if (p.line) return p.line[(Math.random() * p.line.length) | 0];
   const r = Math.random();
   // about one line in four is a hint
-  if (r < .25) { const s = nearestStation(p.mesh.position); if (s) { const dx = s.x - p.mesh.position.x, dz = s.z - p.mesh.position.z, d = Math.round(Math.hypot(dx, dz)); const lt = s.light ? ` אבל צריך לבוא ${s.light.txt}` : ""; return [`מונה עמד פעם ליד ${s.place}. זה ${DIR_TXT(dx, dz)}, בערך ${d} צעדים${lt}`, `שווה ללכת ${DIR_TXT(dx, dz)} אל ${s.place}`][(Math.random() * 2) | 0]; } }
+  if (r < .25) { const s = nearestStation(p.mesh.position); if (s) { const dx = s.x - p.mesh.position.x, dz = s.z - p.mesh.position.z, d = Math.round(Math.hypot(dx, dz)); const lt = s.light ? ` רק צריך לבוא ${s.light.txt}.` : ""; if (d < 25) return `הכן של מונה ממש כאן, ${d} צעדים מכאן.${lt}`; return [`מונה עמד פעם ליד ${s.place}. זה ${DIR_TXT(dx, dz)}, בערך ${d} צעדים.${lt}`, `שווה ללכת ${DIR_TXT(dx, dz)} אל ${s.place}.${lt}`][(Math.random() * 2) | 0]; } }
   // reactions to the player and the moment
   if (r < .4) { const R = [];
     if (G.mode === "bike") R.push("אופניים! ההמצאה הכי מהירה מאז הרכבת", "זהירות עם האופניים, יש כאן ברווזים");
