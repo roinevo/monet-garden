@@ -1631,7 +1631,7 @@ function updatePlay(dt) {
   let near = null, nd = 7;
   if (G.mode !== "balloon") for (const p of PEOPLE) { if (!p.mesh.visible) continue; const d = p.mesh.position.distanceTo(P.pos); if (d < nd) { nd = d; near = p; } }
   if (near && near !== talkP) { talkP = near; sayBubble(near, npcLine(near)); sfx.talk(); }
-  if (talkP) { talkT -= dt; const v = tmp.copy(talkP.mesh.position); v.y += 4.2; v.project(camera); const b = $("bubble"); if (talkT > 0 && v.z < 1) { b.hidden = false; const hw = b.offsetWidth / 2 || 120, px = (v.x * .5 + .5) * innerWidth, cx = clamp(px, hw + 12, innerWidth - hw - 12); b.style.left = cx + "px"; b.style.top = clamp((-v.y * .5 + .5) * innerHeight - 12, b.offsetHeight + 60, innerHeight - 40) + "px"; b.style.setProperty("--tx", clamp(px - cx + hw, 14, hw * 2 - 14) + "px"); } else { b.hidden = true; if (talkT <= 0 && (!near || near !== talkP) && talkP.mesh.position.distanceTo(P.pos) > 9) talkP = null; } }
+  if (talkP) { talkT -= dt; const v = tmp.copy(talkP.mesh.position); v.y += 4.2; v.project(camera); const b = $("bubble"); if (talkT > 0 && v.z < 1) { b.hidden = false; const hw = Math.min(b.offsetWidth / 2 || 140, innerWidth / 2 - 14), px = (v.x * .5 + .5) * innerWidth, cx = clamp(px, hw + 12, innerWidth - hw - 12); b.style.left = cx + "px"; b.style.top = clamp((-v.y * .5 + .5) * innerHeight - 12, b.offsetHeight + 60, innerHeight - 40) + "px"; b.style.setProperty("--tx", clamp(px - cx + hw, 14, hw * 2 - 14) + "px"); } else { b.hidden = true; if (talkT <= 0 && (!near || near !== talkP) && talkP.mesh.position.distanceTo(P.pos) > 9) talkP = null; } }
   updateDrops(dt); updateMoments(dt); updateCompass(); updateAct();
   music.setAmb(sstep(60, 10, Math.min(Math.abs(pondD(P.pos.x, P.pos.z)), riverInfo(P.pos.x, P.pos.z).d - 20, Math.max(0, coastZ(P.pos.x) - P.pos.z))), G.mode === "balloon" ? 1 : 0);
 }
@@ -2100,7 +2100,7 @@ function updateChats(dt) {
   const p = CHAT.pair[CHAT.i], v = tmp2.copy(p.mesh.position); v.y += 4; v.project(camera);
   if (v.z > 1 || Math.abs(v.x) > 1.1) { B2.hidden = true; return; }
   B2.innerHTML = `<b>${p.name || KIND_NAME[p.type] || "עוברת אורח"}</b>${CHAT.pair[2][CHAT.i]}`; B2.hidden = false;
-  B2.style.left = clamp((v.x * .5 + .5) * innerWidth, 130, innerWidth - 130) + "px"; B2.style.top = clamp((-v.y * .5 + .5) * innerHeight - 10, 120, innerHeight - 60) + "px";
+  { const hw2 = Math.min(B2.offsetWidth / 2 || 130, innerWidth / 2 - 14); B2.style.left = clamp((v.x * .5 + .5) * innerWidth, hw2 + 12, innerWidth - hw2 - 12) + "px"; } B2.style.top = clamp((-v.y * .5 + .5) * innerHeight - 10, 120, innerHeight - 60) + "px";
 }
 
 /* ---------- loop ---------- */
@@ -2236,6 +2236,7 @@ if (mFu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play
 if (/revisit/.test(HASH)) setTimeout(() => { const s = STATIONS[0]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 2, 0, s.z + 2); setMode("walk"); for (let i = 0; i < 10; i++) step(1 / 30); console.log("[revisit] act=" + (ACT && ACT.label)); doAct(); for (let i = 0; i < 13 * 30; i++) step(1 / 30); console.log("[revisit] state=" + state + " have=" + SAVE.have.length); }, 600);
 if (/flytest/.test(HASH)) setTimeout(() => { const s = STATIONS[22]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; setMode("walk"); FLY.to = s; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; for (let i = 0; i < 4 * 30; i++) step(1 / 30); console.log("[fly] mid " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode); for (let i = 0; i < 8 * 30; i++) step(1 / 30); console.log("[fly] end " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode + " target=" + s.x.toFixed(0) + "," + s.z.toFixed(0)); }, 600);
 { const mc = HASH.match(/cover=([\d.]+)/); if (mc) CLOCK.coverSet = +mc[1]; }
+if (/bubdbg/.test(HASH)) setTimeout(() => { const r = $("bubble").getBoundingClientRect(); console.log(`[bub] iw=${innerWidth} left=${$("bubble").style.left} rect=${r.left.toFixed(0)},${r.right.toFixed(0)} w=${$("bubble").offsetWidth} hidden=${$("bubble").hidden}`); }, 9000);
 })();
 </script>
 </body>
