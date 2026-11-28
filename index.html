@@ -890,6 +890,12 @@ function buildTown() {
   p.push({ g: G_.box(10, 38, 10), c: S, m: M4(22, 19, -1) }, { g: G_.cyl(4, 4.6, 9, 8), c: S2, m: M4(22, 42, -1) });
   p.push({ g: G_.cyl(1.8, 2.6, 14, 8), c: 0x8a8a9e, m: M4(0, 37, -18) }, { g: G_.cone(2.2, 30, 8), c: 0x7e7e94, m: M4(0, 59, -18) });
   p.push({ g: G_.box(14, 22, 40), c: S2, m: M4(0, 11, -24) });
+  // Gothic lace: ribs, niches, gables, pinnacles, tower lancets, a gallery
+  for (let k = 0; k < 17; k++) { const x = -16 + k * 2; p.push({ g: G_.box(.35, 26, .5), c: k % 2 ? S2 : 0xe6d8c2, m: M4(x, 15, 5.6) }); }
+  for (let row = 0; row < 2; row++) for (let k = 0; k < 11; k++) { const x = -15 + k * 3, y = 18 + row * 6; p.push({ g: G_.box(1.4, 3.6, .5), c: 0x9a94a8, m: M4(x, y, 5.5) }, { g: G_.cone(1, 1.6, 4), c: S2, m: M4(x, y + 2.6, 5.7, 0, Math.PI / 4, 0) }); }
+  for (const [x, w] of [[-11, 7], [0, 10], [11, 7]]) { const g = prism(w, w * .9, 1.2); p.push({ g, c: 0xe8dcc6, m: M4(x, x ? 13.5 : 17.5, 6.3) }); p.push({ g: G_.cone(.5, 4, 4), c: S2, m: M4(x - w / 2, (x ? 13.5 : 17.5) + 2, 6.4) }, { g: G_.cone(.5, 4, 4), c: S2, m: M4(x + w / 2, (x ? 13.5 : 17.5) + 2, 6.4) }); }
+  for (const tx of [-22, 22]) { for (let lv = 0; lv < 3; lv++) for (const dx of [-2.2, 0, 2.2]) p.push({ g: G_.box(1.1, 5, .4), c: 0x7a7896, m: M4(tx + dx, 20 + lv * 8, 4.1) }); for (const dx of [-4.6, 4.6]) p.push({ g: G_.cone(.9, 7, 4), c: S2, m: M4(tx + dx, tx < 0 ? 47 : 40, 3.6) }); }
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; p.push({ g: G_.box(.3, 3.2, .3), c: 0xe8dcc6, m: M4(Math.sin(a) * 1.6, 22 + Math.cos(a) * 1.6, 5.75, 0, 0, -a) }); }
   CATHEDRAL.mesh = addMesh(partsGeo(p), fx, fz, 0, 1, landH(fx, fz) - .5);
   // timber-framed houses around the square
   const th = []; for (let k = 0; k < 16; k++) { const a = k < 8 ? -1 : 1; const x = TOWN.x + a * rand(52, 70), z = TOWN.z + rand(-20, 40); th.push([x, landH(x, z) - .3, z, a > 0 ? -Math.PI / 2 : Math.PI / 2, rand(.95, 1.2), rand(1.1, 1.5)]); }
