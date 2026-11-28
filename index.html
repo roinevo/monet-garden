@@ -409,10 +409,10 @@ const LIGHT = {
   ambTop: { value: new THREE.Color(.55, .62, .8) }, ambBot: { value: new THREE.Color(.45, .42, .4) },
   fogCol: { value: new THREE.Color(.85, .86, .88) }, fogNear: { value: 60 }, fogFar: { value: 900 },
   time: { value: 0 }, snow: { value: 0 }, season: { value: new THREE.Vector4(0, 1, 0, 0) }, nearCut: { value: 0 }, clipY: { value: -1e6 },
-  dusk: { value: 0 }, skyTop: { value: new THREE.Color(.45, .6, .85) }, skyHor: { value: new THREE.Color(.9, .88, .85) }, sunGlow: { value: new THREE.Color(1, .9, .7) }, mist: { value: 0 }
+  dusk: { value: 0 }, skyTop: { value: new THREE.Color(.45, .6, .85) }, skyHor: { value: new THREE.Color(.9, .88, .85) }, sunGlow: { value: new THREE.Color(1, .9, .7) }, mist: { value: 0 }, cover: { value: 0 }
 };
 const TIME = LIGHT.time;
-const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,sunGlow; uniform float fogNear,fogFar,time,snow,nearCut,mist,clipY,dusk; uniform vec4 season;
+const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,sunGlow; uniform float fogNear,fogFar,time,snow,nearCut,mist,clipY,dusk,cover; uniform vec4 season;
   varying vec3 vP; varying vec3 vN; varying float vDist;
   ${NOISE_GLSL}
   vec3 lightIt(vec3 alb, vec3 n){ float d=max(dot(n,sunDir),0.); float wrap=max(dot(n,sunDir)*.5+.5,0.); vec3 amb=mix(ambBot,ambTop,n.y*.5+.5);
@@ -655,7 +655,7 @@ function buildWorld() {
   SKY = new THREE.Mesh(new THREE.SphereGeometry(2800, 40, 20), paintMat(`
     void main(){ vec3 d=normalize(vP-cameraPosition); vec3 c=skyCol(d);
       float y=max(d.y,0.); vec2 q=d.xz/(y+.12)*1.4+vec2(time*.004,0.);
-      float n=fbm(q+3.)*.7+fbm(q*2.3)*.3; float cl=smoothstep(.52,.72,n)*smoothstep(.0,.08,y)*(1.-smoothstep(.45,.8,y));
+      float n=fbm(q+3.)*.7+fbm(q*2.3)*.3; float cl=smoothstep(.52-cover*.32,.72-cover*.2,n)*smoothstep(.0,.08,y)*(1.-smoothstep(.45,.8,y)*(1.-cover));
       vec3 cc=mix(skyHor*1.05,vec3(1.),.55)+sunGlow*.25; cc=mix(cc*vec3(.86,.84,.95),cc,smoothstep(.5,.8,n));
       c=mix(c,cc,cl*.85);
       c=mix(c,fogCol,mist*.5*(1.-smoothstep(.0,.35,y)));
@@ -1134,6 +1134,13 @@ function updateLight(dt) {
   mixC(LIGHT.sunCol.value, [1.05, 1, .9], [1.15, .68, .42], gold).multiplyScalar(day * (1 - win * .2) * .95 + .02);
   LIGHT.ambTop.value.copy(LIGHT.skyTop.value).lerp(_c1.setRGB(.62, .55, .82), .35).multiplyScalar(.85 + .2 * day);
   mixC(LIGHT.ambBot.value, [.5, .46, .4], [.55, .42, .4], gold).multiplyScalar(.6 + .25 * day).lerp(_c1.setRGB(.75, .76, .86), win * .5);
+  // weather: a cloud cover drifting over the days, greyer in autumn and winter
+  const wantCover = clamp(.5 + .5 * Math.sin(T * .011 + 1.3) * Math.sin(T * .0047) + (sw.z * .15 + sw.w * .3) - .25, 0, 1);
+  CLOCK.cover = CLOCK.coverSet !== undefined ? CLOCK.coverSet : lerp(CLOCK.cover || 0, wantCover, Math.min(1, dt * .2));
+  const cv = CLOCK.cover; LIGHT.cover.value = cv;
+  LIGHT.sunCol.value.multiplyScalar(1 - cv * .55); LIGHT.sunGlow.value.multiplyScalar(1 - cv * .7);
+  LIGHT.skyTop.value.lerp(_c1.setRGB(.66, .68, .76), cv * .6); LIGHT.skyHor.value.lerp(_c1.setRGB(.82, .82, .86), cv * .5);
+  LIGHT.ambTop.value.multiplyScalar(1 + cv * .15);
   const mist = (1 - sstep(6.8, 9.2, h)) * (1 - win * .5);
   LIGHT.mist.value = mist;
   LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4);
@@ -1798,7 +1805,7 @@ function renderClock() {
   const h = CLOCK.hour, a = (h - 12) / 12 * Math.PI * 2;
   const day = h > 6.5 && h < 19.5, sx = Math.sin(a) * 9, sy = -Math.cos(a) * 9;
   $("clockSvg").innerHTML = `<circle r="14" fill="${["#f2d6e0", "#cfe3f2", "#f2dcc0", "#e6e8f2"][CLOCK.season]}"/><path d="M-14,4 A14,14 0 0 0 14,4 Z" fill="${["#9fcf8f", "#8fbf6a", "#d9a45a", "#f4f4fa"][CLOCK.season]}"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.6" fill="${day ? "#f2c14e" : "#f4efe2"}" stroke="#c9637f" stroke-width=".8"/>`;
-  $("clockTxt").textContent = `${fmtHour(h)} · ${SEASON_NAME[CLOCK.season]}`;
+  $("clockTxt").textContent = `${fmtHour(h)} · ${SEASON_NAME[CLOCK.season]}` + ((CLOCK.cover || 0) > .6 ? " · ☁️" : (CLOCK.cover || 0) < .25 && h > 7 && h < 19 ? " · ☀️" : "");
 }
 function nearestStation(p, any) { let best = null, bd = 1e9; for (const s of STATIONS) if (!s.got || any) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; best = s; } } return best; }
 let target = null;
@@ -2184,6 +2191,7 @@ if (mFu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play
   console.log(`[full] have=${SAVE.have.length}/${STATIONS.length} teleports=${tele} missing=${STATIONS.filter(s => !s.got).map(s => s.key).join(",")} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); state = "viewtest"; }, 600);
 if (/revisit/.test(HASH)) setTimeout(() => { const s = STATIONS[0]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 2, 0, s.z + 2); setMode("walk"); for (let i = 0; i < 10; i++) step(1 / 30); console.log("[revisit] act=" + (ACT && ACT.label)); doAct(); for (let i = 0; i < 13 * 30; i++) step(1 / 30); console.log("[revisit] state=" + state + " have=" + SAVE.have.length); }, 600);
 if (/flytest/.test(HASH)) setTimeout(() => { const s = STATIONS[22]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; setMode("walk"); FLY.to = s; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; for (let i = 0; i < 4 * 30; i++) step(1 / 30); console.log("[fly] mid " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode); for (let i = 0; i < 8 * 30; i++) step(1 / 30); console.log("[fly] end " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode + " target=" + s.x.toFixed(0) + "," + s.z.toFixed(0)); }, 600);
+{ const mc = HASH.match(/cover=([\d.]+)/); if (mc) CLOCK.coverSet = +mc[1]; }
 })();
 </script>
 </body>
