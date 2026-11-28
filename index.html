@@ -2029,7 +2029,7 @@ function updateWorld(dt, t) {
   // Le Havre's chimneys smoke into the dawn
   if (HAVRE.chim.length && camera.position.distanceTo(tmp.set(HAVRE.x, 10, HAVRE.z)) < 500) for (const c of HAVRE.chim) if (Math.random() < dt * 2) puffs.spawn(c[0], c[1], c[2], { vx: rand(.5, 1.5), vy: rand(1, 2), vz: rand(-.3, .3), life: rand(4, 6), s0: 2, s1: 8, r: .62, gg: .6, b: .72, a: .7 });
   // the market: are we close?
-  SHOP.near = state === "play" && G.mode === "walk" && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
+  SHOP.near = state === "play" && (G.mode === "walk" || G.mode === "bike") && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
   // places sound like themselves: surf on the coast, the engine at the station, voices in the market
   if (AC && !muted && state === "play") { SND.t -= dt; if (SND.t <= 0) { SND.t = .25; const now = AC.currentTime;
     const seaD = coastZ(P.pos.x) - P.pos.z; if (seaD < 90 && Math.random() < .09) noiseHit(now, rand(500, 900), .4, rand(1.6, 2.6), .07 * sstep(90, 10, seaD), "lowpass");
