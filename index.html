@@ -871,8 +871,8 @@ function buildFields() {
   instances(KIT.house(0xe8d8c8, 0x9a8a9a), fh);
   // poppies: thousands of red dabs; poplars in a row behind them, as in "Poppy Field (Giverny)"
   const pop = []; for (let k = 0; k < 1600; k++) { const x = rand(-325, -100), z = rand(100, 252); if (Math.random() < .5 && Math.sin(x * .03 + z * .05) < -.2) continue; pop.push([x, landH(x, z) + .35, z, rand(0, 6), rand(.6, 1.1)]); }
-  const popMat = paintMat(`varying vec3 vC; varying float vF; void main(){ nearCutIt(); vec3 n=normalize(vN); vec3 c=vec3(.88,.2,.14)*vC; float vis=season.y+season.x*.5; if(h21(floor(vP.xz*3.))>vis) discard; gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`);
-  instances(G_.ico(.28, 0), pop, popMat, (o, c) => c.setRGB(rand(.9, 1.1), rand(.8, 1.3), rand(.8, 1.2)));
+  const popMat = paintMat(`varying vec3 vC; varying float vF; void main(){ nearCutIt(); vec3 n=normalize(vN); vec3 c=vec3(.95,.26,.16)*vC; float vis=season.y+season.x*.5; if(h21(floor(vP.xz*3.))>vis) discard; gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`);
+  instances(G_.ico(.2, 0), pop, popMat, (o, c) => c.setRGB(rand(.9, 1.1), rand(.8, 1.3), rand(.8, 1.2)));
   const pp = []; for (let k = 0; k < 14; k++) { const x = -300 + k * 15, z = 262 + Math.sin(k) * 2; pp.push([x, landH(x, z) - .3, z, rand(0, 6), rand(.95, 1.1), rand(1.2, 1.45)]); }
   instances(KIT.poplar(), pp);
 }
@@ -1609,6 +1609,8 @@ function updateMoment(dt) {
     state = "play"; M_.s.marker.visible = true; post.uniforms.pMix.value = 0; $("cap").classList.remove("on");
     walker.visible = true; bike.visible = G.mode === "bike"; rowboat.visible = G.mode === "boat";
     const n = STATIONS.filter(s => s.got).length;
+    if (n === STATIONS.length) { setTimeout(showEnding, 2600); }
+    else if (n % 5 === 0) { SAVE.spent = (SAVE.spent || 0) - 5; writeSave(SAVE); renderHUD(); setTimeout(() => toast(`🎨 ${n} ציורים! מונה משאיר לכם 5 טיפות צבע במתנה`, 3.2), 2600); }
     toast(n === STATIONS.length ? "כל הציורים באלבום! 🎉\nהעולם של מונה שלכם" : `🖼️ נוסף לאלבום · ${n}/${STATIONS.length}` + (n === 1 ? "\nהאלבום פתוח בכפתור 🖼️ למעלה" : ""), n === 1 ? 4 : 2.4);
     GUIDE.note("painting");
   }
@@ -1806,6 +1808,12 @@ $("mapCv").addEventListener("click", e => {
 });
 $("mapClose").onclick = toggleMap;
 
+/* ---------- the end: every painting found ---------- */
+function showEnding() {
+  if (state !== "play") return; state = "album"; showAlbum(); sfx.finale();
+  $("albumScr").querySelector("h1").textContent = "כל הציורים נמצאו 🎉";
+  $("albumSub").innerHTML = "עברתם בכל המקומות שבהם מונה עמד, וחיכיתם לכל אור שהוא חיכה לו. <br>\"אני מצייר את האוויר שמסביב לגשר, לבית, לסירה: את יופי האוויר שבו הם נמצאים\" (קלוד מונה). <br>העולם נשאר פתוח: אפשר להמשיך לטייל, לחפש רגעי אור ולצייר עם הכן.";
+}
 /* ---------- menu, album, credits ---------- */
 function showAlbum() {
   $("albumScr").querySelector("h1").textContent = "האלבום"; $("albumBack").textContent = "חזרה";
@@ -2020,6 +2028,7 @@ if (mL) setTimeout(() => { const s = STATIONS[+mL[1]]; enterWorld(); introT = 7.
   for (let i = 0; i < 10; i++) step(1 / 30); console.log(`[lapse] act=${ACT && ACT.label} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); doAct();
   const n = Math.round(+mL[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[lapse] t=${mL[2]} state hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season} have=${SAVE.have.length} moment=${MOMENT.s && MOMENT.s.key}`); }, 600);
 if (/chatlog/.test(HASH)) setTimeout(() => { for (let i = 0; i < 270; i++) step(1 / 30); console.log("[chat] b2=" + (B2.hidden ? "hidden" : B2.textContent) + " | b1=" + ($("bubble").hidden ? "hidden" : $("bubble").textContent)); }, 2500);
+if (/endtest/.test(HASH)) setTimeout(() => { STATIONS.forEach((s, i) => { if (i) { s.got = true; s.col.visible = false; } }); const s = STATIONS[0]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x, 0, s.z + 6); setMode("walk"); startMoment(s); for (let i = 0; i < 14 * 30; i++) step(1 / 30); console.log("[end] state=" + state + " h1=" + $("albumScr").querySelector("h1").textContent); }, 1500);
 })();
 </script>
 </body>
