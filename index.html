@@ -1866,7 +1866,8 @@ function renderMap() {
 $("mapCv").addEventListener("click", e => {
   const r = e.target.getBoundingClientRect(); const mx = (e.clientX - r.left) / r.width * e.target.width, my = (e.clientY - r.top) / r.height * e.target.height;
   let best = null, bd = 22; for (const s of STATIONS) { const [x, y] = toMap(s.x, s.z, e.target.width, e.target.height); const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = s; } }
-  if (best) { target = best; $("mapInfo").textContent = (best.got ? "✔ " : "🎯 ") + PAINT[best.key][0] + " · " + best.place + (best.light ? " · " + best.light.txt : ""); renderMap(); }
+  if (best) { target = best; $("mapInfo").innerHTML = (best.got ? "✔ " : "🎯 ") + PAINT[best.key][0] + " · " + best.place + (best.light ? " · " + best.light.txt : "") + (best.got ? ` <button class="btn" id="flyBtn" style="padding:3px 12px;font-size:14px">🎈 לטוס לשם</button>` : ""); renderMap();
+    if (best.got) $("flyBtn").onclick = () => { toggleMap(); FLY.to = best; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; G.anim = null; toast("🎈 טסים אל " + best.place, 2); }; }
 });
 $("mapClose").onclick = toggleMap;
 
@@ -1987,9 +1988,17 @@ function updateWeather(dt) {
     if (Math.random() < n * sw.x * .1) puffs.spawn(x, y - 6, z, { vx: rand(-1, 1), vy: rand(-.8, -.4), vz: rand(-1, 1), life: 14, s0: .3, s1: .28, r: .98, gg: .82, b: .88, a: .95 });
   }
 }
+/* ---------- balloon trip from the map ---------- */
+const FLY = { to: null, t: 0, from: null };
+function updateFly(dt) {
+  if (!FLY.to || state !== "play") return; FLY.t += dt; const D = Math.hypot(FLY.to.x - FLY.from.x, FLY.to.z - FLY.from.z), dur = clamp(D / 40, 3, 9), u = smooth(clamp(FLY.t / dur, 0, 1));
+  P.pos.x = lerp(FLY.from.x, FLY.to.x + 4, u); P.pos.z = lerp(FLY.from.z, FLY.to.z + 4, u); P.yaw = Math.atan2(FLY.to.x - FLY.from.x, FLY.to.z - FLY.from.z); P.fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
+  G.alt = Math.sin(Math.PI * u) * .9 + .1; G.spd = 0;
+  if (FLY.t >= dur) { FLY.to = null; setMode("walk"); toast("נחתנו 🚶", 1.4); }
+}
 /* ---------- living world ---------- */
 function updateWorld(dt, t) {
-  updatePeople(dt, t); FAUNA.update(dt, t); if (state === "play" || state === "menu") updateWeather(dt);
+  updatePeople(dt, t); FAUNA.update(dt, t); updateFly(dt); if (state === "play" || state === "menu") updateWeather(dt);
   // sailboats tack up and down the broad river
   for (const b of SAILBOATS) { b.u += b.v * dt; if (b.u > .82 || b.u < .48) b.v *= -1; const [x, z, a] = riverPoint(b.u, b.side, 0); b.m.position.set(x, Math.sin(t * 1.3 + b.ph) * .1, z); b.m.rotation.set(0, a + (b.v < 0 ? Math.PI : 0), Math.sin(t * .8 + b.ph) * .06 + .08); }
   for (const b of SEABOATS) { b.m.position.set(b.x + Math.sin(t * .05 + b.ph) * 30, Math.sin(t * 1.1 + b.ph) * .3, b.z); b.m.rotation.z = Math.sin(t * 1.3 + b.ph) * .08; }
@@ -2171,6 +2180,7 @@ if (mFu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play
   }
   console.log(`[full] have=${SAVE.have.length}/${STATIONS.length} teleports=${tele} missing=${STATIONS.filter(s => !s.got).map(s => s.key).join(",")} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); state = "viewtest"; }, 600);
 if (/revisit/.test(HASH)) setTimeout(() => { const s = STATIONS[0]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 2, 0, s.z + 2); setMode("walk"); for (let i = 0; i < 10; i++) step(1 / 30); console.log("[revisit] act=" + (ACT && ACT.label)); doAct(); for (let i = 0; i < 13 * 30; i++) step(1 / 30); console.log("[revisit] state=" + state + " have=" + SAVE.have.length); }, 600);
+if (/flytest/.test(HASH)) setTimeout(() => { const s = STATIONS[22]; s.got = true; enterWorld(); introT = 7.6; step(.05); state = "play"; setMode("walk"); FLY.to = s; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; for (let i = 0; i < 4 * 30; i++) step(1 / 30); console.log("[fly] mid " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode); for (let i = 0; i < 8 * 30; i++) step(1 / 30); console.log("[fly] end " + P.pos.toArray().map(v => v.toFixed(0)) + " mode=" + G.mode + " target=" + s.x.toFixed(0) + "," + s.z.toFixed(0)); }, 600);
 })();
 </script>
 </body>
