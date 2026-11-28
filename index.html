@@ -840,7 +840,7 @@ function buildGiverny() {
   instances(G_.ico(.24, 0), roses, flowerMat, (o, c) => c.set(o[6]));
   // nasturtiums spilling over the allée
   const nas = []; for (let k = 0; k < 80; k++) { const z = rand(-116, -50), sd = k % 2 ? 1 : -1; nas.push([sd * rand(1.4, 2.6), 1.5, z, rand(0, 6), rand(.6, 1)]); }
-  instances(partsGeo([{ g: G_.ico(.5, 0), c: 0x6f9a4e, m: M4(0, 0, 0, 0, 0, 0, 1.4, .5, 1.4) }, { g: G_.ico(.22, 0), c: 0xef8a3c, m: M4(.3, .25, .2) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.3, .2, -.2) }]), nas, flowerMat);
+  instances(partsGeo([{ g: G_.ico(.5, 0), c: 0x6f9a4e, m: M4(0, 0, 0, 0, 0, 0, 1.4, .5, 1.4) }, { g: G_.ico(.22, 0), c: 0xef8a3c, m: M4(.3, .25, .2) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.3, .2, -.2) }]), nas, (() => { const m = flowerMat.clone(); m.vertexColors = true; return m; })());
   // garden trees and the wall along the road
   const gt = []; for (let k = 0; k < 18; k++) { const x = (k % 2 ? 1 : -1) * rand(38, 60), z = rand(-140, -48); gt.push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.15)]); }
   instances(KIT.tree(), gt);
