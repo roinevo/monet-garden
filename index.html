@@ -1890,6 +1890,7 @@ function renderClock() {
 function nearestStation(p, any) { let best = null, bd = 1e9; for (const s of STATIONS) if (!s.got || any) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; best = s; } } return best; }
 let target = null;
 function updateCompass() {
+  if (target && target.mom && (target.mom.got || !momentOpen(target.mom))) target = null;
   const s = (target && !target.got) ? target : nearestStation(P.pos); if (!s) { $("compass").hidden = true; $("cdist").textContent = ""; return; }
   $("compass").hidden = false;
   const ang = wrapA(Math.atan2(s.x - P.pos.x, s.z - P.pos.z) - P.yaw);
@@ -1956,6 +1957,7 @@ function renderMap() {
 $("mapCv").addEventListener("click", e => {
   const r = e.target.getBoundingClientRect(); const mx = (e.clientX - r.left) / r.width * e.target.width, my = (e.clientY - r.top) / r.height * e.target.height;
   let best = null, bd = 22; for (const s of STATIONS) { const [x, y] = toMap(s.x, s.z, e.target.width, e.target.height); const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = s; } }
+  if (!best) { for (const m of MOMENTS) if (!m.got && momentOpen(m)) { const [x, y] = toMap(m.x, m.z, e.target.width, e.target.height); if (Math.hypot(x - mx, y - my) < 16) { target = { x: m.x, z: m.z, place: "✨ " + m.name, got: false, mom: m }; $("mapInfo").textContent = "✨ " + m.name + " · המצפן מכוון לשם. הוא ייעלם כשהאור ישתנה"; renderMap(); return; } } }
   if (best) { target = best; $("mapInfo").innerHTML = (best.got ? "✔ " : "🎯 ") + PAINT[best.key][0] + " · " + best.place + (best.light ? " · " + best.light.txt : "") + (best.got ? ` <button class="btn" id="flyBtn" style="padding:3px 12px;font-size:14px">🎈 לטוס לשם</button>` : ""); renderMap();
     if (best.got) $("flyBtn").onclick = () => { toggleMap(); FLY.to = best; FLY.t = 0; FLY.from = P.pos.clone(); setMode("balloon"); G.alt = 1; G.anim = null; toast("🎈 טסים אל " + best.place, 2); }; }
 });
@@ -2280,6 +2282,7 @@ if (/bubdbg/.test(HASH)) setTimeout(() => { const r = $("bubble").getBoundingCli
 if (/esctest/.test(HASH)) setTimeout(() => { state = "album"; showAlbum(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] album hidden=" + $("albumScr").hidden + " state=" + state); openTime(); dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" })); console.log("[esc] time hidden=" + $("timeScr").hidden + " state=" + state); }, 2500);
 if (/seriestest/.test(HASH)) setTimeout(() => { const K = ["aic64818", "aic14624", "aic81545", "aic100191", "aic16560"]; STATIONS.forEach(s => { if (K.includes(s.key)) { s.got = true; SAVE.have.push(s.key); } }); const s = STATIONS.find(q => q.key === "aic111318"); enterWorld(); introT = 7.6; step(.05); state = "play"; startMoment(s); for (let i = 0; i < 12 * 30; i++) step(1 / 30); }, 1500);
 if (/rouentest/.test(HASH)) setTimeout(() => { const a = STATIONS.find(q => q.key === "nga46524"); a.got = true; SAVE.have.push(a.key); const s = STATIONS.find(q => q.key === "nga46654"); enterWorld(); introT = 7.6; step(.05); state = "play"; startMoment(s); for (let i = 0; i < 12 * 30; i++) step(1 / 30); }, 1500);
+if (/momtarget/.test(HASH)) setTimeout(() => { const m = MOMENTS.find(q => momentOpen(q)); target = { x: m.x, z: m.z, place: "✨ " + m.name, got: false, mom: m }; for (let i = 0; i < 5; i++) step(1 / 30); console.log("[mt] " + $("cdist").textContent); }, 2500);
 })();
 </script>
 </body>
