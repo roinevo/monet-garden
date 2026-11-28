@@ -622,7 +622,7 @@ const KIT = {
     return partsGeo(p);
   },
   shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return clearGeo(partsGeo(p)); },
-  stack: () => partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: new THREE.SphereGeometry(4.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), c: 0xd0a062, m: M4(0, 3.4, 0, 0, 0, 0, 1, .9, 1) }, { g: G_.cone(.9, 1.4, 10), c: 0xb88850, m: M4(0, 7.3, 0) }]),
+  stack: () => partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: G_.cone(4.3, 4.6, 16), c: 0xd0a062, m: M4(0, 5.6, 0) }, { g: G_.cyl(4.3, 4.1, .5, 16), c: 0xb88850, m: M4(0, 3.4, 0) }, { g: G_.cone(.7, 1.2, 8), c: 0xb88850, m: M4(0, 8.1, 0) }]),
   house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, m: M4(-2, 3, 3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
   rock: () => partsGeo([{ g: new THREE.DodecahedronGeometry(3, 0), c: 0x7a6a72, m: M4(0, 1, 0, 0, 0, 0, 1.3, 1.6, 1) }, { g: new THREE.DodecahedronGeometry(2, 0), c: 0x6a5a66, m: M4(2.2, .6, 1, .4, .3, 0) }])
 };
@@ -688,6 +688,7 @@ function buildWorld() {
       // snow
       c=mix(c,mix(vec3(.96,.96,1.),vec3(.88,.9,1.),n2),snow*(1.-chalk*.5)*smoothstep(-.5,.5,h));
       c=lightIt(c,n_);
+      c+=snow*smoothstep(-.5,.5,h)*(skyHor*.32+sunGlow*.12);   // snow takes the colour of the sky
       gl_FragColor=vec4(hazeIt(c),.85);
     }`, `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`, { uRoad: { value: ROAD_SEGS } }));
   scene.add(TERRAIN);
@@ -1943,6 +1944,11 @@ if (/^#sheet/.test(HASH)) setTimeout(() => {
 // #ui=map|album|time|shop: open a panel after entering
 const mU = HASH.match(/ui=(\w+)/);
 if (mU) setTimeout(() => { if (state === "menu") { enterWorld(); introT = 7.6; step(.05); state = "play"; } setTimeout(() => { state = "play"; ({ map: toggleMap, album: () => { state = "album"; showAlbum(); }, time: openTime, shop: openShop })[mU[1]](); }, 300); }, 900);
+// #lapse<i>=<sec>: stand at station i in the wrong light, press the action, run <sec>
+const mL = HASH.match(/^#lapse(\d+)=([\d.]+)/);
+if (mL) setTimeout(() => { const s = STATIONS[+mL[1]]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x + 1, 0, s.z + 1); setMode("walk");
+  for (let i = 0; i < 10; i++) step(1 / 30); console.log(`[lapse] act=${ACT && ACT.label} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); doAct();
+  const n = Math.round(+mL[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[lapse] t=${mL[2]} state hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season} have=${SAVE.have.length} moment=${MOMENT.s && MOMENT.s.key}`); }, 600);
 })();
 </script>
 </body>
