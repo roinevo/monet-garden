@@ -548,7 +548,7 @@ function segDist(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az; con
 function riverInfo(x, z) { let best = 1e9, bu = 0; const P = RIVER.pts; for (let i = 0; i < P.length - 1; i++) { const [d, t] = segDist(x, z, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); if (d < best) { best = d; bu = (i + t) / (P.length - 1); } } return { d: best, w: lerp(RIVER.w0, RIVER.w1, bu), u: bu }; }
 function pondD(x, z) { let d = 1e9; for (const e of POND) { const q = Math.hypot((x - e.x) / e.rx, (z - e.z) / e.rz); d = Math.min(d, (q - 1) * Math.min(e.rx, e.rz)); } return d + 1.2 * Math.sin(Math.atan2(z, x) * 5 + 1) * .6; }
 // cliffs: the Falaise d'Aval in the west, the smaller Falaise d'Amont east of Etretat's beach
-const cliffMask = x => Math.max(sstep(-150, -161, x), sstep(.25, .75, Math.exp(-(((x - 78) / 46) ** 2))));
+const cliffMask = x => Math.max(sstep(-150, -161, x), sstep(44, 54, x) * sstep(136, 124, x));
 const cliffTop = x => x < 0 ? 30 + 4 * Math.sin(x * .02) : 22;
 function rawH(x, z) {
   let h = 2.6 + 1.5 * Math.sin(x * .011 + .7) * Math.sin(z * .009 + .3) + .6 * Math.sin(x * .03 + z * .02);
@@ -563,8 +563,8 @@ function rawH(x, z) {
   h = lerp(h, 16, Math.exp(-(((x - 40) / 60) ** 2 + ((z + 440) / 60) ** 2)) * .9);
   // the coast: chalk cliffs fall straight into the sea; between them, shingle beaches slope down
   const cz = coastZ(x), cm = cliffMask(x);
-  h = lerp(h, cliffTop(x), cm * sstep(cz - 150, cz - 50, z));
-  h = lerp(h, -4, cm * sstep(cz - 3, cz + 3, z));
+  h = lerp(h, cliffTop(x), cm * sstep(cz - 150, cz - 90, z));
+  h = lerp(h, -4, cm * sstep(cz - 10, cz + 4, z));
   h = lerp(h, -3.5, (1 - cm) * sstep(cz - 50, cz + 30, z));
   // water: the pond and the river
   const pd = pondD(x, z); if (pd < 6) h = lerp(h, -2.2, sstep(4, -3, pd));
@@ -1064,7 +1064,7 @@ function defineStations() {
   station("cma136510", "חבצלות ואגפנתוס", -44, 16, { cam: [-20, 2.2, 10], look: [40, -1, 4], fov: 40 }, LT.summerDay);
   station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [34, 1.8, -28], look: [37, .6, -18], fov: 56 }, LT.bloom);
   station("cma130391", "ערוגות הקלו נורמן", 14, -66, { cam: [12, 3, -68], look: [17, 1.6, -78], fov: 50 }, LT.spring);
-  station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [-2, 2.8, -84], look: [0, 2.6, -104], fov: 44 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
+  station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [0, 2.8, -81], look: [-1, 2.6, -104], fov: 44 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
   // --- the river ---
   { const [x, z] = rp(.2, 1, 7); const [cx, cz] = rp(.2, 0, 0); const [lx, lz] = rp(.1, 0, 0); station("aic16564", "זרוע הסן בערפל", x, z, { cam: [cx, 2.4, cz], look: [lx, 4, lz], fov: 54 }, LT.dawnMist); }
   { const [x, z] = rp(.27, 1, 8); station("aic14634", "וטיי מעבר למים", x, z, { cam: [x + 3, 3, z - 4], look: [312, 10, -190], fov: 46 }, LT.evening); }
