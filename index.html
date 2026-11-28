@@ -291,7 +291,7 @@ const post = new THREE.ShaderMaterial({
       vec4 d=texture2D(t,(k+.5)/g);
       float v4=d.a*4.; float cls=floor(v4+.002); float an=clamp((v4-cls)/.96,0.,1.)*3.14159265;
       vec2 jit=.3+.4*h22(k+seed);
-      if(cls>.5&&cls<1.5) jit.y=.08+.84*fract(jit.y*7.31+jit.x*3.7);   // water dabs scatter vertically, no rows
+      if(cls>.5&&cls<1.5){ float tk=floor(time*2.5+h21(k+seed+5.)*4.); jit.y=.08+.84*fract(jit.y*7.31+jit.x*3.7+tk*.618); jit.x=.3+.4*fract(jit.x+tk*.382); }   // water dabs scatter vertically, no rows
       vec2 dd=fc-(k+jit)*c;
       vec2 dir=vec2(cos(an),sin(an));
       float u=dot(dd,dir), w=dot(dd,vec2(-dir.y,dir.x));
