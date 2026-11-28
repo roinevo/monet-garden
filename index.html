@@ -2146,6 +2146,20 @@ if (mAu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play
     if (i % 90 === 0) { if (state === "play" && P.pos.distanceTo(lastP) < .5) stuck++; lastP.copy(P.pos); }
   }
   console.log(`[auto] got ${SAVE.have.length - got0} paintings: ${SAVE.have.join(",")} mode=${G.mode} pos=${P.pos.toArray().map(v => v.toFixed(0))} stuckChecks=${stuck} drops=${DROPS.n}`); state = "viewtest"; }, 600);
+// #full=<sec>: like auto, but any station; waits for the light with the action button; teleports if stuck 6 s
+const mFu = HASH.match(/full=(\d+)/);
+if (mFu) setTimeout(() => { enterWorld(); introT = 7.6; step(.05); state = "play"; let stuckT = 0, lastP = P.pos.clone(), tele = 0, cur = null;
+  for (let i = 0; i < +mFu[1] * 30; i++) {
+    keys.left = keys.right = keys.up = false; lastKeyT = T;
+    if (state === "play") { let best = null, bd = 1e9; for (const s of STATIONS) if (!s.got) { const d = Math.hypot(s.x - P.pos.x, s.z - P.pos.z); if (d < bd) { bd = d; best = s; } }
+      if (!best) break; cur = best;
+      if (ACT && /לחכות/.test(ACT.label) && !CLOCK.lapse) doAct();
+      if (G.mode === "bike") setMode("walk");
+      const diff = wrapA(Math.atan2(best.x - P.pos.x, best.z - P.pos.z) - P.yaw); if (diff > .08) keys.left = true; else if (diff < -.08) keys.right = true; keys.up = Math.abs(diff) < 1.2 && bd > 2;
+      if (i % 30 === 0) { if (P.pos.distanceTo(lastP) < .8 && !CLOCK.lapse) stuckT++; else stuckT = 0; lastP.copy(P.pos); if (stuckT > 6) { tele++; console.log(`[full] stuck near ${best.key} at ${P.pos.toArray().map(v => v.toFixed(0))}`); P.pos.set(best.x + 3, 0, best.z + 3); setMode("walk"); stuckT = 0; } } }
+    step(1 / 30);
+  }
+  console.log(`[full] have=${SAVE.have.length}/${STATIONS.length} teleports=${tele} missing=${STATIONS.filter(s => !s.got).map(s => s.key).join(",")} hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season}`); state = "viewtest"; }, 600);
 })();
 </script>
 </body>
