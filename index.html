@@ -2289,6 +2289,8 @@ if (/rouentest/.test(HASH)) setTimeout(() => { const a = STATIONS.find(q => q.ke
 if (/momtarget/.test(HASH)) setTimeout(() => { const m = MOMENTS.find(q => momentOpen(q)); target = { x: m.x, z: m.z, place: "✨ " + m.name, got: false, mom: m }; for (let i = 0; i < 5; i++) step(1 / 30); console.log("[mt] " + $("cdist").textContent); }, 2500);
 if (/albmom/.test(HASH)) setTimeout(() => { SAVE.light = [0, 3]; MOMENTS[0].got = MOMENTS[3].got = true; state = "album"; showAlbum(); $("album").lastElementChild.scrollIntoView(); }, 2500);
 if (/viewnav/.test(HASH)) setTimeout(() => { STATIONS.slice(0, 3).forEach(s => s.got = true); state = "album"; showAlbum(); openViewer(STATIONS[0].key); dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowLeft" })); console.log("[vn] key=" + viewKey + " state=" + state + " back=" + viewerBack); }, 2500);
+if (/viewtap/.test(HASH)) setTimeout(() => { STATIONS.slice(0, 3).forEach(s => s.got = true); state = "album"; showAlbum(); openViewer(STATIONS[0].key); const v = $("viewer"), ck = x => v.dispatchEvent(new MouseEvent("click", { clientX: x, clientY: 300, bubbles: true }));
+  ck(innerWidth * .1); const a = viewKey; ck(innerWidth * .9); const b = viewKey; ck(innerWidth * .5); console.log(`[vt] left->${a} right->${b} mid: state=${state} hidden=${v.hidden}`); }, 2500);
 })();
 </script>
 </body>
