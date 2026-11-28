@@ -703,6 +703,7 @@ function buildWorld() {
       vec3 cc=mix(skyHor*1.05,vec3(1.),.55)+sunGlow*.25; cc=mix(cc*vec3(.86,.84,.95),cc,smoothstep(.5,.8,n));
       c=mix(c,cc,cl*.85);
       c=mix(c,fogCol,mist*.5*(1.-smoothstep(.0,.35,y)));
+      { vec2 sq=d.xz/(y+.3)*18.; vec2 sc=floor(sq); float st=step(.94,h21(sc))*smoothstep(.42,.05,length(fract(sq)-.5))*smoothstep(.05,.3,y); c=mix(c,vec3(1.,.96,.82),st*dusk*(1.-cover*.7)*(.6+.4*sin(time*2.+h21(sc)*30.))); }
       gl_FragColor=vec4(c,.05); }`, `varying vec3 vP; varying vec3 vN; varying float vDist; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vDist=0.; gl_Position=projectionMatrix*viewMatrix*w; }`, null, { side: THREE.BackSide, depthWrite: false }));
   SKY.renderOrder = -1; SKY.frustumCulled = false; scene.add(SKY);
   /* terrain */
