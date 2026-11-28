@@ -937,7 +937,7 @@ function buildRiver() {
   { const [x, z, a] = riverPoint(.6, 0, 0), w = RIVER.w0 + (RIVER.w1 - RIVER.w0) * .6 + 24, p = [];
     p.push({ g: G_.box(w, 1.6, 7), c: 0x8a8a9e, m: M4(0, 6, 0) }, { g: G_.box(w, 1.4, .3), c: 0x6a6a82, m: M4(0, 7.4, 3.4) }, { g: G_.box(w, 1.4, .3), c: 0x6a6a82, m: M4(0, 7.4, -3.4) });
     for (let k = -2; k <= 2; k++) p.push({ g: G_.box(3.4, 9, 6), c: 0xd8ccb8, m: M4(k * w / 5, 1, 0) }, { g: G_.cone(2.4, 2, 4), c: 0xd8ccb8, m: M4(k * w / 5, 6, 0, 0, Math.PI / 4, 0) });
-    addMesh(partsGeo(p), x, z, a + Math.PI / 2, 1, 0); }
+    addMesh(partsGeo(p), x, z, a, 1, 0); }
   // tall ships riding at anchor near the river mouth
   { const sh = []; sh.push({ g: G_.box(5, 3, 26), c: 0x5a4a5a, m: M4(0, .8, 0) }, { g: G_.box(5.2, .4, 26.4), c: 0xe8dcc0, m: M4(0, 2.4, 0) });
     for (const [zz, H] of [[-8, 22], [1, 26], [9, 20]]) { sh.push({ g: G_.cyl(.25, .3, H, 5), c: 0x7a6a5a, m: M4(0, H / 2 + 2, zz) }); for (const [y, wd] of [[.45, 9], [.7, 7], [.9, 4.6]]) sh.push({ g: G_.box(wd, H * .2, .15), c: 0xf2ead8, m: M4(0, 2 + H * y, zz) }); }
