@@ -1063,7 +1063,7 @@ function defineStations() {
   station("cma136510", "חבצלות ואגפנתוס", -44, 16, { cam: [-20, 2.2, 10], look: [40, -1, 4], fov: 40 }, LT.summerDay);
   station("aic4887", "האירוסים על הגדה", 34, -26, { cam: [34, 1.8, -28], look: [37, .6, -18], fov: 56 }, LT.bloom);
   station("cma130391", "ערוגות הקלו נורמן", 14, -66, { cam: [12, 3, -68], look: [17, 1.6, -78], fov: 50 }, LT.spring);
-  station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [-6, 3, -105], look: [-6, 3.4, -122], fov: 52 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
+  station("cma135382", "הבית הוורוד בשלג", -10, -112, { cam: [-2, 2.8, -84], look: [0, 2.6, -104], fov: 44 }, { h: [8, 17], s: [3], txt: "בחורף, כשיש שלג בחוץ" });
   // --- the river ---
   { const [x, z] = rp(.2, 1, 7); const [cx, cz] = rp(.2, 0, 0); const [lx, lz] = rp(.1, 0, 0); station("aic16564", "זרוע הסן בערפל", x, z, { cam: [cx, 2.4, cz], look: [lx, 4, lz], fov: 54 }, LT.dawnMist); }
   { const [x, z] = rp(.27, 1, 8); station("aic14634", "וטיי מעבר למים", x, z, { cam: [x + 3, 3, z - 4], look: [312, 10, -190], fov: 46 }, LT.evening); }
@@ -1241,7 +1241,7 @@ const WALK = 6.5, RUN = 11, BIKE = 15, BIKE_FAST = 24, ROW = 7, ROW_FAST = 11, B
 /* ---------- people ---------- */
 const PCOL = { dress: [0xf4f0e8, 0xe8d8e8, 0xd8e0f0, 0xf0dcc8, 0xe8c8d0], coat: [0x3a4a7a, 0x4a5a6a, 0x5a4a6a, 0x6a5a4a], hat: 0xe0c27a };
 function personGeo(type, col) {
-  const SK = 0xeec7a8, long = type === "parasol" || type === "lady" || type === "child";
+  const SK = 0xeec7a8, long = type === "parasol" || type === "lady" || type === "child" || type === "kerchief";
   const p = [];
   const legC = type === "boater" ? 0xf2efe6 : 0x4a4a6a;
   if (!long) p.push({ g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(-.17, .55, 0), tag: 1 }, { g: G_.cyl(.15, .13, 1.1, 5), c: legC, m: M4(.17, .55, 0), tag: 2 });
@@ -1253,7 +1253,8 @@ function personGeo(type, col) {
   p.push({ g: G_.sph(.24, 8, 6), c: SK, m: M4(0, 2.88, 0) });
   p.push({ g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(-.38, 2.05, .05, .25, 0, .22), tag: 3 }, { g: G_.cyl(.08, .09, .85, 5), c: col, m: M4(.38, 2.05, .05, .25, 0, -.22), tag: type === "parasol" ? 0 : 4 });
   // hats
-  if (type === "lady" || type === "parasol" || type === "child") p.push({ g: G_.cyl(.5, .5, .06, 12), c: 0xe8d6a0, m: M4(0, 3.08, 0) }, { g: G_.cyl(.22, .24, .22, 10), c: 0xe8d6a0, m: M4(0, 3.2, 0) }, { g: G_.cyl(.25, .25, .08, 10), c: 0x6a7ad0, m: M4(0, 3.14, 0) });
+  if (type === "kerchief") p.push({ g: G_.sph(.3, 8, 6), c: 0xc8302a, m: M4(0, 2.95, -.04, 0, 0, 0, 1, 1.05, 1.1) }, { g: G_.cone(.22, .5, 6), c: 0xc8302a, m: M4(0, 2.55, -.2, .4, 0, 0) });
+  else   if (type === "lady" || type === "parasol" || type === "child") p.push({ g: G_.cyl(.5, .5, .06, 12), c: 0xe8d6a0, m: M4(0, 3.08, 0) }, { g: G_.cyl(.22, .24, .22, 10), c: 0xe8d6a0, m: M4(0, 3.2, 0) }, { g: G_.cyl(.25, .25, .08, 10), c: 0x6a7ad0, m: M4(0, 3.14, 0) });
   else if (type === "gent") p.push({ g: G_.cyl(.36, .36, .05, 12), c: 0x3a3a5a, m: M4(0, 3.08, 0) }, { g: G_.cyl(.2, .21, .5, 10), c: 0x3a3a5a, m: M4(0, 3.32, 0) });
   else p.push({ g: G_.cyl(.55, .55, .05, 12), c: PCOL.hat, m: M4(0, 3.06, 0) }, { g: G_.cyl(.22, .24, .24, 10), c: PCOL.hat, m: M4(0, 3.2, 0) });
   if (type === "parasol") p.push({ g: G_.cyl(.025, .025, 1.8, 4), c: 0x6a5a4a, m: M4(.36, 3.1, .25, .2, 0, -.15) }, { g: G_.cone(1.25, .55, 16), c: 0x5f9a6a, m: M4(.55, 4.05, .45, .2, 0, -.15) }, { g: G_.cone(1.28, .5, 8, ), c: 0x4e8a5a, m: M4(.55, 4.0, .45, .2, .2, -.15, 1, .9, 1) });
@@ -1268,7 +1269,7 @@ const VCW = paintMat(STD_FS, `uniform float time; attribute float aTag; attribut
       float an=sin(ph)*(leg?.5:-.4)*side; float c=cos(an), s=sin(an); float y0=pp.y-pv, z0=pp.z;
       pp.y=pv+y0*c-z0*s; pp.z=y0*s+z0*c; }
     vec4 w=modelMatrix*vec4(pp,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*nn); vec4 mv=viewMatrix*w; vDist=-mv.z; gl_Position=projectionMatrix*mv; }`, { uCol: { value: new THREE.Color(1, 1, 1) } }, { vertexColors: true });
-const KIND_NAME = { parasol: "הגברת עם השמשייה", lady: "מטיילת בשמלה", gent: "אדון בכובע צילינדר", boater: "חותר ביום ראשון", painter: "ציירת בשדה", gardener: "הגנן", seller: "מוכר בשוק", child: "ילדה", fisher: "דייג מאטרטה", master: "מנהל התחנה", picnic: "פיקניק על הדשא" };
+const KIND_NAME = { kerchief: "קמיל", parasol: "הגברת עם השמשייה", lady: "מטיילת בשמלה", gent: "אדון בכובע צילינדר", boater: "חותר ביום ראשון", painter: "ציירת בשדה", gardener: "הגנן", seller: "מוכר בשוק", child: "ילדה", fisher: "דייג מאטרטה", master: "מנהל התחנה", picnic: "פיקניק על הדשא" };
 const _pgCache = {};
 function addPerson(type, x, z, o) {
   o = o || {};
@@ -1325,6 +1326,7 @@ function populate() {
   // Camille on the riverbank at Bennecourt; Jean playing at Argenteuil
   { const [x, z] = riverPoint(.45, 1, 3); addPerson("lady", x, z, { ry: -1.2, y: landH(x, z) - .6, col: 0xdfe8f4, name: "קמיל", keep: true }); }
   addPerson("child", ARGENTEUIL.x + 6, ARGENTEUIL.z + 10, { ry: 2, name: "ז'אן" });
+  addPerson("kerchief", -6, -100, { path: [[-14, -98], [10, -100], [16, -108]], speed: .7, col: 0x3a3a52, keep: true, name: "קמיל במטפחת האדומה", line: ["קר היום, אבל השלג כל כך יפה", "מונה מצייר אותי מבעד לחלון. אני רק עוברת", "המטפחת האדומה היא הכתם החם היחיד בכל הלבן הזה", "עוד מעט אכנס להתחמם ליד האח"] });
   // the woman with the parasol on her little hill above the poppies
   addPerson("parasol", -250, 228, { ry: 2.55, s: 1.08, name: "הגברת עם השמשייה", keep: true }); addPerson("child", -254, 233, { ry: 2.4, name: "ז'אן הקטן", keep: true });
 }
