@@ -525,7 +525,7 @@ function Particles(max, additive) {
     }
   };
 }
-const puffs = Particles(700, false), sparks = Particles(400, true);
+const puffs = Particles(1400, false), sparks = Particles(400, true);
 scene.add(puffs.obj, sparks.obj);
 /* =====================================================================
    MONET'S FRANCE, folded into one small valley (north = -z, east = +x, the sea = +z)
@@ -748,6 +748,8 @@ function buildWorld() {
 /* ---------- Giverny: the water garden and the Clos Normand ---------- */
 const LILY_COLS = [0xf2a7bd, 0xfaf3ea, 0xf6d36b, 0xe98fa6];
 let BRIDGE_Y = 0;
+// the footbridge deck height at (x,z), or null when not on it (x=-30, spanning z -13..13)
+function bridgeAt(x, z) { if (Math.abs(x + 30) > 1.5 || Math.abs(z) > 13.4) return null; const u = z / 26; return 2.2 + 1.5 * (1 - 4 * u * u) + .15; }
 function buildGiverny() {
   // the Japanese footbridge over the western arm, its trellis heavy with wisteria
   const BX = -30, span = 26, parts = [];
@@ -807,11 +809,12 @@ function buildGiverny() {
       c=mix(c,vec3(.55,.45,.42),season.w*.85); c=mix(c,c*vec3(.95,.75,.6),season.z*.4);
       c=mix(c,vec3(.95,.95,1.),snow*.8); gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`, STD_VS, { uCol: { value: new THREE.Color(1, 1, 1) } });
   instances(G_.ico(.27, 0), blooms, flowerMat, (o, c) => c.set(o[6]).multiplyScalar(rand(.9, 1.1)));
-  const arch = []; for (let k = 0; k < 8; k++) { const z = -114 + k * 9.5; arch.push({ g: new THREE.TorusGeometry(2.6, .09, 4, 12, Math.PI), c: 0x3f8a5a, m: M4(0, 1.4 + 2.2, z) }); for (const sd of [-1, 1]) arch.push({ g: G_.cyl(.08, .08, 2.2, 4), c: 0x3f8a5a, m: M4(sd * 2.6, 1.4 + 1.1, z) }); for (let j = 0; j < 8; j++) { const a = rand(.1, 3); arch.push({ g: G_.ico(.4, 0), c: j % 2 ? 0xe98fa6 : 0xc4386a, m: M4(Math.cos(a) * 2.6, 3.6 + Math.sin(a) * 2.6, z + rand(-.3, .3)) }); } }
+  const arch = [], roses = []; for (let k = 0; k < 8; k++) { const z = -114 + k * 9.5; arch.push({ g: new THREE.TorusGeometry(2.6, .09, 4, 12, Math.PI), c: 0x3f8a5a, m: M4(0, 1.4 + 2.2, z) }); for (const sd of [-1, 1]) arch.push({ g: G_.cyl(.08, .08, 2.2, 4), c: 0x3f8a5a, m: M4(sd * 2.6, 1.4 + 1.1, z) }); for (let j = 0; j < 16; j++) { const a = rand(.05, 3.09); roses.push([Math.cos(a) * 2.6, 3.6 + Math.sin(a) * 2.6, z + rand(-.3, .3), rand(0, 6), rand(.7, 1.1), 0, j % 2 ? 0xe98fa6 : 0xc4386a]); } }
   addMesh(partsGeo(arch), 0, 0, 0, 1, 0);
+  instances(G_.ico(.24, 0), roses, flowerMat, (o, c) => c.set(o[6]));
   // nasturtiums spilling over the allée
   const nas = []; for (let k = 0; k < 80; k++) { const z = rand(-116, -50), sd = k % 2 ? 1 : -1; nas.push([sd * rand(1.4, 2.6), 1.5, z, rand(0, 6), rand(.6, 1)]); }
-  instances(partsGeo([{ g: G_.ico(.5, 0), c: 0x6f9a4e, f: 1, m: M4(0, 0, 0, 0, 0, 0, 1.4, .5, 1.4) }, { g: G_.ico(.22, 0), c: 0xef8a3c, m: M4(.3, .25, .2) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.3, .2, -.2) }]), nas);
+  instances(partsGeo([{ g: G_.ico(.5, 0), c: 0x6f9a4e, m: M4(0, 0, 0, 0, 0, 0, 1.4, .5, 1.4) }, { g: G_.ico(.22, 0), c: 0xef8a3c, m: M4(.3, .25, .2) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.3, .2, -.2) }]), nas, flowerMat);
   // garden trees and the wall along the road
   const gt = []; for (let k = 0; k < 18; k++) { const x = (k % 2 ? 1 : -1) * rand(38, 60), z = rand(-140, -48); gt.push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.15)]); }
   instances(KIT.tree(), gt);
@@ -1494,11 +1497,11 @@ function updatePlay(dt) {
   const nx = P.pos.x + P.fwd.x * G.spd * dt, nz = P.pos.z + P.fwd.z * G.spd * dt;
   const hN = landH(nx, nz);
   if (m === "walk" || m === "bike") {
-    if (hN > -.25) { P.pos.x = nx; P.pos.z = nz; }
+    if (hN > -.25 || bridgeAt(nx, nz) !== null) { P.pos.x = nx; P.pos.z = nz; }
     else if (m === "walk" && G.spd > .5) { // walking into water: Monet's punt is waiting
       setMode("boat"); P.pos.x = nx; P.pos.z = nz; G.spd = 2; sfx.splash(); toast("🚣 לחתור! כשמגיעים לגדה, יורדים לבד", 2.2); GUIDE.note("boat");
     } else G.spd *= .4;
-    P.pos.y = Math.max(landH(P.pos.x, P.pos.z), 0);
+    { const by = bridgeAt(P.pos.x, P.pos.z); P.pos.y = by !== null ? Math.max(by, landH(P.pos.x, P.pos.z)) : Math.max(landH(P.pos.x, P.pos.z), 0); }
   } else if (m === "boat") {
     if (hN < .05) { P.pos.x = nx; P.pos.z = nz; }
     else if (hN < 1.6 && G.spd > .5) { P.pos.x = nx; P.pos.z = nz; setMode("walk"); toast("ירדנו לגדה 🚶", 1.4); }
@@ -1912,9 +1915,21 @@ const FAUNA = (() => {
   } };
 })();
 
+/* ---------- the season in the air: snowflakes, falling leaves, blossom petals ---------- */
+function updateWeather(dt) {
+  if (G.mode === "balloon" && false) return;
+  const sw = CLOCK.sw, n = dt * 60;
+  const cp = camera.position;
+  for (let k = 0; k < 3; k++) {
+    const x = cp.x + rand(-40, 40), z = cp.z + rand(-40, 40), y = cp.y + rand(8, 22);
+    if (Math.random() < n * sw.w * .5) puffs.spawn(x, y, z, { vx: rand(-.6, .6), vy: rand(-1.6, -1), vz: rand(-.6, .6), life: 14, s0: .35, s1: .35, r: .97, gg: .97, b: 1, a: .95 });
+    if (Math.random() < n * sw.z * .12) { const c = [[.86, .5, .2], [.9, .7, .25], [.75, .35, .2]][(Math.random() * 3) | 0]; puffs.spawn(x, y - 6, z, { vx: rand(-1.4, 1.4), vy: rand(-1.2, -.6), vz: rand(-1.4, 1.4), life: 12, s0: .45, s1: .4, r: c[0], gg: c[1], b: c[2], a: .95 }); }
+    if (Math.random() < n * sw.x * .1) puffs.spawn(x, y - 6, z, { vx: rand(-1, 1), vy: rand(-.8, -.4), vz: rand(-1, 1), life: 14, s0: .3, s1: .28, r: .98, gg: .82, b: .88, a: .95 });
+  }
+}
 /* ---------- living world ---------- */
 function updateWorld(dt, t) {
-  updatePeople(dt, t); FAUNA.update(dt, t);
+  updatePeople(dt, t); FAUNA.update(dt, t); if (state === "play" || state === "menu") updateWeather(dt);
   // sailboats tack up and down the broad river
   for (const b of SAILBOATS) { b.u += b.v * dt; if (b.u > .82 || b.u < .48) b.v *= -1; const [x, z, a] = riverPoint(b.u, b.side, 0); b.m.position.set(x, Math.sin(t * 1.3 + b.ph) * .1, z); b.m.rotation.set(0, a + (b.v < 0 ? Math.PI : 0), Math.sin(t * .8 + b.ph) * .06 + .08); }
   for (const b of SEABOATS) { b.m.position.set(b.x + Math.sin(t * .05 + b.ph) * 30, Math.sin(t * 1.1 + b.ph) * .3, b.z); b.m.rotation.z = Math.sin(t * 1.3 + b.ph) * .08; }
