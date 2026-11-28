@@ -1695,7 +1695,7 @@ function updateStations(dt) {
 let ACT = null;
 function updateAct() {
   let a = null;
-  if (lightCard && !CLOCK.lapse) a = { label: "⏳ לחכות לאור הנכון", act: () => { const s = lightCard; toast("הזמן זורם…", 1.5); lapseTo(s.light, () => { if (Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 8) startMoment(s); }); } };
+  if (lightCard && !CLOCK.lapse) a = { label: "⏳ לחכות לאור הנכון", act: () => { const s = lightCard; lapseTo(s.light, () => { if (Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 8) startMoment(s); }); const L = CLOCK.lapse; if (L) toast(`⏳ הזמן זורם אל ${fmtHour(5 + (((L.to - 5) % 16) + 16) % 16)}` + (L.season !== undefined ? ` · ${SEASON_NAME[L.season]}` : ""), 2.2); } };
   else if (G.mode !== "balloon" && (() => { const s = nearestStation(P.pos, true); return s && s.got && Math.hypot(s.x - P.pos.x, s.z - P.pos.z) < 5; })()) { const s = nearestStation(P.pos, true); a = { label: "🖼️ לראות שוב את הציור", act: () => { MOMENT.revisit = true; startMoment(s); } }; }
   else if (SHOP.near && state === "play") a = { label: "🛍️ לשוק של רואן", act: openShop };
   else if (G.mode === "walk" && Math.hypot(P.pos.x - STUDIO.x, P.pos.z - STUDIO.z) < 9) a = { label: "🚣 לעלות על הסירה", act: () => { setMode("boat"); P.pos.x = STUDIO.x; P.pos.z = STUDIO.z; } };
