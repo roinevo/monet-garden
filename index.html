@@ -209,7 +209,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 `;
 let SCENE_SCALE = .62;        // the scene is rendered smaller: the strokes repaint it anyway
-let CELL0 = 9, CELL1 = 4.5;    // stroke cell sizes in CSS pixels (broad, fine)
+let CELL0 = 12, CELL1 = 5.5;    // stroke cell sizes in CSS pixels (broad, fine)
 let rtS = null, rtC0 = null, rtC1 = null, rtR = null;
 const REFL_U = 0;
 const REFL = { tex: { value: null }, res: { value: new THREE.Vector2(1, 1) }, on: !/norefl/.test(HASH), hide: [], cam: new THREE.PerspectiveCamera(60, 1, .5, 3200) };
@@ -595,7 +595,7 @@ function instances(geo, list, material, colorFn, chunk) {
     const Lc = cells[k]; let cx = 0, cy = 0, cz = 0; for (const o of Lc) { cx += o[0]; cy += o[1]; cz += o[2]; } cx /= Lc.length; cy /= Lc.length; cz /= Lc.length;
     let r = 0, smax = 1; for (const o of Lc) { r = Math.max(r, Math.hypot(o[0] - cx, o[1] - cy, o[2] - cz)); smax = Math.max(smax, o[4] || 1, o[5] || 0); }
     const im = new THREE.InstancedMesh(geo, material || VC, Lc.length); im.frustumCulled = false;
-    Lc.forEach((o, i) => { const s = o[4] || 1; m.compose(new V3(o[0], o[1], o[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o[3] || 0, 0)), new V3(s, o[5] || s, s)); im.setMatrixAt(i, m); im.setColorAt(i, colorFn ? colorFn(o, c) : c.setRGB(1, 1, 1)); });
+    Lc.forEach((o, i) => { const s = o[4] || 1; m.compose(new V3(o[0], o[1], o[2]), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o[3] || 0, 0)), new V3(s, o[5] || s, s)); im.setMatrixAt(i, m); im.setColorAt(i, colorFn ? colorFn(o, c) : c.setRGB(rand(.86, 1.08), rand(.88, 1.08), rand(.86, 1.06))); });
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.userData.sphere = new THREE.Sphere(new V3(cx, cy, cz), r + gr * smax); CHUNKS.push(im); out.push(im);
     scene.add(im);
@@ -613,7 +613,7 @@ function addMesh(geo, x, z, ry, sc, y, material) { const m = new THREE.Mesh(geo,
 const GREEN = [0x4f8a4a, 0x6a9a4e, 0x3f7a55, 0x7aa65a];
 const clearGeo = g => { g.userData.clear = true; return g; };
 const KIT = {
-  tree: () => clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 7; k++) p.push({ g: G_.ico(rand(2.2, 3.2), 1), c: GREEN[k % 4], f: 1, m: M4(rand(-2.2, 2.2), rand(6, 9.5), rand(-2.2, 2.2), rand(0, 3), rand(0, 3), 0, 1.1, .85, 1.1) }); return partsGeo(p); })()),
+  tree: () => clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 12; k++) { const a = rand(0, 6.28), r = rand(0, 3.2), y = rand(5.5, 10.5); p.push({ g: G_.ico(rand(1.4, 2.4), 1), c: y > 9 ? 0x9ab868 : GREEN[k % 4], f: 1, m: M4(Math.cos(a) * r, y, Math.sin(a) * r, rand(0, 3), rand(0, 3), 0, 1.15, .8, 1.15) }); } for (const sd of [-1, 1]) p.push({ g: G_.cyl(.12, .2, 3.4, 4), c: 0x6a5a58, m: M4(sd * .9, 6, 0, 0, 0, -sd * .7) }); return partsGeo(p); })()),
   poplar: () => clearGeo((() => { const p = [{ g: G_.cyl(.25, .4, 4, 5), c: 0x6a5a58, m: M4(0, 2, 0) }]; for (let k = 0; k < 5; k++) p.push({ g: G_.ico(1.8 - k * .18, 1), c: GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.3, .3), 5 + k * 3.2, rand(-.3, .3), rand(0, 3), 0, 0, 1, 1.9, 1) }); return partsGeo(p); })()),
   willow: () => {
     const p = [{ g: G_.cyl(.45, .8, 6, 6), c: 0x6a5f55, m: M4(.3, 3, 0, 0, 0, .1) }];
