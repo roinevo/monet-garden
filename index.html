@@ -310,6 +310,7 @@ const post = new THREE.ShaderMaterial({
     // broken colour: every stroke is mixed a little differently on the palette
     vec3 c=c0; float h=bp.z; vec3 j=vec3(h21(vec2(h,1.)),h21(vec2(h,2.)),h21(vec2(h,3.)))-.5;
     c+=j*.07;
+    { float g=L(c); c=mix(vec3(g),c,1.16); }
     float l=L(c);
     if(fract(h*13.7)<.12){ vec3 comp=vec3(max(max(c.r,c.g),c.b)+min(min(c.r,c.g),c.b))-c; c=mix(c,comp,.22); } // complementary flecks
     c=mix(c,c*shadowC*2.1,(1.-smoothstep(.12,.5,l))*.45);   // shadows go violet-blue
@@ -792,7 +793,7 @@ function buildGiverny() {
     return partsGeo(p); })();
   instances(flGeo, flowers, null, (o, c) => c.set(LILY_COLS[(Math.abs(o[0] * 13 + o[2]) | 0) % 4]));
   // the pond's rim: weeping willows, bamboo, irises, agapanthus
-  const willows = [[-12, -30], [46, -30], [52, 18], [-48, 14], [20, 32], [-8, 30], [-52, -8], [-46, -20], [-56, 6], [-40, 22], [-50, 30], [-60, -16]].map(([x, z]) => [x, landH(x, z) - .2, z, rand(0, 6), rand(1, 1.3)]);
+  const willows = [[-12, -30], [46, -30], [52, 18], [-48, 14], [20, 32], [-8, 30], [-52, -8], [-46, -20], [-56, 6], [-40, 22], [-50, 30], [-60, -16]].concat([[-58, -2], [-62, 12], [-54, -26], [-66, -8], [-64, 24], [-48, 4]]).map(([x, z]) => [x, landH(x, z) - .2, z, rand(0, 6), x < -44 ? rand(1.7, 2.1) : rand(1, 1.3)]);
   instances(KIT.willow(), willows);
   const iris = [], aga = [];
   for (let k = 0; k < 400 && (iris.length < 70 || aga.length < 30); k++) { const a = rand(0, 6.28), e = POND[k % 2 ? 0 : 0]; const x = e.x + Math.cos(a) * (e.rx + rand(1.5, 3.5)) + rand(-8, 8), z = e.z + Math.sin(a) * (e.rz + rand(1.5, 3.5)); const pd = pondD(x, z); if (pd < .8 || pd > 4 || Math.abs(z + 38) < 4) continue; (k % 3 ? iris : aga).push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.2)]); }
@@ -2029,7 +2030,7 @@ function updateChats(dt) {
 }
 
 /* ---------- loop ---------- */
-let _hudMoment = false;
+let _hudMoment = false, _clean = null;
 function step(dt) {
   T += dt; TIME.value = T; post.uniforms.time.value = T;
   advanceClock(dt); updateLight(dt);
@@ -2039,6 +2040,7 @@ function step(dt) {
   else if (state === "menu") { const v = stationView(STATIONS[0]); camera.position.copy(v.pos); camera.lookAt(v.look); camera.fov = v.fov; camera.updateProjectionMatrix(); post.uniforms.tP.value = getPaintTex(STATIONS[0].key); post.uniforms.pAsp.value = getPaintTex(STATIONS[0].key).userData.asp || 1.12; post.uniforms.pMix.value = .9; const sa = innerWidth / innerHeight, pa = post.uniforms.pAsp.value; post.uniforms.pFit.value = Math.max(sa / pa, pa / sa) * 1.02; }
   if (state !== "menu") post.uniforms.pFit.value = .9;
   { const mo = state === "moment" || state === "intro"; if (mo !== _hudMoment) { _hudMoment = mo; $("hud").style.opacity = mo ? "0" : ""; $("touch").style.visibility = mo ? "hidden" : ""; $("guide").style.visibility = mo ? "hidden" : ""; } }
+  { const clean = state === "moment" || state === "viewtest" || state === "intro" || state === "menu"; if (DROPS.glow) DROPS.glow.visible = DROPS.mesh.visible = !clean; if (MOM_PTS) MOM_PTS.visible = !clean; if (clean !== _clean) { _clean = clean; for (const s of STATIONS) if (s !== MOMENT.s || !clean) s.marker.visible = !clean; } }
   LIGHT.nearCut.value = state === "play" ? (G.mode === "balloon" ? 10 : 4.5) : state === "moment" || state === "viewtest" ? 4 : 0;
   updateWorld(dt, T);
   if (Math.floor(T * 2) !== Math.floor((T - dt) * 2)) renderClock();
