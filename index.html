@@ -1058,9 +1058,10 @@ function buildCoast() {
   // the customs officers' cottage on the cliff top
   { const x = 112, z = coastZ(112) - 17; COAST.douane = [x, z]; addSolid(x, z, 3.8, 3, .2); addMesh(partsGeo([{ g: G_.box(7, 3.6, 5.6), c: 0xd8b8a8, m: M4(0, 1.8, 0) }, { g: prism(7.6, 3.4, 6.2), c: 0xc89a8a, m: M4(0, 3.6, 0, 0, 0, 0) }, { g: G_.box(.9, 2.4, .9), c: 0xc8a898, m: M4(2.4, 6.2, 0) }, { g: G_.box(1, 1.8, .15), c: 0x6a7a9a, m: M4(0, .9, 2.85) }]), x, z, .2); }
   // Etretat's beach: fishing boats drawn up on the shingle, sheds made from old hulls, capstans
-  const boats = partsGeo([{ g: G_.box(2.4, 1.2, 7), c: 0x5a6a8a, m: M4(0, .6, 0) }, { g: G_.box(2.5, .3, 7.1), c: 0xe9c54c, m: M4(0, 1.1, 0) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
+  const boats = partsGeo([{ g: G_.box(2.4, 1.2, 6), c: 0x5a6a8a, m: M4(0, .6, -.5) }, { g: G_.cone(1.25, 2.2, 4), c: 0x5a6a8a, m: M4(0, .6, 3.6, Math.PI / 2, Math.PI / 4, 0, 1, 1, .55) }, { g: G_.box(2.5, .12, 6.1), c: 0xe9c54c, m: M4(0, 1.22, -.5) }, { g: G_.box(2.1, .1, 5.6), c: 0x8a6a4a, m: M4(0, 1.05, -.5) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
   const bl = []; for (let k = 0; k < 9; k++) { const x = rand(-120, 30), z = coastZ(x) - rand(8, 22); bl.push([x, landH(x, z), z, rand(-.4, .4) + Math.PI, rand(.9, 1.1)]); }
   boats.userData.clear = true; instances(boats, bl, VCD);
+  for (const [x, dz, ry, sc] of [[-55, -27, 2.7, 1.2], [-49, -23, 3.4, 1.1], [-62, -21, 2.2, 1.15], [-44, -31, 3.0, 1]]) { const z = coastZ(x) + dz; addMesh(boats, x, z, ry, sc, landH(x, z), VCD); } // drawn up on the shingle for 'Boats on the Beach'
   const huts = []; for (let k = 0; k < 6; k++) { const x = -110 + k * 16 + rand(-3, 3), z = coastZ(x) - 34 - rand(0, 6); huts.push([x, landH(x, z), z, rand(-.3, .3), rand(.9, 1.1)]); }
   instances(clearGeo(partsGeo([{ g: G_.box(4, 2.4, 8), c: 0x7a7088, m: M4(0, 1.2, 0) }, { g: prism(5, 3.4, 8.6), c: 0x8a8670, m: M4(0, 2.4, 0, 0, 0, 0) }, { g: G_.box(1.2, 1.8, .2), c: 0x8a7a5a, m: M4(0, .9, 4.05) }])), huts);
   // boats out at sea, and the harbour mouth to the east with its masts
@@ -1153,7 +1154,7 @@ function defineStations() {
   // --- the coast ---
   const cz = coastZ;
   station("aic20535", "החוף של אטרטה", -40, cz(-40) - 20, { cam: [-60, 4, cz(-60) - 10], look: [100, 9, cz(100) + 4], fov: 46 }, LT.day);
-  station("aic59927", "הסירות על החוף", -70, cz(-70) - 36, { cam: [-58, 3.6, cz(-58) - 40], look: [-40, 1, cz(-40) + 30], fov: 54 }, LT.day);
+  station("aic59927", "הסירות על החוף", -70, cz(-70) - 36, { cam: [-60, 3, cz(-60) - 46], look: [-46, 1.5, cz(-46) + 10], fov: 54 }, LT.day);
   station("aic81540", "יציאת הסירות", -100, cz(-100) - 52, { cam: [-112, 12, cz(-112) - 56], look: [-40, 0, cz(-40) + 40], fov: 50 }, LT.day);
   station("aic14620", "טיול על הצוק", -330, cz(-330) - 50, { cam: [-352, 7, cz(-352) - 30], look: [-318, 22, cz(-318) + 160], fov: 50 }, LT.day);
   station("cma125234", "שפל ליד הצוקים", 160, cz(160) - 12, { cam: [170, 3, cz(170) - 4], look: [60, 8, cz(60) + 16], fov: 44 }, LT.day);
