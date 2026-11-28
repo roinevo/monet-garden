@@ -1069,6 +1069,7 @@ function buildCoast() {
   // Etretat's beach: fishing boats drawn up on the shingle, sheds made from old hulls, capstans
   const boats = partsGeo([{ g: G_.box(2.4, 1.2, 6), c: 0x5a6a8a, m: M4(0, .6, -.5) }, { g: G_.cone(1.25, 2.2, 4), c: 0x5a6a8a, m: M4(0, .6, 3.6, Math.PI / 2, Math.PI / 4, 0, 1, 1, .55) }, { g: G_.box(2.5, .12, 6.1), c: 0xe9c54c, m: M4(0, 1.22, -.5) }, { g: G_.box(2.1, .1, 5.6), c: 0x8a6a4a, m: M4(0, 1.05, -.5) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
   const bl = []; for (let k = 0; k < 9; k++) { const x = rand(-120, 30), z = coastZ(x) - rand(8, 22); bl.push([x, landH(x, z), z, rand(-.4, .4) + Math.PI, rand(.9, 1.1)]); }
+  COAST.boatGeo = boats;
   boats.userData.clear = true; instances(boats, bl, VCD);
   for (const [x, dz, ry, sc] of [[-55, -27, 2.7, 1.2], [-49, -23, 3.4, 1.1], [-62, -21, 2.2, 1.15], [-44, -31, 3.0, 1]]) { const z = coastZ(x) + dz; addMesh(boats, x, z, ry, sc, landH(x, z), VCD); } // drawn up on the shingle for 'Boats on the Beach'
   const huts = []; for (let k = 0; k < 6; k++) { const x = -110 + k * 16 + rand(-3, 3), z = coastZ(x) - 34 - rand(0, 6); huts.push([x, landH(x, z), z, rand(-.3, .3), rand(.9, 1.1)]); }
@@ -1425,6 +1426,8 @@ function populate() {
     if (p1) addPerson("parasol", p1[0], p1[1], { ry: Math.atan2(st.view.look[0] - p1[0], st.view.look[2] - p1[1]) + .5, keep: true });
     if (p2) addPerson("lady", p2[0], p2[1], { ry: Math.atan2(st.view.look[0] - p2[0], st.view.look[2] - p2[1]) - .4, col: 0xe8c8d0, keep: true }); }
   for (let k = 0; k < 4; k++) addPerson(["lady", "gent", "child", "parasol"][k], 262 + k * 9, coastZ(262 + k * 9) - 20, { ry: rand(0, 6) }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
+  { const st = STATIONS.find(q => q.key === "aic14598"); // fishing boats drawn up on the sand, as in "The Beach at Sainte-Adresse"
+    [[-.55, -.55], [-.2, -.62], [.15, -.5]].forEach(([nx, ny], i) => { const p = spotInView(st, nx, ny, 10, 40); if (p) addMesh(COAST.boatGeo, p[0], p[1], 1.2 + i * .5, 1, landH(p[0], p[1]), VCD); }); }
   addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
   { const st = STATIONS.find(q => q.key === "aic16571"); // travellers on the platform under the glass, as in "Arrival of the Normandy Train"
     [[-.42, -.36, "gent"], [-.3, -.4, "lady"], [.36, -.38, "gent"], [.48, -.34, "parasol"]].forEach(([nx, ny, t]) => { const p = spotInView(st, nx, ny, 13, 24); if (p) addPerson(t, p[0], p[1], { ry: rand(2.6, 3.6), keep: true, s: .72 }); }); }
