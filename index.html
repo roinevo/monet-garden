@@ -1913,9 +1913,9 @@ const CHATS = [
   ["המים בבריכה נראים כמו שמיים", "כי הגננים מנקים אותם כל בוקר"],
   ["למה הוא מצייר את אותה ערמה שוב?", "כי האור עליה אף פעם לא אותו דבר"],
   ["הרכבת הגיעה בזמן היום!", "והביאה איתה חצי פריז עם כובעי קש"],
-  ["בוא נשוט בנהר", "רק אם אני חותר. בפעם הקודמת הסתובבנו במעגל"],
+  ["אולי נשוט בנהר?", "רק אם אני על המשוטים. בפעם הקודמת הסתובבנו במעגל"],
   ["איזה צבע זה, הצל של העץ?", "כחול. אצל מונה הצל תמיד כחול"],
-  ["אני רעבה", "יש פיקניק ליד הפרגים. יש שם גם עוגה"],
+  ["מתי אוכלים?", "יש פיקניק ליד הפרגים. יש שם גם עוגה"],
   ["הגשם הפסיק?", "כן, ועכשיו הכול נוצץ. זה הזמן לצייר"],
   ["ראיתם את הקתדרלה בשקיעה?", "היא נהיית כתומה, כאילו היא בוערת"]
 ];
@@ -2032,6 +2032,8 @@ if (mL) setTimeout(() => { const s = STATIONS[+mL[1]]; enterWorld(); introT = 7.
   const n = Math.round(+mL[2] * 30); for (let i = 0; i < n; i++) step(1 / 30); state = "viewtest"; console.log(`[lapse] t=${mL[2]} state hour=${CLOCK.hour.toFixed(1)} s=${CLOCK.season} have=${SAVE.have.length} moment=${MOMENT.s && MOMENT.s.key}`); }, 600);
 if (/chatlog/.test(HASH)) setTimeout(() => { for (let i = 0; i < 270; i++) step(1 / 30); console.log("[chat] b2=" + (B2.hidden ? "hidden" : B2.textContent) + " | b1=" + ($("bubble").hidden ? "hidden" : $("bubble").textContent)); }, 2500);
 if (/endtest/.test(HASH)) setTimeout(() => { STATIONS.forEach((s, i) => { if (i) { s.got = true; s.col.visible = false; } }); const s = STATIONS[0]; enterWorld(); introT = 7.6; step(.05); state = "play"; P.pos.set(s.x, 0, s.z + 6); setMode("walk"); startMoment(s); for (let i = 0; i < 14 * 30; i++) step(1 / 30); console.log("[end] state=" + state + " h1=" + $("albumScr").querySelector("h1").textContent); }, 1500);
+const mI = HASH.match(/introat=([\d.]+)/);
+if (mI) setTimeout(() => { enterWorld(); setTimeout(() => { for (let i = 0; i < +mI[1] * 30; i++) step(1 / 30); state = "viewtest"; }, 1200); }, 500);
 })();
 </script>
 </body>
