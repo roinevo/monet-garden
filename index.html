@@ -1694,6 +1694,7 @@ function updateMoments(dt) {
   const sz = MOM_PTS.geometry.attributes.size;
   MOMENTS.forEach((m, i) => {
     const on = !m.got && momentOpen(m); sz.array[i] += ((on ? 1 : 0) - sz.array[i]) * Math.min(1, dt * 2);
+    if (on && !m.told && state === "play" && toastT <= 0 && Math.hypot(m.x - P.pos.x, m.z - P.pos.z) < 150) { m.told = true; const dx = m.x - P.pos.x, dz = m.z - P.pos.z; toast(`✨ רגע של אור הופיע: ${m.name}\nהוא נעלם כשהאור משתנה. ${DIR_TXT(dx, dz).split(",")[0]}, ${Math.round(Math.hypot(dx, dz))} מ'`, 4); }
     if (on && state === "play" && Math.hypot(m.x - P.pos.x, m.y - (P.pos.y + 1.5), m.z - P.pos.z) < (G.mode === "balloon" ? 9 : 5)) {
       m.got = true; SAVE.light = SAVE.light || []; SAVE.light.push(i); writeSave(SAVE); renderHUD(); sfx.moment();
       for (let k = 0; k < 40; k++) { const a = rand(0, 6.28), v = rand(2, 8); sparks.spawn(m.x, m.y, m.z, { vx: Math.cos(a) * v, vy: rand(-2, 6), vz: Math.sin(a) * v, life: rand(.6, 1.2), s0: 1.2, s1: 0, r: 1, gg: .85, b: .55 }); }
