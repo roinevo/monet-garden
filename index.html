@@ -649,6 +649,7 @@ function inWedge(x, z) {
 function instances(geo, list, material, colorFn, chunk) {
   const CH = chunk || 260, cells = {};
   if (geo.userData.clear) list = list.filter(o => !inWedge(o[0], o[2]));
+  if (geo.userData.shadow) for (const o of list) SHADOW_SRC.push([o[0], o[1], o[2], geo.userData.shadow[0] * (o[4] || 1), geo.userData.shadow[1] * (o[5] || o[4] || 1)]);
   for (const o of list) { const k = Math.floor(o[0] / CH) + "," + Math.floor(o[2] / CH); (cells[k] = cells[k] || []).push(o); }
   geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
   const m = new THREE.Matrix4(), c = new THREE.Color(); const out = [];
@@ -673,17 +674,19 @@ function addMesh(geo, x, z, ry, sc, y, material) { const m = new THREE.Mesh(geo,
 /* ---------- kits ---------- */
 const GREEN = [0x4f8a4a, 0x6a9a4e, 0x3f7a55, 0x7aa65a];
 const clearGeo = g => { g.userData.clear = true; return g; };
+const SHADOW_SRC = [];
+const shadowGeo = (g, r, h) => { g.userData.shadow = [r, h]; return g; };
 const KIT = {
-  tree: () => clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 12; k++) { const a = rand(0, 6.28), r = rand(0, 3.2), y = rand(5.5, 10.5); p.push({ g: G_.ico(rand(1.5, 2.5), 0), c: y > 9 ? 0x9ab868 : GREEN[k % 4], f: 1, m: M4(Math.cos(a) * r, y, Math.sin(a) * r, rand(0, 3), rand(0, 3), 0, 1.15, .8, 1.15) }); } for (const sd of [-1, 1]) p.push({ g: G_.cyl(.12, .2, 3.4, 4), c: 0x6a5a58, m: M4(sd * .9, 6, 0, 0, 0, -sd * .7) }); return partsGeo(p); })()),
-  poplar: () => clearGeo((() => { const p = [{ g: G_.cyl(.18, .32, 9, 5), c: 0x6a5a58, m: M4(0, 4.5, 0) }]; for (let k = 0; k < 9; k++) { const y = 5.5 + k * 1.9, w = 1.25 * Math.sin(Math.PI * (k + 1.4) / 10.5); p.push({ g: G_.ico(1, 0), c: k > 6 ? 0x9ab868 : GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.25, .25), y, rand(-.25, .25), rand(0, 3), rand(0, 3), 0, w + .35, 1.7, w + .35) }); } return partsGeo(p); })()),
-  willow: () => {
+  tree: () => shadowGeo(clearGeo((() => { const p = [{ g: G_.cyl(.35, .6, 6, 6), c: 0x6a5a58, m: M4(0, 3, 0) }]; for (let k = 0; k < 12; k++) { const a = rand(0, 6.28), r = rand(0, 3.2), y = rand(5.5, 10.5); p.push({ g: G_.ico(rand(1.5, 2.5), 0), c: y > 9 ? 0x9ab868 : GREEN[k % 4], f: 1, m: M4(Math.cos(a) * r, y, Math.sin(a) * r, rand(0, 3), rand(0, 3), 0, 1.15, .8, 1.15) }); } for (const sd of [-1, 1]) p.push({ g: G_.cyl(.12, .2, 3.4, 4), c: 0x6a5a58, m: M4(sd * .9, 6, 0, 0, 0, -sd * .7) }); return partsGeo(p); })()), 3.4, 10),
+  poplar: () => shadowGeo(clearGeo((() => { const p = [{ g: G_.cyl(.18, .32, 9, 5), c: 0x6a5a58, m: M4(0, 4.5, 0) }]; for (let k = 0; k < 9; k++) { const y = 5.5 + k * 1.9, w = 1.25 * Math.sin(Math.PI * (k + 1.4) / 10.5); p.push({ g: G_.ico(1, 0), c: k > 6 ? 0x9ab868 : GREEN[(k + 1) % 4], f: 1, m: M4(rand(-.25, .25), y, rand(-.25, .25), rand(0, 3), rand(0, 3), 0, w + .35, 1.7, w + .35) }); } return partsGeo(p); })()), 1.6, 21),
+  willow: () => shadowGeo((() => {
     const p = [{ g: G_.cyl(.45, .8, 6, 6), c: 0x6a5f55, m: M4(.3, 3, 0, 0, 0, .1) }];
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; p.push({ g: G_.ico(rand(1.6, 2.4), 1), c: k % 2 ? 0x8fb35e : 0x6f9a4e, f: 1, m: M4(Math.cos(a) * 2 + .6, rand(6.6, 8), Math.sin(a) * 2, 0, 0, 0, 1.2, .55, 1.2) }); }
     for (let k = 0; k < 34; k++) { const a = rand(0, 6.28), r = rand(1.2, 4.4), L = rand(4, 7.5); p.push({ g: G_.cone(rand(.35, .6), L, 4), c: [0x8fb35e, 0x6f9a4e, 0xa8c46a, 0x5f8a4a][k % 4], f: 1, m: M4(Math.cos(a) * r + .5, 7.6 - L / 2, Math.sin(a) * r, Math.PI + Math.sin(a) * .12, 0, -Math.cos(a) * .12) }); }
     return partsGeo(p);
-  },
+  })(), 4.4, 8),
   shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return clearGeo(partsGeo(p)); },
-  stack: () => partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: G_.cone(4.3, 4.6, 16), c: 0xd0a062, m: M4(0, 5.6, 0) }, { g: G_.cyl(4.3, 4.1, .5, 16), c: 0xb88850, m: M4(0, 3.4, 0) }, { g: G_.cone(.7, 1.2, 8), c: 0xb88850, m: M4(0, 8.1, 0) }]),
+  stack: () => shadowGeo(partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: G_.cone(4.3, 4.6, 16), c: 0xd0a062, m: M4(0, 5.6, 0) }, { g: G_.cyl(4.3, 4.1, .5, 16), c: 0xb88850, m: M4(0, 3.4, 0) }, { g: G_.cone(.7, 1.2, 8), c: 0xb88850, m: M4(0, 8.1, 0) }]), 4, 6.5),
   house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, f: 2, m: M4(-2, 3, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, f: 2, m: M4(2, 3, -3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
   rock: () => partsGeo([{ g: new THREE.DodecahedronGeometry(3, 0), c: 0x5e5060, m: M4(0, 1, 0, 0, 0, 0, 1.3, 1.6, 1) }, { g: new THREE.DodecahedronGeometry(2, 0), c: 0x6a5648, m: M4(2.2, .6, 1, .4, .3, 0) }, { g: new THREE.DodecahedronGeometry(1.6, 0), c: 0x9a8a4a, m: M4(-.4, 4.2, .2, .2, .5, 0, 1.4, .5, 1.2) }])
 };
@@ -803,8 +806,27 @@ function buildWorld() {
     { tH: { value: hTex }, mapR: { value: new THREE.Vector4(MAP.x0, MAP.z0, MAP.x1 - MAP.x0, MAP.z1 - MAP.z0) }, tRefl: REFL.tex, rRes: REFL.res }));
   WATER.frustumCulled = false; scene.add(WATER); REFL.hide.push(WATER);
   buildGiverny(); buildRiver(); buildFields(); buildTown(); buildGare(); buildCoast(); buildCountry();
+  buildShadows();
 }
 
+/* ---------- cast shadows: one violet disc per tree, stretched away from the sun ---------- */
+function buildShadows() {
+  const g = new THREE.CircleGeometry(1, 12); g.rotateX(-Math.PI / 2);
+  const m = new THREE.ShaderMaterial({ uniforms: Object.assign({}, LIGHT),
+    vertexShader: `uniform vec3 sunDir; uniform float cover; varying float vA; varying vec2 vQ;
+      void main(){ vec3 c=instanceMatrix[3].xyz; float r=length(instanceMatrix[0].xyz), H=length(instanceMatrix[1].xyz);
+        float el=max(sunDir.y,.12); vec2 sd=-normalize(sunDir.xz+1e-4); float L=min(H*.55/el*cos(asin(min(el,1.))),H*2.2);
+        vec2 p=position.xz; vec2 q=vec2(dot(p,sd),dot(p,vec2(-sd.y,sd.x))); vQ=q;
+        float along=q.x*(r+L*.5), across=q.y*r*mix(1.,.8,step(0.,q.x));
+        vec2 w=c.xz+sd*(L*.5+r*.2)+sd*along+vec2(-sd.y,sd.x)*across;
+        vA=smoothstep(.0,.12,sunDir.y)*(1.-cover*.85);
+        gl_Position=projectionMatrix*viewMatrix*vec4(w.x,c.y+.25,w.y,1.); }`,
+    fragmentShader: `varying float vA; varying vec2 vQ; void main(){ float d=length(vQ); float a=(1.-smoothstep(.55,1.,d))*vA*.42; if(a<.01) discard; gl_FragColor=vec4(.30,.26,.48,a); }`,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const list = SHADOW_SRC.map(o => [o[0], o[1], o[2], 0, o[3], o[4]]);
+  instances(g, list, m).forEach(im => { im.renderOrder = 2; im.userData.maxD = 260; REFL.hide.push(im); });
+}
 /* ---------- Giverny: the water garden and the Clos Normand ---------- */
 const LILY_COLS = [0xf2a7bd, 0xfaf3ea, 0xf6d36b, 0xe98fa6];
 let BRIDGE_Y = 0;
