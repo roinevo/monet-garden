@@ -331,7 +331,7 @@ const post = new THREE.ShaderMaterial({
     // the canvas: woven linen, a little warm
     float weave=sin(fc.x*2.1)*sin(fc.y*2.1)*.5+.5; float cn=fbm(fc*.02);
     vec3 cv=vec3(.94,.9,.82)*(.94+.06*weave)*(.96+.06*cn);
-    vec3 col=mix(sc,cv,.45);                                     // thin underpainting where no stroke lands
+    vec3 col=mix(sc,cv*(.35+.65*smoothstep(.05,.55,L(sc))),.45);                                     // thin underpainting where no stroke lands
     if(b0.w>=0.) col=paintCol(b0.rgb,p0);
     if(b1.w>=0.){ float diff=length(b1.rgb-(b0.w>=0.?b0.rgb:sc)); if(diff>.085||b0.w<0.) col=paintCol(b1.rgb,p1); }
     // the edges of the canvas: strokes thin out unevenly and bare canvas shows
