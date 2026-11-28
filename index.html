@@ -809,7 +809,7 @@ function buildGiverny() {
   hp.push({ g: G_.box(5, .5, 2.6), c: 0x3f8a5a, m: M4(0, .25, 5.6) }, { g: G_.box(3.6, .5, 1.6), c: 0x3f8a5a, m: M4(0, .75, 5.2) }, { g: G_.box(4.4, .25, 2.4), c: 0x3f8a5a, m: M4(0, 3.6, 5.6) });
   for (const x of [-12, 9]) hp.push({ g: G_.box(1.2, 3, 1.2), c: 0xc88a82, m: M4(x, 12, 0) });
   for (let k = 0; k < 26; k++) hp.push({ g: G_.ico(rand(.6, 1.1), 0), c: k % 3 ? 0x5f9a5a : 0x7aa65a, f: 1, m: M4(rand(-19, 19), rand(.5, 5), 4.9 + rand(0, .6), 0, 0, 0, 1, 1.3, .6) }); // virginia creeper on the façade
-  addMesh(partsGeo(hp), 0, HZ, 0, 1, 1.4);
+  addMesh(partsGeo(hp), 0, HZ, 0, 1, 1.4); addSolid(0, HZ, 20.5, 5);
   // the Clos Normand: flower beds on both sides of the Grande Allée, rose arches over it
   const beds = [], blooms = [], FLOWERS = [0xe0503c, 0xf2c14e, 0xe98fa6, 0x9a86d6, 0xf4f0e6, 0xef8a3c, 0xc4386a, 0x6f7fd0];
   for (let row = 0; row < 7; row++) for (const sd of [-1, 1]) for (let col = 0; col < 3; col++) {
@@ -870,12 +870,12 @@ function buildRiver() {
   for (let k = 0; k < 26; k++) { const x = rand(258, 330), z = rand(-235, -140); if (landH(x, z) < 1.5 || riverInfo(x, z).d < 26) continue; vh.push([x, landH(x, z) - .4, z, Math.round(rand(0, 3)) * Math.PI / 2 + rand(-.2, .2), rand(.85, 1.15), 0, k % 3]); }
   for (let c = 0; c < 3; c++) instances(KIT.house(cols[c][0], cols[c][1]), vh.filter(o => o[6] === c));
   { const x = 312, z = -190, y = landH(x, z); const p = [{ g: G_.box(18, 9, 8), c: 0xe6d8c4, m: M4(0, 4.5, 0) }, { g: (() => { const g = prism(9, 5, 19); g.rotateY(Math.PI / 2); return g; })(), c: 0x8a8a9a, m: M4(0, 9, 0) }, { g: G_.box(5, 16, 5), c: 0xe0d0bc, m: M4(-9, 8, 0) }, { g: G_.cone(3.6, 9, 4), c: 0x7a7a8e, m: M4(-9, 20.5, 0, 0, Math.PI / 4, 0) }];
-    addMesh(partsGeo(p), x, z, .3, 1, y - .5); VETHEUIL.x = x; VETHEUIL.z = z; }
+    addMesh(partsGeo(p), x, z, .3, 1, y - .5); VETHEUIL.x = x; VETHEUIL.z = z; addSolid(x - 3, z, 12, 5, .3); }
   // Argenteuil: the artist's house with its blue pots, by the towpath
   { const x = 228, z = 318, y = landH(x, z); const p = [{ g: G_.box(9, 9, 8), c: 0xe8dccc, m: M4(0, 4.5, 0) }, { g: (() => { const g = prism(9.6, 3.6, 8.6); return g; })(), c: 0x8a7a8a, m: M4(0, 9, 0) }];
     for (let k = 0; k < 18; k++) p.push({ g: G_.ico(rand(.7, 1.2), 0), c: k % 2 ? 0x4f8a4a : 0x6a9a4e, f: 1, m: M4(rand(-4.4, 4.4), rand(1, 8), 4.2, 0, 0, 0, 1, 1.2, .5) });
     for (let k = 0; k < 4; k++) { p.push({ g: G_.cyl(.7, .5, 1.1, 8), c: 0x3a62b0, m: M4(-6 + k * 2.6, .55, 8) }, { g: G_.ico(.9, 0), c: k % 2 ? 0xe0503c : 0xe98fa6, m: M4(-6 + k * 2.6, 1.6, 8) }); }
-    ARGENTEUIL.mesh = addMesh(partsGeo(p), x, z, -Math.PI / 2 + .4, 1, y - .2); ARGENTEUIL.x = x; ARGENTEUIL.z = z; }
+    ARGENTEUIL.mesh = addMesh(partsGeo(p), x, z, -Math.PI / 2 + .4, 1, y - .2); ARGENTEUIL.x = x; ARGENTEUIL.z = z; addSolid(x, z, 4.8, 4.3, -Math.PI / 2 + .4); }
 }
 const STUDIO = {}, VETHEUIL = {}, ARGENTEUIL = {};
 
@@ -915,7 +915,7 @@ function buildTown() {
   for (const [x, w] of [[-11, 7], [0, 10], [11, 7]]) { const g = prism(w, w * .9, 1.2); p.push({ g, c: 0xe8dcc6, m: M4(x, x ? 13.5 : 17.5, 6.3) }); p.push({ g: G_.cone(.5, 4, 4), c: S2, m: M4(x - w / 2, (x ? 13.5 : 17.5) + 2, 6.4) }, { g: G_.cone(.5, 4, 4), c: S2, m: M4(x + w / 2, (x ? 13.5 : 17.5) + 2, 6.4) }); }
   for (const tx of [-22, 22]) { for (let lv = 0; lv < 3; lv++) for (const dx of [-2.2, 0, 2.2]) p.push({ g: G_.box(1.1, 5, .4), c: 0x7a7896, m: M4(tx + dx, 20 + lv * 8, 4.1) }); for (const dx of [-4.6, 4.6]) p.push({ g: G_.cone(.9, 7, 4), c: S2, m: M4(tx + dx, tx < 0 ? 47 : 40, 3.6) }); }
   for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; p.push({ g: G_.box(.3, 3.2, .3), c: 0xe8dcc6, m: M4(Math.sin(a) * 1.6, 22 + Math.cos(a) * 1.6, 5.75, 0, 0, -a) }); }
-  CATHEDRAL.mesh = addMesh(partsGeo(p), fx, fz, 0, 1, landH(fx, fz) - .5);
+  CATHEDRAL.mesh = addMesh(partsGeo(p), fx, fz, 0, 1, landH(fx, fz) - .5); addSolid(fx, fz - 10, 27, 15);
   // timber-framed houses around the square
   const th = []; for (let k = 0; k < 16; k++) { const a = k < 8 ? -1 : 1; const x = TOWN.x + a * rand(52, 70), z = TOWN.z + rand(-20, 40); th.push([x, landH(x, z) - .3, z, a > 0 ? -Math.PI / 2 : Math.PI / 2, rand(.95, 1.2), rand(1.1, 1.5)]); }
   for (let k = 0; k < 7; k++) { const x = TOWN.x + rand(-45, 45), z = TOWN.z + rand(48, 62); th.push([x, landH(x, z) - .3, z, Math.PI, rand(.95, 1.2), rand(1.1, 1.4)]); }
@@ -937,7 +937,7 @@ function buildGare() {
   for (let k = 0; k < 9; k++) { const z = -20 + k * 5; for (const sd of [-1, 1]) { p.push({ g: G_.box(.4, 9, .4), c: IRON, m: M4(sd * 14, 4.5, z) }); p.push({ g: G_.box(14.6, .35, .35), c: IRON, m: M4(sd * 7, 12.4, z, 0, 0, sd * -.38) }); } }
   for (const sd of [-1, 1]) p.push({ g: G_.box(15.4, .2, 41), c: GLASS, m: M4(sd * 7, 12.6, 0, 0, 0, sd * -.38) });
   p.push({ g: G_.box(36, 14, 4), c: 0xd8cbb8, m: M4(0, 7, -24) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(-6, .5, 0) }, { g: G_.box(4, 1, 41), c: 0xb8aea0, m: M4(6, .5, 0) });
-  addMesh(partsGeo(p), GARE.x, GARE.z, 0, 1, y0 - .2);
+  addMesh(partsGeo(p), GARE.x, GARE.z, 0, 1, y0 - .2); addSolid(GARE.x, GARE.z - 24, 18, 2.4); addSolid(GARE.x - 14, GARE.z, .5, 21); addSolid(GARE.x + 14, GARE.z, .5, 21);
   // the line runs south out of the shed and west across the country to the coast
   TRAIN.pts = [[GARE.x, GARE.z - 10], [GARE.x, GARE.z + 60], [20, -300], [-60, -220], [-180, -150], [-380, -130], [-470, -40], [-500, 120], [-500, 300]];
   const rails = [], sleepers = [];
@@ -982,7 +982,7 @@ function buildCoast() {
   { const x = 102, z = coastZ(102) + 6; const p = [{ g: new THREE.TorusGeometry(6, 2.6, 6, 12, Math.PI), c: CH2, m: M4(-12, 6, 6, 0, Math.PI / 2, 0, 1, 1.3, 1) }]; chalk(17, 25, 19, 3).forEach(q => { q.m.premultiply(M4(0, -3, 0)); p.push(q); });
     addMesh(partsGeo(p), x, z, -.2, 1, -4); const cx = 70, cz = coastZ(70) - 40; addMesh(partsGeo([{ g: G_.box(5, 4, 8), c: 0xe8e0d0, m: M4(0, 2, 0) }, { g: prism(6, 3, 9), c: 0x8a7a8a, m: M4(0, 4, 0) }, { g: G_.box(2, 6, 2), c: 0xe8e0d0, m: M4(0, 4, 3.4) }]), cx, cz, .3); }
   // the customs officers' cottage on the cliff top
-  { const x = 112, z = coastZ(112) - 42; COAST.douane = [x, z]; addMesh(partsGeo([{ g: G_.box(7, 3.6, 5.6), c: 0xd8b8a8, m: M4(0, 1.8, 0) }, { g: prism(7.6, 3.4, 6.2), c: 0xc89a8a, m: M4(0, 3.6, 0, 0, 0, 0) }, { g: G_.box(.9, 2.4, .9), c: 0xc8a898, m: M4(2.4, 6.2, 0) }, { g: G_.box(1, 1.8, .15), c: 0x6a7a9a, m: M4(0, .9, 2.85) }]), x, z, .2); }
+  { const x = 112, z = coastZ(112) - 42; COAST.douane = [x, z]; addSolid(x, z, 3.8, 3, .2); addMesh(partsGeo([{ g: G_.box(7, 3.6, 5.6), c: 0xd8b8a8, m: M4(0, 1.8, 0) }, { g: prism(7.6, 3.4, 6.2), c: 0xc89a8a, m: M4(0, 3.6, 0, 0, 0, 0) }, { g: G_.box(.9, 2.4, .9), c: 0xc8a898, m: M4(2.4, 6.2, 0) }, { g: G_.box(1, 1.8, .15), c: 0x6a7a9a, m: M4(0, .9, 2.85) }]), x, z, .2); }
   // Etretat's beach: fishing boats drawn up on the shingle, sheds made from old hulls, capstans
   const boats = partsGeo([{ g: G_.box(2.4, 1.2, 7), c: 0x5a6a8a, m: M4(0, .6, 0) }, { g: G_.box(2.5, .3, 7.1), c: 0xe9c54c, m: M4(0, 1.1, 0) }, { g: G_.cyl(.1, .1, 7, 4), c: 0x7a5a4a, m: M4(0, 4.6, 1) }, { g: (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, 5); s.lineTo(-2.6, 4.4); s.lineTo(-3, 0); s.closePath(); return new THREE.ShapeGeometry(s); })(), c: 0xb8553a, m: M4(0, 1.8, 1, 0, Math.PI / 2, 0) }]);
   const bl = []; for (let k = 0; k < 9; k++) { const x = rand(-120, 30), z = coastZ(x) - rand(8, 22); bl.push([x, landH(x, z), z, rand(-.4, .4) + Math.PI, rand(.9, 1.1)]); }
@@ -1008,6 +1008,14 @@ function buildCoast() {
   instances(KIT.shrub(), cb);
 }
 const SEABOATS = [], HAVRE = { chim: [] };
+// solid footprints: [cx, cz, halfW, halfD, rotY]
+const SOLIDS = [];
+function addSolid(x, z, hw, hd, ry) { SOLIDS.push([x, z, hw, hd, ry || 0]); }
+function collide(pos, r) {
+  for (const [x, z, hw, hd, ry] of SOLIDS) { const dx = pos.x - x, dz = pos.z - z; if (Math.abs(dx) > hw + hd + r + 2 && Math.abs(dz) > hw + hd + r + 2) continue;
+    const c = Math.cos(ry), s = Math.sin(ry); let lx = dx * c - dz * s, lz = dx * s + dz * c; const ox = hw + r - Math.abs(lx), oz = hd + r - Math.abs(lz);
+    if (ox > 0 && oz > 0) { if (ox < oz) lx = Math.sign(lx) * (hw + r); else lz = Math.sign(lz) * (hd + r); pos.x = x + lx * c + lz * s; pos.z = z - lx * s + lz * c; } }
+}
 
 /* ---------- the country in between: hedges of trees, farms, orchards ---------- */
 function buildCountry() {
@@ -1523,6 +1531,7 @@ function updatePlay(dt) {
     else if (m === "walk" && G.spd > .5) { // walking into water: Monet's punt is waiting
       setMode("boat"); P.pos.x = nx; P.pos.z = nz; G.spd = 2; sfx.splash(); toast("🚣 לחתור! כשמגיעים לגדה, יורדים לבד", 2.2); GUIDE.note("boat");
     } else G.spd *= .4;
+    collide(P.pos, m === "bike" ? 1.2 : .7);
     { const by = bridgeAt(P.pos.x, P.pos.z); P.pos.y = by !== null ? Math.max(by, landH(P.pos.x, P.pos.z)) : Math.max(landH(P.pos.x, P.pos.z), 0); }
   } else if (m === "boat") {
     if (hN < .05) { P.pos.x = nx; P.pos.z = nz; }
