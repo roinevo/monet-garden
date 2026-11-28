@@ -415,7 +415,7 @@ const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,
   vec3 lightIt(vec3 alb, vec3 n){ float d=max(dot(n,sunDir),0.); float wrap=max(dot(n,sunDir)*.5+.5,0.); vec3 amb=mix(ambBot,ambTop,n.y*.5+.5);
     return alb*(amb*.78+sunCol*(d*.85+wrap*.12)); }
   vec3 hazeIt(vec3 c){ float f=1.-exp(-max(vDist-fogNear,0.)/fogFar); f=min(1.,f+mist*smoothstep(10.,140.,vDist)*.55*(1.-smoothstep(8.,40.,vP.y))); return mix(c,fogCol,f); }
-  vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(skyHor,skyTop,smoothstep(0.,.55,y)); float s=max(dot(d,sunDir),0.); c+=sunGlow*(pow(s,8.)*.45+pow(s,90.)*.9)*(.4+.6*smoothstep(-.1,.3,sunDir.y)); return c; }
+  vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(skyHor,skyTop,smoothstep(0.,.55,y)); float s=max(dot(d,sunDir),0.); c+=sunGlow*(pow(s,8.)*.45+pow(s,90.)*.9)*(.4+.6*smoothstep(-.1,.3,sunDir.y)); float low=1.-smoothstep(.05,.35,sunDir.y); c=mix(c,mix(vec3(1.,.97,.85),vec3(1.,.42,.12),low),smoothstep(.9988,.9994,s)*smoothstep(-.06,.02,sunDir.y)); return c; }
   void nearCutIt(){ if(vP.y<clipY) discard; if(vDist<nearCut){ vec2 q=mod(floor(gl_FragCoord.xy),4.); float th=fract((q.x*4.+q.y)*.4375+q.y*.0625); if(vDist<nearCut*.55||th>(vDist-nearCut*.55)/(nearCut*.45)) discard; } }
 `;
 const STD_VS = `varying vec3 vP; varying vec3 vN; varying float vDist; varying vec3 vC; varying float vF;
