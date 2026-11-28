@@ -1537,7 +1537,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyT") openTime();
   else if (e.code === "KeyK") snapshot();
   else if (e.code === "KeyM" || e.code === "Tab") { e.preventDefault(); toggleMap(); }
-  else if (e.code === "KeyP" || e.code === "Escape") { if (state === "map") toggleMap(); else if (state === "time") closeTime(); else togglePause(); }
+  else if (e.code === "KeyP" || e.code === "Escape") { if (state === "map") toggleMap(); else if (state === "time") closeTime(); else if ((state === "album" || state === "shop") && !$("albumScr").hidden) $("albumBack").onclick(); else if (!$("creditsScr").hidden) $("creditsBack").onclick(); else togglePause(); }
   else if (e.code === "KeyN") toggleMute();
   else if (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3" || e.code === "Digit4") { if (state === "play") setSeason(+e.code.slice(5) - 1); }
   else if (e.code === "BracketRight" || e.code === "Equal") { if (state === "play") { CLOCK.hour = Math.min(21, CLOCK.hour + 1); renderClock(); } }
