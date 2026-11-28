@@ -1427,7 +1427,7 @@ function populate() {
   for (let k = 0; k < 4; k++) addPerson(["lady", "gent", "child", "parasol"][k], 262 + k * 9, coastZ(262 + k * 9) - 20, { ry: rand(0, 6) }); addPerson("fisher", -95, coastZ(-95) - 26, { ry: 2 });
   addPerson("master", 46, -392, { ry: Math.PI, name: "מנהל התחנה" });
   { const st = STATIONS.find(q => q.key === "aic16571"); // travellers on the platform under the glass, as in "Arrival of the Normandy Train"
-    [[-.42, -.36, "gent"], [-.3, -.4, "lady"], [.36, -.38, "gent"], [.48, -.34, "parasol"]].forEach(([nx, ny, t]) => { const p = spotInView(st, nx, ny, 13, 24); if (p) addPerson(t, p[0], p[1], { ry: rand(2.6, 3.6), keep: true }); }); }
+    [[-.42, -.36, "gent"], [-.3, -.4, "lady"], [.36, -.38, "gent"], [.48, -.34, "parasol"]].forEach(([nx, ny, t]) => { const p = spotInView(st, nx, ny, 13, 24); if (p) addPerson(t, p[0], p[1], { ry: rand(2.6, 3.6), keep: true, s: .72 }); }); }
   for (const st of STALLS) addPerson("seller", st.x, st.z - 2.2, { ry: Math.PI, name: ["מוכרת הפירות", "מוכר הגבינות", "מוכרת הפרחים", "מוכר הכובעים", "מוכרת השמשיות", "מוכר כני הציור"][st.k] });
   // Camille on the riverbank at Bennecourt; Jean playing at Argenteuil
   { // Camille sits on the bank in the left of the Bennecourt view, a punt moored at her feet: found from the station's own camera
