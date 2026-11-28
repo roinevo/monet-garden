@@ -1979,6 +1979,8 @@ function showAlbum() {
   for (const s of STATIONS) { const p = PAINT[s.key], f = document.createElement("figure"); if (!s.got) f.className = "no";
     f.innerHTML = `<img src="img/thumb/${s.key}.jpg" alt="" loading="lazy"><figcaption>${s.got ? `<b>${p[0]}</b><small>${p[1]} · ${museumOf(s.key)}</small>` : `${s.place}<small>${s.light ? s.light.txt : "בכל שעה"}</small>`}</figcaption>`;
     if (s.got) f.querySelector("img").onclick = () => openViewer(s.key); a.appendChild(f); }
+  { const h = document.createElement("h3"); h.textContent = `✨ רגעי האור (${(SAVE.light || []).length}/${MOMENTS.length})`; h.style.cssText = "grid-column:1/-1;margin:10px 0 0"; a.appendChild(h);
+    MOMENTS.forEach(m => { const f = document.createElement("figure"); f.style.cssText = "display:flex;align-items:center;gap:6px;padding:8px" + (m.got ? "" : ";opacity:.45"); f.innerHTML = `<span style="font-size:24px">${m.got ? "✨" : "·"}</span><figcaption style="min-height:0;margin:0">${m.got ? m.name : "???"}<small>${fmtHour(m.h[0])}–${fmtHour(m.h[1])}${m.s.length < 4 ? " · " + m.s.map(q => SEASON_NAME[q]).join("/") : ""}</small></figcaption>`; a.appendChild(f); }); }
   const mine = SAVE.mine || [];
   if (mine.length) { const h = document.createElement("h3"); h.textContent = "הציורים שלכם"; h.style.cssText = "grid-column:1/-1;margin:4px 0 0"; a.prepend(h);
     mine.slice().reverse().forEach((u, i) => { const f = document.createElement("figure"); f.innerHTML = `<img src="${u}" alt=""><figcaption><b>ציור מספר ${mine.length - i}</b><small>מהכן שלכם</small></figcaption>`; h.after(f); });
@@ -2283,6 +2285,7 @@ if (/esctest/.test(HASH)) setTimeout(() => { state = "album"; showAlbum(); dispa
 if (/seriestest/.test(HASH)) setTimeout(() => { const K = ["aic64818", "aic14624", "aic81545", "aic100191", "aic16560"]; STATIONS.forEach(s => { if (K.includes(s.key)) { s.got = true; SAVE.have.push(s.key); } }); const s = STATIONS.find(q => q.key === "aic111318"); enterWorld(); introT = 7.6; step(.05); state = "play"; startMoment(s); for (let i = 0; i < 12 * 30; i++) step(1 / 30); }, 1500);
 if (/rouentest/.test(HASH)) setTimeout(() => { const a = STATIONS.find(q => q.key === "nga46524"); a.got = true; SAVE.have.push(a.key); const s = STATIONS.find(q => q.key === "nga46654"); enterWorld(); introT = 7.6; step(.05); state = "play"; startMoment(s); for (let i = 0; i < 12 * 30; i++) step(1 / 30); }, 1500);
 if (/momtarget/.test(HASH)) setTimeout(() => { const m = MOMENTS.find(q => momentOpen(q)); target = { x: m.x, z: m.z, place: "✨ " + m.name, got: false, mom: m }; for (let i = 0; i < 5; i++) step(1 / 30); console.log("[mt] " + $("cdist").textContent); }, 2500);
+if (/albmom/.test(HASH)) setTimeout(() => { SAVE.light = [0, 3]; MOMENTS[0].got = MOMENTS[3].got = true; state = "album"; showAlbum(); $("album").lastElementChild.scrollIntoView(); }, 2500);
 })();
 </script>
 </body>
