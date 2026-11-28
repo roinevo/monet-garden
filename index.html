@@ -800,13 +800,13 @@ function buildGiverny() {
   for (let row = 0; row < 7; row++) for (const sd of [-1, 1]) for (let col = 0; col < 3; col++) {
     const x = sd * (5 + col * 9.5 + 4), z = -112 + row * 9.5; beds.push([x, 1.4, z, 0, 1]);
     const fc = FLOWERS[(row * 3 + col + (sd > 0 ? 4 : 0)) % FLOWERS.length], fc2 = FLOWERS[(row + col * 2 + 1) % FLOWERS.length];
-    for (let k = 0; k < 22; k++) blooms.push([x + rand(-3.6, 3.6), 1.75 + rand(0, .7), z + rand(-1.6, 1.6), rand(0, 6), rand(.7, 1.2), 0, k % 3 ? fc : fc2]);
+    for (let k = 0; k < 55; k++) blooms.push([x + rand(-3.7, 3.7), 1.7 + rand(0, .8), z + rand(-1.7, 1.7), rand(0, 6), rand(.6, 1.1), 0, k % 3 ? fc : fc2]);
   }
   instances(partsGeo([{ g: G_.box(8, .5, 3.6), c: 0x6a7a4a, m: M4(0, 0, 0) }, { g: G_.ico(.9, 0), c: 0x5f9a5a, f: 1, m: M4(-2.5, .5, 0, 0, 0, 0, 1.6, .6, 1.4) }, { g: G_.ico(.9, 0), c: 0x6f9a4e, f: 1, m: M4(2.4, .5, .2, 0, 0, 0, 1.6, .6, 1.4) }]), beds);
   const flowerMat = paintMat(`uniform vec3 uCol; varying vec3 vC; varying float vF; void main(){ nearCutIt(); if(h21(floor(vP.xz*2.)+floor(vP.y*3.))<season.w*.92) discard; vec3 n=normalize(vN); vec3 c=vC;
       c=mix(c,vec3(.55,.45,.42),season.w*.85); c=mix(c,c*vec3(.95,.75,.6),season.z*.4);
       c=mix(c,vec3(.95,.95,1.),snow*.8); gl_FragColor=vec4(hazeIt(lightIt(c,n)),.55); }`, STD_VS, { uCol: { value: new THREE.Color(1, 1, 1) } });
-  instances(G_.ico(.42, 0), blooms, flowerMat, (o, c) => c.set(o[6]).multiplyScalar(rand(.9, 1.1)));
+  instances(G_.ico(.27, 0), blooms, flowerMat, (o, c) => c.set(o[6]).multiplyScalar(rand(.9, 1.1)));
   const arch = []; for (let k = 0; k < 8; k++) { const z = -114 + k * 9.5; arch.push({ g: new THREE.TorusGeometry(2.6, .09, 4, 12, Math.PI), c: 0x3f8a5a, m: M4(0, 1.4 + 2.2, z) }); for (const sd of [-1, 1]) arch.push({ g: G_.cyl(.08, .08, 2.2, 4), c: 0x3f8a5a, m: M4(sd * 2.6, 1.4 + 1.1, z) }); for (let j = 0; j < 8; j++) { const a = rand(.1, 3); arch.push({ g: G_.ico(.4, 0), c: j % 2 ? 0xe98fa6 : 0xc4386a, m: M4(Math.cos(a) * 2.6, 3.6 + Math.sin(a) * 2.6, z + rand(-.3, .3)) }); } }
   addMesh(partsGeo(arch), 0, 0, 0, 1, 0);
   // nasturtiums spilling over the allée
