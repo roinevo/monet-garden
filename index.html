@@ -1312,7 +1312,8 @@ function populate() {
   addPerson("gardener", 26, -28, { ry: 2.6, name: "פליקס, הגנן" }); addPerson("gardener", -14, -70, { ry: .6 }); addPerson("gardener", 48, 6, { ry: -1.4 });
   // painters at their easels, in front of what they paint
   const painters = [[-26, -24, Math.PI * .8], [-190, -20, Math.PI], [-230, 110, 0], [165, -150, 1.4], [-80, coastZ(-80) - 30, .9], [-300, coastZ(-300) - 40, .4], [28, -400, Math.PI], [200, 300, .2]];
-  for (const [x, z, ry] of painters) { const p = addPerson("painter", x, z, { ry }); const e = new THREE.Mesh(easelGeo(), VC); e.position.set(x + Math.sin(ry) * 1.3, landH(x, z), z + Math.cos(ry) * 1.3); e.rotation.y = ry + Math.PI; scene.add(e); }
+  for (const [x, z, ry] of painters) { const p = addPerson("painter", x, z, { ry }); const e = new THREE.Mesh(easelGeo(), VC); e.position.set(x + Math.sin(ry) * 1.3, landH(x, z), z + Math.cos(ry) * 1.3); e.rotation.y = ry + Math.PI; scene.add(e);
+    const ns = nearestStation({ x, z }, true); const cv = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 1), new THREE.MeshBasicMaterial({ map: texLoader.load("img/thumb/" + ns.key + ".jpg") })); cv.position.set(0, 1.86, .17); cv.rotation.set(-.12, 0, 0); e.add(cv); }
   // a picnic on the grass near the poppies (as in the Déjeuner sur l'herbe)
   { const x = -110, z = 150, y = landH(x, z); const cloth = new THREE.Mesh(partsGeo([{ g: G_.box(4, .06, 3), c: 0xf4f0e8, m: M4(0, .03, 0) }, { g: G_.cyl(.3, .25, .4, 8), c: 0x9a7a5a, m: M4(.5, .25, 0) }, { g: G_.ico(.2, 0), c: 0xe0503c, m: M4(-.5, .15, .4) }, { g: G_.ico(.2, 0), c: 0xf2c14e, m: M4(-.8, .15, .2) }]), VC); cloth.position.set(x, y, z); scene.add(cloth);
     for (const [dx, dz, t] of [[-2.4, .4, "lady"], [2.4, -.2, "gent"], [.4, 2, "parasol"]]) { const p = addPerson(t, x + dx, z + dz, { ry: Math.atan2(-dx, -dz), y: y - .7, name: "פיקניק על הדשא" }); p.type = "picnic"; } }
