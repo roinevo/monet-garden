@@ -725,6 +725,9 @@ function buildWorld() {
       { vec2 su=gl_FragCoord.xy/rRes; vec2 ru=vec2(su.x,1.-su.y)+vec2((rip-.5)*.018,(vn(vec2(p.x*.2,p.y*1.6)+time*.4)-.5)*.03);
         vec3 rf=texture2D(tRefl,clamp(ru,.002,.998)).rgb*vec3(.86,.92,.95);
         float fres=.72+.25*(1.-abs(V.y)); c=mix(c,rf,fres); }
+      { float sd=max(dot(R,sunDir),0.); float low=1.-smoothstep(.04,.45,sunDir.y);   // the sun's path broken on the water
+        float gl=pow(sd,mix(300.,22.,low))*step(.4,vn(vec2(p.x*.5,p.y*3.)+time*.6))*1.8;
+        c+=gl*mix(vec3(1.,.95,.85),vec3(1.,.48,.16),low)*(.9+low)*smoothstep(-.05,.02,sunDir.y); }
       // the green of the banks and trees reflected near the shore
       float depth=max(-g,0.);
       vec3 bank=mix(vec3(.25,.42,.3),vec3(.42,.52,.3),vn(p*.08));
@@ -979,6 +982,14 @@ function buildCoast() {
   // boats out at sea, and the harbour mouth to the east with its masts
   const sa = []; for (let k = 0; k < 6; k++) { const x = rand(250, 320), z = coastZ(x) - rand(6, 16); sa.push([x, landH(x, z), z, rand(-.5, .5) + Math.PI / 2, rand(.9, 1.1)]); } instances(boats, sa, VCD);
   for (let k = 0; k < 6; k++) { const x = rand(-200, 300), z = coastZ(x) + rand(40, 160); const m = addMesh(boats, x, z, rand(0, 6), rand(.9, 1.3), 0, VCD); SEABOATS.push({ m, x, z, ph: rand(0, 6) }); }
+  // Le Havre's harbour at the eastern end: a jetty, a forest of masts, smoking chimneys, little rowboats (the place of "Impression, soleil levant")
+  { const hx = 370, hz = coastZ(370) + 30, p = [];
+    p.push({ g: G_.box(5, 2.4, 90), c: 0x8a8296, m: M4(-30, -.2, 20, 0, .5, 0) }, { g: G_.cyl(1.3, 1.5, 7, 8), c: 0xd8ccb8, m: M4(-8, 3, 58) }, { g: G_.cone(1.6, 2, 8), c: 0xb8553a, m: M4(-8, 7.5, 58) });
+    for (let k = 0; k < 14; k++) { const x = rand(-10, 60), z = rand(-30, 30), H = rand(14, 26); p.push({ g: G_.cyl(.18, .25, H, 4), c: 0x5a5a76, m: M4(x, H / 2 - 1, z) }, { g: G_.box(5, .2, .2), c: 0x5a5a76, m: M4(x, H * .7, z) }, { g: G_.box(3.4, .2, .2), c: 0x5a5a76, m: M4(x, H * .88, z) }); if (k % 2) p.push({ g: G_.box(3, 1.6, 12), c: 0x4a4a62, m: M4(x, .4, z) }); }
+    for (let k = 0; k < 5; k++) { const x = 40 + k * 9, z = -48 + rand(-4, 4); p.push({ g: G_.cyl(1, 1.3, 18, 8), c: 0x7a6a7a, m: M4(x, 9, z) }, { g: G_.box(8, 7, 7), c: 0x8a7a8a, m: M4(x + 3, 3.5, z - 5) }); HAVRE.chim.push([hx + x, 19, hz + z]); }
+    addMesh(partsGeo(p), hx, hz, 0, 1, 0); HAVRE.x = hx; HAVRE.z = hz;
+    const rb = partsGeo([{ g: G_.box(1.2, .4, 3.6), c: 0x2e3048, m: M4(0, .1, 0) }, { g: G_.sph(.35, 5, 4), c: 0x2e3048, m: M4(0, .7, -.4, 0, 0, 0, 1, 1.4, 1) }]);
+    for (let k = 0; k < 3; k++) { const m = addMesh(rb, hx - 60 + k * 18, hz - 20 + k * 14, rand(0, 6), 1.3, 0); SEABOATS.push({ m, x: m.position.x, z: m.position.z, ph: rand(0, 6) }); } }
   // Belle-Ile: dark rocks rising from a green sea at the western end
   const rk = []; for (let k = 0; k < 22; k++) { const x = rand(-540, -400), z = coastZ(x) + rand(-6, 70); rk.push([x, -2, z, rand(0, 6), rand(1.4, 3.6), rand(1.6, 4.6)]); }
   instances(KIT.rock(), rk);
@@ -986,7 +997,7 @@ function buildCoast() {
   const cb = []; for (let k = 0; k < 90; k++) { const x = rand(-540, -170), z = rand(coastZ(-300) - 120, coastZ(-300) - 12); if (landH(x, z) < 20) continue; cb.push([x, landH(x, z), z, rand(0, 6), rand(.8, 1.5)]); }
   instances(KIT.shrub(), cb);
 }
-const SEABOATS = [];
+const SEABOATS = [], HAVRE = { chim: [] };
 
 /* ---------- the country in between: hedges of trees, farms, orchards ---------- */
 function buildCountry() {
@@ -1672,6 +1683,7 @@ const has = id => (SAVE.items || []).includes(id);
 /* ---------- moments of light: rare glows that appear only at their hour ---------- */
 const MOMENTS = [
   { x: -20, z: coastZ(-20) + 30, h: [5, 7.5], s: S_ANY, name: "זריחה מעל הים", y: 2 },
+  { x: 340, z: coastZ(370) + 10, h: [5, 7.2], s: S_ANY, name: "רושם, שמש עולה: הנמל של לה האבר", y: 3 },
   { x: -205, z: -66, h: [17, 20], s: [1, 2], name: "השמש השוקעת מאחורי הערמות", y: 9 },
   { x: 160, z: -230, h: [5, 8], s: S_ANY, name: "ערפל ורוד על הנהר", y: 3 },
   { x: 8, z: 4, h: [11.5, 13.5], s: [1], name: "צהריים על החבצלות", y: 1.4 },
@@ -1795,7 +1807,7 @@ function toggleMap() {
   state = "map"; $("mapScr").hidden = false; renderMap(); GUIDE.note("map");
 }
 const MAP_THUMB = {};
-const MAP_LABELS = [["ז'יברני", 0, -60], ["הנהר", 200, -320], ["שדה הערמות", -220, -120], ["הפרגים", -215, 205], ["רואן", -230, -380], ["סן־לזאר", 40, -490], ["אטרטה", -80, coastZ(-80) + 40], ["וטיי", 330, -230], ["ארז'נטיי", 255, 250], ["בל־איל", -470, coastZ(-470) + 60]];
+const MAP_LABELS = [["ז'יברני", 0, -60], ["הנהר", 200, -320], ["שדה הערמות", -220, -120], ["הפרגים", -215, 205], ["רואן", -230, -380], ["סן־לזאר", 40, -490], ["לה האבר", 380, coastZ(380) + 20], ["אטרטה", -80, coastZ(-80) + 40], ["וטיי", 330, -230], ["ארז'נטיי", 255, 250], ["בל־איל", -470, coastZ(-470) + 60]];
 function renderMap() {
   if (!mapImg) drawMapBase();
   const cv = $("mapCv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -1943,6 +1955,8 @@ function updateWorld(dt, t) {
   else { const sp = 14 * Math.min(1, Math.min(TRAIN.u, TRAIN.len - TRAIN.u) / 40 + .15); TRAIN.u += TRAIN.dir * sp * dt; if (TRAIN.u > TRAIN.len - 4 || TRAIN.u < 30) { TRAIN.u = clamp(TRAIN.u, 30, TRAIN.len - 4); TRAIN.wait = 14; } }
   TRAIN.cars.forEach((c, i) => { const [x, z, a] = trainAt(TRAIN.u - i * 8); c.position.set(x, landH(x, z) + .25, z); c.rotation.y = a; });
   { const [x, z, a] = trainAt(TRAIN.u); const steam = TRAIN.wait > 0 ? 7 : 10; if (camera.position.distanceTo(TRAIN.cars[0].position) < 400) for (let q = 0; q < 3; q++) if (Math.random() < dt * steam) { const tint = Math.random(); puffs.spawn(x + Math.sin(a) * 2.4 + rand(-.5, .5), landH(x, z) + 5, z + Math.cos(a) * 2.4, { vx: rand(-1.2, 1.2), vy: rand(1.6, 3.2), vz: rand(-1.2, 1.2), life: rand(3, 5.5), s0: 2.5, s1: rand(8, 13), r: lerp(.82, .97, tint), gg: lerp(.84, .95, tint), b: .99, a: .8 }); } }
+  // Le Havre's chimneys smoke into the dawn
+  if (HAVRE.chim.length && camera.position.distanceTo(tmp.set(HAVRE.x, 10, HAVRE.z)) < 500) for (const c of HAVRE.chim) if (Math.random() < dt * 2) puffs.spawn(c[0], c[1], c[2], { vx: rand(.5, 1.5), vy: rand(1, 2), vz: rand(-.3, .3), life: rand(4, 6), s0: 2, s1: 8, r: .62, gg: .6, b: .72, a: .7 });
   // the market: are we close?
   SHOP.near = state === "play" && G.mode === "walk" && Math.hypot(P.pos.x - SHOP.x, P.pos.z - SHOP.z) < 26;
   // places sound like themselves: surf on the coast, the engine at the station, voices in the market
