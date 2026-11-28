@@ -406,10 +406,10 @@ const LIGHT = {
   ambTop: { value: new THREE.Color(.55, .62, .8) }, ambBot: { value: new THREE.Color(.45, .42, .4) },
   fogCol: { value: new THREE.Color(.85, .86, .88) }, fogNear: { value: 60 }, fogFar: { value: 900 },
   time: { value: 0 }, snow: { value: 0 }, season: { value: new THREE.Vector4(0, 1, 0, 0) }, nearCut: { value: 0 }, clipY: { value: -1e6 },
-  skyTop: { value: new THREE.Color(.45, .6, .85) }, skyHor: { value: new THREE.Color(.9, .88, .85) }, sunGlow: { value: new THREE.Color(1, .9, .7) }, mist: { value: 0 }
+  dusk: { value: 0 }, skyTop: { value: new THREE.Color(.45, .6, .85) }, skyHor: { value: new THREE.Color(.9, .88, .85) }, sunGlow: { value: new THREE.Color(1, .9, .7) }, mist: { value: 0 }
 };
 const TIME = LIGHT.time;
-const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,sunGlow; uniform float fogNear,fogFar,time,snow,nearCut,mist,clipY; uniform vec4 season;
+const MAT_HEAD = `uniform vec3 sunDir,sunCol,ambTop,ambBot,fogCol,skyTop,skyHor,sunGlow; uniform float fogNear,fogFar,time,snow,nearCut,mist,clipY,dusk; uniform vec4 season;
   varying vec3 vP; varying vec3 vN; varying float vDist;
   ${NOISE_GLSL}
   vec3 lightIt(vec3 alb, vec3 n){ float d=max(dot(n,sunDir),0.); float wrap=max(dot(n,sunDir)*.5+.5,0.); vec3 amb=mix(ambBot,ambTop,n.y*.5+.5);
@@ -445,6 +445,7 @@ const STD_FS = `uniform vec3 uCol; varying vec3 vC; varying float vF;
     return mix(c,s,isG);
   }
   void main(){ nearCutIt(); vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 c=vC*uCol;
+    if(vF>1.5){ c=lightIt(c,n); c=mix(c,vec3(1.,.78,.42)*1.25,dusk); gl_FragColor=vec4(hazeIt(c),.85); return; }
     if(vF>.5){ float hole=vn(vP.xz*2.3+vP.y*1.7)*.6+vn(vP.xy*5.1)*.4; if(hole<season.w*.78+season.z*.18) discard; c=seasonal(c); float bl=step(.86,vn(vP.xz*1.7+vP.y*.9))*season.x; c=mix(c,vec3(.97,.82,.86),bl); }  // spring blossom on the trees
     c=mix(c,vec3(.95,.95,1.),snow*smoothstep(.45,.8,n.y)*.9);
     c=lightIt(c,n);
@@ -468,7 +469,7 @@ const VCD = mat(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
 /* ---------------- geometry kit: merged parts with vertex colours (one draw call each) ---------------- */
 function partsGeo(parts) {
   let n = 0; const gs = parts.map(p => { const g = p.g.index ? p.g.toNonIndexed() : p.g.clone(); if (p.m) g.applyMatrix4(p.m); n += g.attributes.position.count;
-    if (p.f) { g.computeBoundingBox(); const ctr = g.boundingBox.getCenter(new V3()), sz = g.boundingBox.getSize(new V3()), pa = g.attributes.position, na = g.attributes.normal, v = new V3(); for (let i = 0; i < pa.count; i++) { v.set((pa.getX(i) - ctr.x) / (sz.x || 1), (pa.getY(i) - ctr.y) / (sz.y || 1) + .25, (pa.getZ(i) - ctr.z) / (sz.z || 1)).normalize(); na.setXYZ(i, v.x, v.y, v.z); } } return { g, c: new THREE.Color(p.c), f: p.f ? 1 : 0, t: p.tag || 0 }; });
+    if (p.f === 1) { g.computeBoundingBox(); const ctr = g.boundingBox.getCenter(new V3()), sz = g.boundingBox.getSize(new V3()), pa = g.attributes.position, na = g.attributes.normal, v = new V3(); for (let i = 0; i < pa.count; i++) { v.set((pa.getX(i) - ctr.x) / (sz.x || 1), (pa.getY(i) - ctr.y) / (sz.y || 1) + .25, (pa.getZ(i) - ctr.z) / (sz.z || 1)).normalize(); na.setXYZ(i, v.x, v.y, v.z); } } return { g, c: new THREE.Color(p.c), f: p.f || 0, t: p.tag || 0 }; });
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), fol = new Float32Array(n), tag = new Float32Array(n); let o = 0;
   for (const { g, c, f, t } of gs) { const cnt = g.attributes.position.count, vc = g.attributes.color; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); for (let i = 0; i < cnt; i++) { col[(o + i) * 3] = c.r * (vc ? vc.getX(i) : 1); col[(o + i) * 3 + 1] = c.g * (vc ? vc.getY(i) : 1); col[(o + i) * 3 + 2] = c.b * (vc ? vc.getZ(i) : 1); fol[o + i] = f; tag[o + i] = t; } o += cnt; g.dispose(); }
   const m = new THREE.BufferGeometry(); m.setAttribute("position", new THREE.BufferAttribute(pos, 3)); m.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); m.setAttribute("color", new THREE.BufferAttribute(col, 3)); m.setAttribute("aF", new THREE.BufferAttribute(fol, 1));
@@ -638,7 +639,7 @@ const KIT = {
   },
   shrub: () => { const p = []; for (let k = 0; k < 4; k++) p.push({ g: G_.ico(rand(.9, 1.5), 0), c: GREEN[k % 4], f: 1, m: M4(rand(-1, 1), .8, rand(-1, 1)) }); return clearGeo(partsGeo(p)); },
   stack: () => partsGeo([{ g: G_.cyl(3.5, 3.8, 3.6, 16), c: 0xc4945a, m: M4(0, 1.8, 0) }, { g: G_.cone(4.3, 4.6, 16), c: 0xd0a062, m: M4(0, 5.6, 0) }, { g: G_.cyl(4.3, 4.1, .5, 16), c: 0xb88850, m: M4(0, 3.4, 0) }, { g: G_.cone(.7, 1.2, 8), c: 0xb88850, m: M4(0, 8.1, 0) }]),
-  house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, m: M4(-2, 3, 3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
+  house: (wall, roof) => partsGeo([{ g: G_.box(8, 5, 6), c: wall, m: M4(0, 2.5, 0) }, { g: prism(9, 4, 7), c: roof, m: M4(0, 5, 0) }, { g: G_.box(1.3, 2.2, .2), c: 0x5a6a8a, m: M4(1.5, 1.1, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, f: 2, m: M4(-2, 3, 3.05) }, { g: G_.box(1.2, 1.1, .15), c: 0x8aa0b8, f: 2, m: M4(2, 3, -3.05) }, { g: G_.box(.8, 2, .8), c: 0x9a7a6a, m: M4(2.5, 7.5, 0) }]),
   rock: () => partsGeo([{ g: new THREE.DodecahedronGeometry(3, 0), c: 0x7a6a72, m: M4(0, 1, 0, 0, 0, 0, 1.3, 1.6, 1) }, { g: new THREE.DodecahedronGeometry(2, 0), c: 0x6a5a66, m: M4(2.2, .6, 1, .4, .3, 0) }])
 };
 
@@ -805,7 +806,7 @@ function buildGiverny() {
   // the pink house with green shutters, facing the garden
   const HZ = -128, hp = [];
   hp.push({ g: G_.box(40, 8.4, 9), c: 0xe6a29a, m: M4(0, 4.2, 0) }, { g: prism(10.4, 4.6, 41).rotateY(Math.PI / 2), c: 0x8494a8, m: M4(0, 8.4, 0) });
-  for (let k = 0; k < 10; k++) { const x = -17 + k * 3.8; for (const y of [2, 6]) { hp.push({ g: G_.box(1.3, 1.9, .12), c: 0xeee8dc, m: M4(x, y, 4.56) }); for (const sd of [-1, 1]) hp.push({ g: G_.box(.7, 2, .18), c: 0x3f8a5a, m: M4(x + sd * 1.05, y, 4.6) }); } }
+  for (let k = 0; k < 10; k++) { const x = -17 + k * 3.8; for (const y of [2, 6]) { hp.push({ g: G_.box(1.3, 1.9, .12), c: 0xeee8dc, f: (k + (y > 3 ? 1 : 0)) % 3 ? 2 : 0, m: M4(x, y, 4.56) }); for (const sd of [-1, 1]) hp.push({ g: G_.box(.7, 2, .18), c: 0x3f8a5a, m: M4(x + sd * 1.05, y, 4.6) }); } }
   hp.push({ g: G_.box(5, .5, 2.6), c: 0x3f8a5a, m: M4(0, .25, 5.6) }, { g: G_.box(3.6, .5, 1.6), c: 0x3f8a5a, m: M4(0, .75, 5.2) }, { g: G_.box(4.4, .25, 2.4), c: 0x3f8a5a, m: M4(0, 3.6, 5.6) });
   for (const x of [-12, 9]) hp.push({ g: G_.box(1.2, 3, 1.2), c: 0xc88a82, m: M4(x, 12, 0) });
   for (let k = 0; k < 26; k++) hp.push({ g: G_.ico(rand(.6, 1.1), 0), c: k % 3 ? 0x5f9a5a : 0x7aa65a, f: 1, m: M4(rand(-19, 19), rand(.5, 5), 4.9 + rand(0, .6), 0, 0, 0, 1, 1.3, .6) }); // virginia creeper on the façade
@@ -919,7 +920,7 @@ function buildTown() {
   // timber-framed houses around the square
   const th = []; for (let k = 0; k < 16; k++) { const a = k < 8 ? -1 : 1; const x = TOWN.x + a * rand(52, 70), z = TOWN.z + rand(-20, 40); th.push([x, landH(x, z) - .3, z, a > 0 ? -Math.PI / 2 : Math.PI / 2, rand(.95, 1.2), rand(1.1, 1.5)]); }
   for (let k = 0; k < 7; k++) { const x = TOWN.x + rand(-45, 45), z = TOWN.z + rand(48, 62); th.push([x, landH(x, z) - .3, z, Math.PI, rand(.95, 1.2), rand(1.1, 1.4)]); }
-  const tf = partsGeo([{ g: G_.box(8, 9, 7), c: 0xf0e4cc, m: M4(0, 4.5, 0) }, { g: prism(9, 4.5, 7.6), c: 0x8a6a5a, m: M4(0, 9, 0) }, ...[-3, -1, 1, 3].map(x => ({ g: G_.box(.35, 9, .2), c: 0x7a5a4a, m: M4(x, 4.5, 3.55) })), { g: G_.box(8, .35, .2), c: 0x7a5a4a, m: M4(0, 4.6, 3.55) }, { g: G_.box(1.4, 2.4, .2), c: 0x5a6a8a, m: M4(0, 1.2, 3.6) }]);
+  const tf = partsGeo([{ g: G_.box(8, 9, 7), c: 0xf0e4cc, m: M4(0, 4.5, 0) }, { g: prism(9, 4.5, 7.6), c: 0x8a6a5a, m: M4(0, 9, 0) }, ...[-3, -1, 1, 3].map(x => ({ g: G_.box(.35, 9, .2), c: 0x7a5a4a, m: M4(x, 4.5, 3.55) })), { g: G_.box(8, .35, .2), c: 0x7a5a4a, m: M4(0, 4.6, 3.55) }, { g: G_.box(1.4, 2.4, .2), c: 0x5a6a8a, m: M4(0, 1.2, 3.6) }, { g: G_.box(1.2, 1.2, .2), c: 0x8aa0b8, f: 2, m: M4(-2.2, 6.4, 3.6) }, { g: G_.box(1.2, 1.2, .2), c: 0x8aa0b8, f: 2, m: M4(2.2, 6.4, 3.6) }]);
   instances(tf, th);
   // market stalls with striped awnings
   const st = [], AW = [0xd9506a, 0x3a62b0, 0xe9c54c, 0x3f8a5a];
@@ -1118,15 +1119,16 @@ function updateLight(dt) {
   const phi = Math.PI * clamp(u, -.15, 1.15);
   const se = Math.sin(el);
   LIGHT.sunDir.value.set(Math.cos(phi) * Math.cos(el), Math.max(se, -.2), Math.sin(phi) * Math.cos(el) * .7 + .3).normalize();
+  LIGHT.dusk.value = 1 - sstep(-.06, .14, se);
   const day = sstep(-.12, .2, se), gold = 1 - sstep(.04, .42, se), win = sw.w;
   // Monet's skies: pale cerulean at noon, apricot and rose at the low sun, lilac at dusk; winter greyer
-  mixC(_c1, [.5, .64, .86], [.48, .52, .78], gold); _c2.setRGB(.2, .24, .46); LIGHT.skyTop.value.copy(_c2).lerp(_c1, day);
-  mixC(_c1, [.86, .88, .9], [1, .74, .56], gold); _c2.setRGB(.5, .42, .58); LIGHT.skyHor.value.copy(_c2).lerp(_c1, day);
+  mixC(_c1, [.5, .64, .86], [.48, .52, .78], gold); _c2.setRGB(.3, .34, .62); LIGHT.skyTop.value.copy(_c2).lerp(_c1, day);
+  mixC(_c1, [.86, .88, .9], [1, .74, .56], gold); _c2.setRGB(.62, .5, .66); LIGHT.skyHor.value.copy(_c2).lerp(_c1, day);
   LIGHT.skyTop.value.lerp(_c1.setRGB(.62, .64, .74), win * .5); LIGHT.skyHor.value.lerp(_c1.setRGB(.86, .84, .88), win * .45);
   mixC(LIGHT.sunGlow.value, [1, .94, .8], [1, .55, .32], gold).multiplyScalar(day * .9 + .1);
   mixC(LIGHT.sunCol.value, [1.05, 1, .9], [1.15, .68, .42], gold).multiplyScalar(day * (1 - win * .2) * .95 + .02);
-  LIGHT.ambTop.value.copy(LIGHT.skyTop.value).lerp(_c1.setRGB(.62, .55, .82), .35).multiplyScalar(.55 + .5 * day);
-  mixC(LIGHT.ambBot.value, [.5, .46, .4], [.55, .42, .4], gold).multiplyScalar(.35 + .5 * day).lerp(_c1.setRGB(.75, .76, .86), win * .5);
+  LIGHT.ambTop.value.copy(LIGHT.skyTop.value).lerp(_c1.setRGB(.62, .55, .82), .35).multiplyScalar(.85 + .2 * day);
+  mixC(LIGHT.ambBot.value, [.5, .46, .4], [.55, .42, .4], gold).multiplyScalar(.6 + .25 * day).lerp(_c1.setRGB(.75, .76, .86), win * .5);
   const mist = (1 - sstep(6.8, 9.2, h)) * (1 - win * .5);
   LIGHT.mist.value = mist;
   LIGHT.fogCol.value.copy(LIGHT.skyHor.value).lerp(_c1.setRGB(.9, .88, .92), .25 + mist * .4);
